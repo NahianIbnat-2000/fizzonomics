@@ -1,6 +1,6 @@
 # Fizzonomics build report
 
-Built 2026-11-30T13:08:57+00:00 by `python -m fizz.build` from files in data/raw/. No model was estimated.
+Built 2026-11-30T13:57:29+00:00 by `python -m fizz.build` from files in data/raw/. No model was estimated.
 
 ## Notes
 
@@ -19,7 +19,7 @@ Built 2026-11-30T13:08:57+00:00 by `python -m fizz.build` from files in data/raw
 
 ## Price chain (Gold)
 
-- Months: 1210 (1926-01-01 to 2026-10-01)
+- Months: 1366 (1913-01-01 to 2026-10-01)
 - Stage 1 primary months with outcome change and all three primary driver changes: 393
 - Stage 2 primary months with CPI and PPI changes: 583
 - HFCS-55 splice ratio (mean 2017 spot/list): 0.8540917266187051
@@ -44,13 +44,13 @@ Built 2026-11-30T13:08:57+00:00 by `python -m fizz.build` from files in data/raw
 
 ```json
 {
- "built_utc": "2026-11-30T13:08:57+00:00",
+ "built_utc": "2026-11-30T13:57:29+00:00",
  "data_as_of": "2026-10-01",
  "update_note": "Updated when the pipeline is re-run; not live data.",
- "price_series": 22,
- "price_observations": 12529,
+ "price_series": 23,
+ "price_observations": 13894,
  "price_coverage": [
-  "1926-01",
+  "1913-01",
   "2026-10"
  ],
  "companies_in_panel": 8,

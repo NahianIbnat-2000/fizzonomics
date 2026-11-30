@@ -16,6 +16,7 @@ OUTCOMES = {
     "y_cpi": "CUUR0000SEFN01",       # stage 2 outcome (primary)
     "y_cpi_nab": "CUUR0000SAF114",
     "z_core_cpi": "CUUR0000SA0L1E",  # control
+    "z_headline_cpi": "CUUR0000SA0",  # robustness control (Phase 3b); missing until fetched
 }
 DRIVERS = {
     "c_hfcs42": "ers:hfcs42",                 # primary sweetener (deviation of 2026-11-30)
