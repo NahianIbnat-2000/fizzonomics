@@ -219,3 +219,27 @@ h3 { font-weight: 600; font-size: 1.25rem; }
 .subnav a.on { background: var(--fz-black); color: var(--fz-cream); }
 .sim > *, .claims > *, .lab-section { min-width: 0; }
 .chart { min-width: 0; max-width: 100%; }
+/* Ingredient Intelligence: grocery-shelf editorial look within the brand */
+.ingredients .profile { background: #fff; border: 2px solid var(--fz-black); border-radius: 16px; padding: 18px 20px; margin: 18px 0; box-shadow: 6px 6px 0 var(--fz-lemon); }
+.profile header { border-bottom: 2px dashed var(--fz-black); margin-bottom: 12px; padding-bottom: 8px; }
+.profile h2 { margin: 0; font-size: 1.6rem; }
+.profile-tag { margin: 2px 0 0; font: 600 .95rem var(--fz-mono); color: #9A4507; letter-spacing: .04em; text-transform: uppercase; }
+.profile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 22px; margin: 0 0 14px; }
+.profile-grid dt { font: .72rem var(--fz-mono); text-transform: uppercase; letter-spacing: .08em; color: #5a4f49; margin-bottom: 3px; }
+.profile-grid dd { margin: 0; }
+.profile-grid sup a { text-decoration: none; font-weight: 600; }
+.chip:disabled { opacity: .45; cursor: not-allowed; }
+/* The Price Tag: receipt */
+.receipt { margin: 0; background: #FFFDF6; border: 1px solid #d9cfb8; padding: 18px 20px 16px; font-family: var(--fz-mono); box-shadow: 0 10px 24px rgba(33,26,24,.08);
+  -webkit-mask: radial-gradient(circle 6px at 50% 0, transparent 98%, #000) 0 0 / 14px 100% repeat-x; mask: radial-gradient(circle 6px at 50% 0, transparent 98%, #000) 0 0 / 14px 100% repeat-x; }
+.receipt-head { display: flex; flex-direction: column; align-items: center; gap: 2px; border-bottom: 2px dashed var(--fz-black); padding-bottom: 10px; margin-bottom: 8px; }
+.receipt-head b { font-size: 1.3rem; letter-spacing: .12em; }
+.receipt-head span { font-size: .8rem; }
+.receipt dl { margin: 0; }
+.receipt dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px dotted #cbbfa5; font-size: .86rem; }
+.receipt dt { color: #3b3330; }
+.receipt dd { margin: 0; text-align: right; font-weight: 600; }
+.receipt-foot { font-size: .72rem; color: #5a4f49; margin: 10px 0; }
+.panel select, .field select { width: 100%; max-width: 100%; font: inherit; padding: 6px 8px; border: 2px solid var(--fz-black); border-radius: 8px; background: #fff; }
+.receipt dl > div { flex-wrap: wrap; }
+.chip .key-dot { box-shadow: 0 0 0 2px #fff; }

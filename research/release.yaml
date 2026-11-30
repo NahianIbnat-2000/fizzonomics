@@ -1,0 +1,15 @@
+# Single source for the report's citable title and PDF name. Version numbers live in two places only:
+#   - research/versions.yaml  (release history; the first entry is the current release of the platform and site,
+#                              and its `paper` field is the report version shipped with it)
+#   - research/paper/VERSION  (the report's own version; changes only when the report changes)
+# After editing either, run `python -m fizz.versions sync` (from pipelines/). tests/test_versions.py fails if anything disagrees.
+paper:
+  title_main: "From Sugar to Shareholders"
+  title_sub: "Commodity Price Transmission, Asymmetric Pricing and Corporate Performance in the US Soft Drink Industry"
+  pdf_name: "Ibnat_From_Sugar_to_Shareholders_report.pdf"
+  author_family: "Ibnat"
+  author_given: "Nahian"
+  year: 2026
+  month: 12
+site: "https://nahianibnat-2000.github.io/fizzonomics/"
+repository: "https://github.com/NahianIbnat-2000/fizzonomics"

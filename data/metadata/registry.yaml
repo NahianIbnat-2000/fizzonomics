@@ -191,6 +191,103 @@ price_series:
     redistribute_raw: true
     status: to_confirm
 
+  # ---- The Price Tag (affordability extension, added 2026-12-01; not used by the flagship study) ----
+  - id: CEU0500000003
+    source: bls
+    role: earnings_all_employees
+    module: price_tag
+    title: "CES: Average hourly earnings of all employees, total private"
+    units: "Dollars per hour"
+    frequency: monthly
+    seasonal: NSA
+    listed_range: ["2006-03", "2025-12"]
+    official_url: https://www.bls.gov/ces/
+    metadata_page: https://fred.stlouisfed.org/series/CEU0500000003
+    licence: "US government work, public domain; cite BLS"
+    redistribute_raw: true
+    status: confirmed
+    verified_on: 2026-12-01
+    note: "Not seasonally adjusted, to match the NSA average prices. Gross pay incl. overtime; excludes benefits. An average over the workers employed each month, not a typical household."
+
+  - id: CEU0500000008
+    source: bls
+    role: earnings_production_nonsupervisory
+    module: price_tag
+    title: "CES: Average hourly earnings of production and nonsupervisory employees, total private"
+    units: "Dollars per hour"
+    frequency: monthly
+    seasonal: NSA
+    listed_range: ["1964-01", "2025-11"]
+    official_url: https://www.bls.gov/ces/
+    metadata_page: https://fred.stlouisfed.org/data/CEU0500000008.txt
+    licence: "US government work, public domain; cite BLS"
+    redistribute_raw: true
+    status: confirmed
+    verified_on: 2026-12-01
+    note: "Covers about four fifths of private payroll employment (BLS table B-8 footnote). Longer history than CEU0500000003; never mixed with it."
+
+  - id: APU0000717114
+    source: bls
+    role: retail_price_level_historical
+    module: price_tag
+    title: "Average price: Cola, nondiet, per 2 litres (67.6 oz), U.S. city average (discontinued)"
+    units: "US dollars per 2 litres"
+    frequency: monthly
+    seasonal: NSA
+    listed_range: ["1995-07", "2009-05"]
+    official_url: https://www.bls.gov/cpi/factsheets/average-prices.htm
+    metadata_page: https://fred.stlouisfed.org/data/APU0000717114
+    licence: "US government work, public domain; cite BLS"
+    redistribute_raw: true
+    status: confirmed
+    verified_on: 2026-12-01
+    note: "Nondiet cola only; a different product definition from APU0000FN1101 (all soft drinks). Never spliced."
+
+  # ---- The Supermarket Shelf (comparative inflation extension, added 2026-12-01; feasibility stage) ----
+  - id: CUUR0000SEFP01
+    source: bls
+    role: shelf_comparison
+    module: supermarket_shelf
+    title: "CPI-U: Coffee, U.S. city average"
+    units: "Index 1982-84=100"
+    frequency: monthly
+    seasonal: NSA
+    official_url: https://www.bls.gov/cpi/
+    metadata_page: https://fred.stlouisfed.org/series/CUUR0000SEFP01
+    licence: "US government work, public domain; cite BLS"
+    redistribute_raw: true
+    status: confirmed
+    verified_on: 2026-12-01
+
+  - id: CUUR0000SEFN03
+    source: bls
+    role: shelf_comparison
+    module: supermarket_shelf
+    title: "CPI-U: Nonfrozen noncarbonated juices and drinks, U.S. city average"
+    units: "Index (base to record from the BLS series catalog)"
+    frequency: monthly
+    seasonal: NSA
+    official_url: https://www.bls.gov/cpi/
+    metadata_page: https://db.nomics.world/BLS/cu
+    licence: "US government work, public domain; cite BLS"
+    redistribute_raw: true
+    status: to_confirm
+    note: "Item code SEFN03 listed in the BLS CPI item structure. BLS publishes no separate bottled-water index; whether bottled water falls here must be checked in the BLS item definitions before any claim about water."
+
+  - id: CUUR0000SEFJ01
+    source: bls
+    role: shelf_comparison
+    module: supermarket_shelf
+    title: "CPI-U: Milk, U.S. city average"
+    units: "Index (base to record from the BLS series catalog)"
+    frequency: monthly
+    seasonal: NSA
+    official_url: https://www.bls.gov/cpi/
+    licence: "US government work, public domain; cite BLS"
+    redistribute_raw: true
+    status: to_confirm
+    note: "Identifier believed correct; the first download decides."
+
 commodities:
   source: pinksheet
   url: https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx

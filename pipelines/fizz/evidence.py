@@ -115,7 +115,9 @@ class Sources:
             base19 = g.loc["2019-01-01":"2019-12-01"].mean()
             last = g.y_ppi.dropna().index.max()
             rows = [{"series": nm, "change_pct": _r(100 * np.exp((g.loc[last, c] - base19[c]) / 100) - 100, 1)}
-                    for c, nm in [("y_ppi", "PPI, soft drinks"), ("y_cpi", "CPI, carbonated drinks"), ("z_core_cpi", "CPI, all items less food and energy")]]
+                    for c, nm in [("y_cpi", "CPI, carbonated drinks (consumer prices)"), ("z_headline_cpi", "CPI, all items (consumer prices)"),
+                                  ("z_food_cpi", "CPI, food at home (consumer prices)"), ("y_ppi", "PPI, soft drinks (producer prices)"),
+                                  ("z_core_cpi", "CPI, all items less food and energy")]]
             return base | {"table": rows, "sample": f"2019 average to {last:%Y-%m}", "measure": "% change in price index"}
         if k == "margin_change":
             rows = [{"series": r.unit_id, "change_pp": _r(r.change_pp, 1), "gm_2019": _r(r.mean_2019, 1), "gm_2022_25": _r(r.mean_2022_25, 1)}
@@ -188,9 +190,11 @@ def verdict(claim: dict, rows: list[dict]) -> dict:
         return {"key": "levels_relation" if ok else "no_levels_relation",
                 "text": "Long-run relationship found" if ok else "Inconclusive: no long-run relationship at the I(1) bound"}
     if k == "levels_since_2019":
+        # consumer-facing comparison: consumer price index against consumer price index (not the PPI)
         t = {x["series"]: x["change_pct"] for x in r["table"]}
-        ok = t["PPI, soft drinks"] > t["CPI, all items less food and energy"]
-        return {"key": "ppi_above_core" if ok else "ppi_not_above_core", "text": "Descriptive: soft drink prices rose faster than core prices" if ok else "Descriptive"}
+        ok = t["CPI, carbonated drinks (consumer prices)"] > t["CPI, all items (consumer prices)"]
+        return {"key": "cpi_above_all_items" if ok else "cpi_not_above_all_items",
+                "text": "Descriptive: carbonated drink prices rose faster than consumer prices overall" if ok else "Descriptive: carbonated drink prices did not rise faster than consumer prices overall"}
     if k == "margin_change":
         lower = sum(x["change_pp"] < 0 for x in r["table"])
         return {"key": "most_lower" if lower > len(r["table"]) / 2 else "not_most_lower",

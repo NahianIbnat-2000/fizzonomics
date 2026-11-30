@@ -1,5 +1,20 @@
-# Release history. Source for CHANGELOG.md and the website's Transparency page. Dates are commit dates.
+# Release history of the platform (code, data pipeline, website). Source for CHANGELOG.md, CITATION.cff, README version
+# lines and the website's version list. `paper` is the research report version shipped with each release; a release
+# can change the website without changing the report. Dates are commit dates. Edit, then run `python -m fizz.versions sync`.
+- version: 1.3.0
+  paper: "1.2.1"
+  date: "2026-12-01"
+  title: "Publication corrections, Ingredient Intelligence and frozen-data replication"
+  items:
+    - "One source for version numbers, report title and PDF name (`research/versions.yaml`, `research/paper/VERSION`, `research/release.yaml`); `python -m fizz.versions sync` writes every copy and a test fails on any disagreement. The website and the report now carry separate versions."
+    - "Report 1.2.1: Figure 1 and the abstract compare consumer prices with consumer prices (CPI carbonated drinks against CPI all items); the producer price index is described as producer-price inflation. No estimate changes."
+    - "Frozen-data replication (`python -m fizz.replicate`): checks that Silver and Gold match the manifest, re-runs every estimation step in a temporary copy and compares all outputs."
+    - "**Bug fix:** firm-layer permutation p-values counted ties in a platform-dependent way; now counted with a tolerance. Conclusions unchanged."
+    - "One-command report build (`python -m fizz.paper`) and a workflow that checks the report compiles on GitHub."
+    - "Ingredient Intelligence: profiles of sweeteners, sugar, maize, aluminium and cans, plastic bottles and energy, with original-unit series, change frequency, gaps, the HFCS-55 splice and an indexed sweetener comparison."
+    - "The Price Tag (affordability): data registered and verified, calculations and Economic Receipt built and tested; kept out of the main menu until the earnings series are downloaded."
 - version: 1.2.0
+  paper: "1.2.0"
   date: "2026-12-01"
   title: "What the null results can and cannot rule out"
   items:
@@ -11,6 +26,7 @@
     - "Paper 1.2.0: new Section 5.2 and Table 3, Appendix C additions, power limitation rewritten with generated numbers."
     - "Research pages grouped under one navigation entry with section tabs."
 - version: 1.1.1
+  paper: "1.1.0"
   date: "2026-12-01"
   title: Windows fixes for the consistency checks
   items:
@@ -18,6 +34,7 @@
     - "The manifest ignores files that exist only on the machine that built the data (the local DuckDB file), which made the local check fail."
     - "No estimates, outputs or paper content changed; the paper stays at version 1.1.0."
 - version: 1.1.0
+  paper: "1.1.0"
   date: "2026-12-01"
   title: Post-implementation audit
   items:
@@ -28,6 +45,7 @@
     - Consistency tests that block deployment when results, website data, paper tables, PDF or manifest disagree; build manifest with SHA-256 hashes.
     - Paper version 1.1.0 with version, data snapshot and results fingerprint on the title page.
 - version: 1.0.0
+  paper: "1.0.0"
   date: "2026-11-30"
   title: Research report and results website
   items:
@@ -35,22 +53,26 @@
     - Fizz Factory simulator (hypothetical simulation).
     - "Firm layer: margin regressions with wild cluster bootstrap and permutation tests."
 - version: 0.4.0
+  paper: null
   date: "2026-11-30"
   title: Results pages
   items:
     - Commodity Lab and Market Terminal results pages built from exported JSON.
 - version: 0.3.0
+  paper: null
   date: "2026-11-30"
   title: Price-chain estimation
   items:
     - Pre-specified local projections with Romano–Wolf correction (Phase 3).
     - Break tests, rolling windows and headline CPI control (Phase 3b); oil pre-break check.
 - version: 0.2.0
+  paper: null
   date: "2026-11-30"
   title: Data build
   items:
     - Bronze, Silver and Gold datasets; website skeleton and GitHub Pages deployment.
 - version: 0.1.0
+  paper: null
   date: "2026-11-30"
   title: Registry and analysis plan
   items:

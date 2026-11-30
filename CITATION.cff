@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Ibnat
     given-names: Nahian
-version: 1.2.0
+version: 1.3.0
 date-released: "2026-12-01"
 license: MIT
 repository-code: "https://github.com/NahianIbnat-2000/fizzonomics"
@@ -19,5 +19,5 @@ preferred-citation:
       given-names: Nahian
   year: 2026
   month: 12
-  version: 1.2.0
+  version: 1.2.1
   url: "https://nahianibnat-2000.github.io/fizzonomics/papers/Ibnat_From_Sugar_to_Shareholders_report.pdf"

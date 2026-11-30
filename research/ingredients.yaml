@@ -1,0 +1,130 @@
+# Ingredient Intelligence profiles. Text only; every number on the page comes from the Silver data or research outputs.
+# Each statement cites a key in `sources`. Statements about what firms pay are deliberately general: the series are
+# benchmarks, not any company's procurement cost. Edit here, then run `python -m fizz.export_site` (from pipelines/).
+
+sources:
+  fda_hfcs: {title: "U.S. Food and Drug Administration, High fructose corn syrup questions and answers", url: "https://www.fda.gov/food/food-additives-petitions/high-fructose-corn-syrup-questions-and-answers"}
+  fbn_contracts: {title: "Food Business News, Market conditions keep lid on corn sweetener prices", url: "https://www.foodbusinessnews.net/articles/961-market-conditions-keep-lid-on-corn-sweetener-prices"}
+  ers_policy: {title: "USDA Economic Research Service, Sugar and sweeteners: policy", url: "https://www.ers.usda.gov/topics/crops/sugar-and-sweeteners/policy"}
+  ers_yearbook: {title: "USDA Economic Research Service, Sugar and sweeteners yearbook tables", url: "https://www.ers.usda.gov/data-products/sugar-and-sweeteners-yearbook-tables"}
+  pink_sheet: {title: "World Bank, Commodity price data (The Pink Sheet)", url: "https://www.worldbank.org/en/research/commodity-markets"}
+  bls_ppi: {title: "U.S. Bureau of Labor Statistics, Producer Price Indexes", url: "https://www.bls.gov/ppi/"}
+  fizz_report: {title: "Fizzonomics research report", url: "https://nahianibnat-2000.github.io/fizzonomics/#/research"}
+
+ingredients:
+  - id: corn_syrup
+    name: "Corn syrup (HFCS)"
+    tagline: "The blend used primarily in US soft drinks"
+    role: >-
+      High fructose corn syrup is made from corn starch: the starch is broken down into glucose, and enzymes convert part
+      of it to fructose [fda_hfcs]. The two common forms contain 42% or 55% fructose. HFCS-55 is used primarily in soft drinks;
+      HFCS-42 mainly in processed foods, cereals, baked goods and some beverages [fda_hfcs].
+    market: >-
+      Corn sweetener sales are largely made on annual contracts: refiners send offer letters in the autumn and buyers and
+      sellers aim to settle before the year-end holidays [fbn_contracts]. A monthly price series therefore records contract
+      resets and list prices more than day-to-day trading.
+    data: >-
+      USDA ERS publishes monthly bulk HFCS prices for the Midwest in its Sugar and Sweeteners Yearbook, table 9 [ers_yearbook].
+      Fizzonomics uses the HFCS-42 spot price (delivered) from 1994 as the pre-registered sweetener. For HFCS-55 the list price
+      ends in 2017 and the spot price starts in 2017; the two are joined by a pre-specified splice shown below.
+    limits: >-
+      The flagship test uses HFCS-42, although HFCS-55 is the blend used primarily in soft drinks [fda_hfcs], because HFCS-42 has the
+      longer unbroken history. Both are benchmark prices for one region; what a bottler pays depends on its own contracts.
+    research: >-
+      The pre-registered corn syrup test (P1) found no reliable association with soft drink producer prices. Because the
+      series changes in few months, that null says little about pass-through (see the Uncertainty Lab) [fizz_report].
+    evidence: [P1]
+    series:
+      - {id: "ers:hfcs42", label: "HFCS-42, Midwest spot (delivered)", source: ers_yearbook}
+      - {id: "ers:hfcs55_list", label: "HFCS-55, Midwest list price (to 2017)", source: ers_yearbook}
+      - {id: "ers:hfcs55_spot", label: "HFCS-55, Midwest spot (from 2017)", source: ers_yearbook}
+      - {id: "ers:corn_sweetener_ppi", label: "Corn sweeteners, producer price index", source: ers_yearbook}
+
+  - id: sugar
+    name: "Sugar"
+    tagline: "Two prices for one commodity"
+    role: >-
+      Sugar is the other caloric sweetener in this chain; HFCS-55 is the one used primarily in US soft drinks
+      [fda_hfcs], so sugar matters here chiefly as the competing sweetener and as the original pre-registered sweetener series.
+    market: >-
+      The US sugar program supports domestic prices through nonrecourse loans to processors, marketing allotments and
+      tariff-rate quotas on imports, and the US price is usually well above comparable world prices [ers_policy].
+    data: >-
+      The World Bank Pink Sheet reports separate monthly US and world sugar prices [pink_sheet]; USDA ERS reports the Midwest
+      bulk price of refined beet sugar [ers_yearbook].
+    limits: >-
+      World prices do not describe what US buyers pay, because of the import quotas [ers_policy]. Pink Sheet US sugar was the
+      sweetener in the original plan; it was replaced by HFCS-42 before estimation and kept as a robustness check [fizz_report].
+    research: >-
+      In the pre-listed robustness checks, US sugar from 1990 gives a 12-month estimate within two standard errors of zero [fizz_report].
+    evidence: [P1]
+    series:
+      - {id: "pinksheet:sugar_us", label: "Sugar, US (World Bank)", source: pink_sheet}
+      - {id: "pinksheet:sugar_world", label: "Sugar, world (World Bank)", source: pink_sheet}
+      - {id: "ers:beet_sugar_midwest", label: "Refined beet sugar, Midwest bulk", source: ers_yearbook}
+
+  - id: maize
+    name: "Maize (corn)"
+    tagline: "The farm crop behind corn syrup"
+    role: >-
+      Corn syrup and HFCS are derived from corn starch [fda_hfcs], so maize is the agricultural raw material at the start of
+      the sweetener chain.
+    market: >-
+      The Pink Sheet maize price is a world benchmark published monthly [pink_sheet]. Contract prices for corn sweeteners are
+      set once a year [fbn_contracts], so changes in maize reach sweetener contracts with a delay, if at all.
+    data: "World Bank Pink Sheet, US dollars per tonne, monthly since 1960 [pink_sheet]."
+    limits: >-
+      Maize is several processing steps away from a bottler's costs.
+    research: "Used as an alternative sweetener measure in the pre-listed robustness checks [fizz_report]."
+    evidence: [P1]
+    series:
+      - {id: "pinksheet:maize", label: "Maize (World Bank)", source: pink_sheet}
+
+  - id: aluminium
+    name: "Aluminium and cans"
+    tagline: "The metal price versus the can price"
+    role: "For a canned drink the bottler buys a finished can, not aluminium metal, so the metal price reaches it only through the can maker's price."
+    market: >-
+      The world aluminium price is a commodity benchmark [pink_sheet]. Can makers turn sheet into cans and sell them to
+      bottlers; the BLS producer price index for aluminium can manufacturing tracks the prices those makers receive [bls_ppi].
+    data: >-
+      World Bank Pink Sheet aluminium, US dollars per tonne [pink_sheet]; BLS PPI for aluminium cans including lids and ends,
+      index June 1981 = 100 [bls_ppi].
+    limits: >-
+      The metal is only part of the price of a can, and neither series is the price any bottler pays under its own contracts.
+    research: >-
+      The pre-registered aluminium test (P2) found no reliable association. The can PPI, closer to what bottlers buy, gives a
+      larger but still imprecise estimate [fizz_report].
+    evidence: [P2]
+    series:
+      - {id: "pinksheet:aluminium", label: "Aluminium (World Bank)", source: pink_sheet}
+      - {id: "PCU3324313324313", label: "Aluminium cans, producer price index", source: bls_ppi}
+
+  - id: plastic
+    name: "Plastic bottles"
+    tagline: "The other package"
+    role: "Plastic bottles are the other common soft drink package besides cans."
+    market: "The BLS producer price index for plastics bottle manufacturing tracks prices received by bottle makers [bls_ppi]."
+    data: "BLS PPI, plastics bottle manufacturing [bls_ppi]; used from July 1993, after a gap in the series [fizz_report]."
+    limits: "An index of bottle makers' prices; it does not separate soft drink bottles from other plastic bottles."
+    research: "Not part of the pre-registered tests; shown for context only."
+    evidence: []
+    series:
+      - {id: "PCU3261603261600", label: "Plastics bottles, producer price index", source: bls_ppi}
+
+  - id: energy
+    name: "Crude oil and natural gas"
+    tagline: "Fuel, freight and plastics"
+    role: >-
+      Energy prices reach a soft drink indirectly, for example through transport and plant fuel and through plastics made from petrochemicals.
+    market: >-
+      The Pink Sheet publishes an average crude oil price alongside the Brent, Dubai and WTI benchmarks, and a US natural gas price [pink_sheet].
+    data: "World Bank Pink Sheet, monthly: crude oil in US dollars per barrel, US natural gas in US dollars per million BTU [pink_sheet]."
+    limits: "Oil also moves with general inflation and the business cycle, so its association with soft drink prices is hard to isolate."
+    research: >-
+      The oil test (P3) gave the largest estimate, but it does not survive the correction for eight tests and is concentrated
+      after October 2020 [fizz_report].
+    evidence: [P3, A3]
+    series:
+      - {id: "pinksheet:crude_oil_avg", label: "Crude oil, average (World Bank)", source: pink_sheet}
+      - {id: "pinksheet:natural_gas_us", label: "Natural gas, US (World Bank)", source: pink_sheet}

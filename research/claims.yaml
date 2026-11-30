@@ -269,10 +269,10 @@ claims:
       - {name: "Aluminium, first-filed figures", kind: firm_robustness, spec: F_first_filed, driver: c_aluminium, label: prespecified}
 
   - id: D1
-    expect: ppi_above_core
+    expect: cpi_above_all_items
     hypothesis: "Descriptive"
     question: How much have soft drink prices risen since 2019 compared with general prices?
-    claim: Soft drink producer and shelf prices rose much more than core consumer prices.
+    claim: For consumers, carbonated drinks became more expensive relative to the average basket. Producer prices for soft drinks rose faster still, but producer prices are what manufacturers receive, not what shoppers pay.
     label: descriptive
     classification:
       role: descriptive
@@ -287,6 +287,7 @@ claims:
     code: research/paper/make_assets.py
     caveats:
       - A comparison of indexes, not an explanation of the gap.
+      - Index changes are not changes in affordability; that also depends on incomes.
     specs:
       - {name: "Price levels versus the 2019 average", kind: levels_since_2019, label: descriptive}
 

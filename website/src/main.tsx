@@ -9,6 +9,8 @@ import { About, DataExplorer, Labs, MarketTerminal, NotFound, Research } from ".
 import Evidence from "./pages/Evidence";
 import Transparency from "./pages/Transparency";
 import UncertaintyLab from "./pages/UncertaintyLab";
+import IngredientIntelligence from "./pages/IngredientIntelligence";
+import PriceTag from "./pages/PriceTag";
 import "./styles.css";
 
 // HashRouter: GitHub Pages serves static files only, so URLs look like /fizzonomics/#/data.
@@ -25,6 +27,9 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           <Route path="evidence" element={<Evidence />} />
           <Route path="transparency" element={<Transparency />} />
           <Route path="uncertainty-lab" element={<UncertaintyLab />} />
+          <Route path="ingredients" element={<IngredientIntelligence />} />
+          {/* Not in the main menu until its earnings data are loaded and its findings checked. */}
+          <Route path="price-tag" element={<PriceTag />} />
           <Route path="data" element={<DataExplorer />} />
           <Route path="about" element={<About />} />
           <Route path="labs" element={<Labs />} />

@@ -19,7 +19,12 @@ const RESEARCH = [
   ["/uncertainty-lab", "Uncertainty Lab"],
   ["/transparency", "Transparency"],
 ] as const;
+const COMMODITIES = [
+  ["/commodity-lab", "Price chain results"],
+  ["/ingredients", "Ingredient Intelligence"],
+] as const;
 const inResearch = (p: string) => RESEARCH.some(([to]) => p === to);
+const inCommodities = (p: string) => COMMODITIES.some(([to]) => p === to);
 
 const base = import.meta.env.BASE_URL;
 
@@ -45,8 +50,8 @@ export default function Layout() {
           <nav id="site-nav" aria-label="Main" className={open ? "nav open" : "nav"}>
             {NAV.map(([to, label]) => (
               <NavLink key={to} to={to} end={to === "/"}
-                       className={({ isActive }) => (isActive || (to === "/research" && inResearch(pathname)) ? "active" : undefined)}
-                       aria-current={to === "/research" && inResearch(pathname) ? "page" : undefined}>
+                       className={({ isActive }) => (isActive || (to === "/research" && inResearch(pathname)) || (to === "/commodity-lab" && inCommodities(pathname)) ? "active" : undefined)}
+                       aria-current={(to === "/research" && inResearch(pathname)) || (to === "/commodity-lab" && inCommodities(pathname)) ? "page" : undefined}>
                 {label}
               </NavLink>
             ))}
@@ -54,9 +59,9 @@ export default function Layout() {
         </div>
       </header>
       <img className="crimp" src={`${base}brand/divider-crimp.svg`} alt="" aria-hidden="true" />
-      {inResearch(pathname) && (
-        <nav className="subnav wrap" aria-label="Research sections">
-          {RESEARCH.map(([to, label]) => (
+      {(inResearch(pathname) || inCommodities(pathname)) && (
+        <nav className="subnav wrap" aria-label={inResearch(pathname) ? "Research sections" : "Commodity sections"}>
+          {(inResearch(pathname) ? RESEARCH : COMMODITIES).map(([to, label]) => (
             <NavLink key={to} to={to} className={({ isActive }) => (isActive ? "on" : undefined)}>{label}</NavLink>
           ))}
         </nav>

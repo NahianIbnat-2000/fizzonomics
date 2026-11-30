@@ -1,6 +1,6 @@
 # Firm layer results (generated, do not edit)
 
-Run 2026-11-30T17:10:53+00:00. Units: CELH, COCO, COKE, FIZZ, KDP, KDP_DPS, KO, MNST, PEP.
+Run 2026-11-30T19:33:30+00:00. Units: CELH, COCO, COKE, FIZZ, KDP, KDP_DPS, KO, MNST, PEP.
 
 Lambda: extra change in gross margin (percentage points) per 1% rise in the commodity's quarterly price, summed over
 quarters 0 to 4, for a unit whose pre-sample cost share is 10 points higher. Relative effect only.
@@ -9,7 +9,7 @@ quarters 0 to 4, for a unit whose pre-sample cost share is 10 points higher. Rel
 
 | Commodity | Lambda | SE (CR1) | SE (Driscoll-Kraay) | p wild cluster bootstrap | p Holm | p permutation | n | units |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Corn syrup | 0.013 | 0.113 | 0.052 | 0.901 | 1.000 | 0.996 | 444 | 9 |
+| Corn syrup | 0.013 | 0.113 | 0.052 | 0.901 | 1.000 | 0.998 | 444 | 9 |
 | Aluminium | 0.015 | 0.095 | 0.043 | 0.843 | 1.000 | 0.995 | 444 | 9 |
 | Crude oil | -0.014 | 0.041 | 0.026 | 0.765 | 1.000 | 0.994 | 444 | 9 |
 

@@ -2,15 +2,20 @@
 
 **Measuring the Markets Behind the Bubbles.**
 
-Research platform for *From Sugar to Shareholders: Commodity Price Transmission, Asymmetric Pricing and Corporate
-Performance in the US Soft Drink Industry* (Nahian Ibnat, report version 1.2.0, December 2026).
+<!-- version:title -->
+Research platform for *From Sugar to Shareholders: Commodity Price Transmission, Asymmetric Pricing and Corporate Performance in the US Soft Drink Industry* (Nahian Ibnat).
+
+Platform release **1.3.0** (2026-12-01); research report version **1.2.1**.
+<!-- /version:title -->
 
 - Website: https://nahianibnat-2000.github.io/fizzonomics/
+<!-- version:pdf -->
 - Report (PDF): https://nahianibnat-2000.github.io/fizzonomics/papers/Ibnat_From_Sugar_to_Shareholders_report.pdf
+<!-- /version:pdf -->
 - Evidence for every claim: https://nahianibnat-2000.github.io/fizzonomics/#/evidence
 - What was planned, what changed: https://nahianibnat-2000.github.io/fizzonomics/#/transparency
 
-## Status (v1.2.0, 2026-12-01)
+## Status
 
 | Milestone | State |
 |---|---|
@@ -19,7 +24,7 @@ Performance in the US Soft Drink Industry* (Nahian Ibnat, report version 1.2.0, 
 | Pre-registered price-chain tests (local projections, Romano–Wolf) | Done |
 | Break tests, rolling windows, oil check | Done |
 | Firm layer (gross margins, wild cluster bootstrap) | Done; panel holds surviving firms only |
-| Research report (LaTeX) | v1.1.0 |
+| Research report (LaTeX) | Done; version in the header above |
 | Post-implementation audit: covariance fix, coverage simulation, parsimonious models | Done (see `CHANGELOG.md`) |
 | Evidence Explorer, Transparency page, consistency gate | Done |
 | Precision, power and equivalence analysis; Uncertainty Lab | Done (post-estimation, labelled) |
@@ -120,13 +125,17 @@ The site is served from the `master` branch. One-time setting: *Settings > Pages
 
 ## Releases
 
+<!-- version:release -->
 ```bash
-git tag -a v1.2.0 -m "Fizzonomics 1.2.0"
-git push origin v1.2.0
+git tag -a v1.3.0 -m "Fizzonomics 1.3.0"
+git push origin v1.3.0
 ```
+<!-- /version:release -->
 
 Then on GitHub: *Releases > Draft a new release*, choose the tag, paste the section from `CHANGELOG.md` and attach the PDF.
-For a new version: update `research/paper/VERSION` and `research/versions.yaml`, regenerate `CHANGELOG.md`, recompile and stamp.
+For a new release: add an entry at the top of `research/versions.yaml` (with the report version it ships), change
+`research/paper/VERSION` only if the report changed, then run `python -m fizz.versions sync`. `CHANGELOG.md`, `CITATION.cff`,
+the version lines in this README and `website/package.json` are generated; `tests/test_versions.py` fails if any copy disagrees.
 
 ## Data availability
 
@@ -149,6 +158,6 @@ For a new version: update `research/paper/VERSION` and `research/versions.yaml`,
 
 ## Citation
 
-See `CITATION.cff`, or cite: Ibnat, N. (2026). *From Sugar to Shareholders: Commodity price transmission, asymmetric
-pricing and corporate performance in the US soft drink industry* (Version 1.1.0) [Research report]. Fizzonomics.
-https://nahianibnat-2000.github.io/fizzonomics/
+<!-- version:citation -->
+See `CITATION.cff`, or cite: Ibnat, N. (2026). *From Sugar to Shareholders: Commodity price transmission, asymmetric pricing and corporate performance in the US soft drink industry* (Version 1.2.1) [Research report]. Fizzonomics. https://nahianibnat-2000.github.io/fizzonomics/
+<!-- /version:citation -->

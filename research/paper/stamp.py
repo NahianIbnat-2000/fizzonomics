@@ -20,7 +20,8 @@ P = ROOT / "research" / "paper"
 pdf = P / "main.pdf"
 if not pdf.exists():
     raise SystemExit("research/paper/main.pdf not found: compile main.tex first")
-dst = ROOT / "website" / "public" / "papers" / "Ibnat_From_Sugar_to_Shareholders_report.pdf"
+from fizz.versions import site_pdf  # noqa: E402
+dst = site_pdf()
 dst.parent.mkdir(parents=True, exist_ok=True)
 shutil.copyfile(pdf, dst)
 # Labels: number, page and PDF anchor of every table, figure, section and appendix, read from the LaTeX aux file of

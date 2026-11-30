@@ -57,8 +57,8 @@ def fig_levels():
     base = d.loc["2019-01-01":"2019-12-01"].mean()
     s = d.loc["2015-01-01":]
     fig, ax = plt.subplots(figsize=(6.3, 3.0))
-    for col, lab, c, ls in [("y_ppi", "PPI, soft drinks", BLUE, "-"), ("y_cpi", "CPI, carbonated drinks", ORANGE, "-"),
-                            ("z_core_cpi", "CPI, all items less food and energy", GREY, "--")]:
+    for col, lab, c, ls in [("y_ppi", "Producer prices: PPI, soft drinks", BLUE, "-"), ("y_cpi", "Consumer prices: CPI, carbonated drinks", ORANGE, "-"),
+                            ("z_headline_cpi", "Consumer prices: CPI, all items", GREY, "--")]:
         ax.plot(s.index, 100 * np.exp((s[col] - base[col]) / 100), color=c, lw=1.6, ls=ls, label=lab)
     ax.axhline(100, color="#999999", lw=0.8)
     ax.set_ylabel("Index, 2019 average = 100")
@@ -313,8 +313,13 @@ def numbers():
     base = d.loc["2019-01-01":"2019-12-01"].mean()
     last = d.y_ppi.dropna().index.max()
     N["LastMonth"] = f"{last:%B %Y}"
-    for col, k in [("y_ppi", "PPI"), ("y_cpi", "CPI"), ("z_core_cpi", "Core")]:
-        N[f"Rise{k}"] = f"{100 * np.exp((d.loc[last, col] - base[col]) / 100) - 100:.0f}"
+    rise = {}
+    for col, k in [("y_ppi", "PPI"), ("y_cpi", "CPI"), ("z_core_cpi", "Core"), ("z_headline_cpi", "Headline"), ("z_food_cpi", "Food")]:
+        rise[k] = np.exp((d.loc[last, col] - base[col]) / 100)
+        N[f"Rise{k}"] = f"{100 * rise[k] - 100:.0f}"
+    # consumer-side relative prices compare consumer price indexes only (CPI carbonated drinks / CPI all items or food at home)
+    N["RelCpiHeadline"] = f"{100 * rise['CPI'] / rise['Headline'] - 100:.0f}"
+    N["RelCpiFood"] = f"{100 * rise['CPI'] / rise['Food'] - 100:.0f}"
     x = d.c_hfcs42.diff().loc["1995-02-01":"2025-10-01"].dropna()
     nz = x[x.abs() > 1e-9]
     N["HfcsZeroShare"] = f"{100 * (x.abs() < 1e-9).mean():.0f}"

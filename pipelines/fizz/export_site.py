@@ -13,7 +13,7 @@ import pandas as pd
 
 import yaml
 
-from . import evidence
+from . import affordability, evidence, ingredients
 from .net import ROOT
 
 OUT = ROOT / "research" / "outputs"
@@ -205,6 +205,13 @@ def precision_json() -> dict:
             "economic_scale": rd(pd.read_csv(d / "economic_scale.csv"))}
 
 
+def release_json() -> dict:
+    from .versions import full_title, load
+    v = load()
+    return {"release": v["release"], "release_date": v["release_date"],
+            "paper": {"version": v["paper"], "title": full_title(v["meta"]), "pdf": v["meta"]["paper"]["pdf_name"]}}
+
+
 def build_files() -> dict:
     """Every results JSON file the website reads, as Python objects (meta.json carries a timestamp)."""
     runs = {}
@@ -220,6 +227,9 @@ def build_files() -> dict:
              "preregistration.json": yaml.safe_load((ROOT / "docs" / "preregistration.yaml").read_text(encoding="utf-8")),
              "audit.json": audit_json(),
              "precision.json": precision_json(),
+             "release.json": release_json(),
+             "ingredients.json": ingredients.build(),
+             "affordability.json": affordability.build(),
              "paper_labels.json": json.loads((ROOT / "research" / "paper" / "labels.json").read_text(encoding="utf-8")),
              "versions.json": yaml.safe_load((ROOT / "research" / "versions.yaml").read_text(encoding="utf-8")),
              "diagnostics.json": json.loads((OUT / "diagnostics.json").read_text(encoding="utf-8")) if (OUT / "diagnostics.json").exists() else {},
@@ -229,7 +239,8 @@ def build_files() -> dict:
 
 
 def serialise(obj) -> str:
-    return json.dumps(obj, separators=(",", ":"))
+    # allow_nan=False: NaN is not valid JSON and would make the browser reject the whole file
+    return json.dumps(obj, separators=(",", ":"), allow_nan=False)
 
 
 def main() -> None:

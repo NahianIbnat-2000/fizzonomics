@@ -64,7 +64,8 @@ def build() -> dict:
     site = tree(ROOT / "website" / "public" / "data", skip=VOLATILE)
     P = ROOT / "research" / "paper"
     build_json = json.loads((P / "BUILD.json").read_text(encoding="utf-8")) if (P / "BUILD.json").exists() else None
-    pdf_site = ROOT / "website" / "public" / "papers" / "Ibnat_From_Sugar_to_Shareholders_report.pdf"
+    from .versions import load as load_versions, site_pdf
+    pdf_site = site_pdf()
     run_meta = json.loads((ROOT / "research" / "outputs" / "run_meta.json").read_text(encoding="utf-8"))
     return {
         "data": {
@@ -82,6 +83,7 @@ def build() -> dict:
                               "gold_sha256_at_estimation": run_meta.get("gold_sha256")},
         "outputs": {"files": outputs, "combined_sha256": combined(outputs)},
         "website_data": {"files": site, "combined_sha256": combined(site)},
+        "release": load_versions()["release"],
         "paper": {"version": (P / "VERSION").read_text(encoding="utf-8").strip(),
                   "inputs_sha256": combined(paper_inputs()),
                   "pdf_sha256": sha(P / "main.pdf") if (P / "main.pdf").exists() else None,
@@ -94,7 +96,7 @@ def main() -> None:
     m = build()
     m["generated_at_commit"] = git_commit()
     (ROOT / "research" / "manifest.json").write_text(json.dumps(m, indent=1, sort_keys=True), encoding="utf-8")
-    site_copy = {k: m[k] for k in ("data", "plan", "estimation_config", "paper")} | {
+    site_copy = {k: m[k] for k in ("release", "data", "plan", "estimation_config", "paper")} | {
         "outputs_combined_sha256": m["outputs"]["combined_sha256"], "generated_at_commit": m["generated_at_commit"]}
     (ROOT / "website" / "public" / "data" / "manifest.json").write_text(json.dumps(site_copy, indent=1, sort_keys=True), encoding="utf-8")
     print("manifest written; data snapshot", m["data"]["snapshot_id"], "outputs", m["outputs"]["combined_sha256"][:12],

@@ -1,0 +1,49 @@
+name: Check that the report compiles
+
+# Compiles research/paper/main.tex from the committed sources with XeLaTeX and Biber and checks every LaTeX label
+# against the PDF. It does not publish: the PDF served by the website is the one committed and stamped with
+# `python -m fizz.paper`, so that the stamped hash is reproducible. Run it from the Actions tab or on paper changes.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths: ["research/paper/**", "research/release.yaml"]
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Times New Roman and TeX Live
+        run: |
+          echo "ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true" | sudo debconf-set-selections
+          sudo apt-get update
+          sudo apt-get install -y ttf-mscorefonts-installer texlive-xetex texlive-latex-extra texlive-bibtex-extra biber latexmk fonts-texgyre
+          fc-cache -f
+      - name: Compile
+        working-directory: research/paper
+        run: latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Labels in the compiled PDF
+        run: |
+          pip install pypdf
+          python - <<'PY'
+          import re, pathlib
+          from pypdf import PdfReader
+          aux = pathlib.Path("research/paper/main.aux").read_text(encoding="utf-8")
+          dests = set(PdfReader("research/paper/main.pdf").named_destinations)
+          labels = re.findall(r"\\newlabel\{((?:tab|fig|sec|app):[^}@]+)\}\{\{[^}]*\}\{[^}]*\}\{.*?\}\{([^}]*)\}\{\}\}", aux)
+          missing = [l for l, d in labels if d not in dests]
+          print(len(labels), "labels checked")
+          assert labels and not missing, missing
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report-pdf
+          path: research/paper/main.pdf

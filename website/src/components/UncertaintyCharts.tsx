@@ -118,22 +118,42 @@ export function DotWhisker({ rows, caption, unit, zoneLabel, estLabel = "Estimat
 }
 
 /* ------------------------------------------------------------------ line chart with crosshair */
-export type LineSeries = { key: string; label: string; color: string; dash?: string; points: { x: number; y: number }[] };
+export type LineSeries = { key: string; label: string; short?: string; color: string; dash?: string; points: { x: number; y: number | null }[] };
 
-export function LineChart({ series, caption, xTitle, yTitle, yMax, refY, refX, xFmt = (v: number) => fmt(v, 2), yFmt = (v: number) => `${Math.round(100 * v)}%`, height = 300 }: {
-  series: LineSeries[]; caption: string; xTitle: string; yTitle: string; yMax?: number; refY?: { y: number; label: string }; refX?: { x: number; label: string };
-  xFmt?: (v: number) => string; yFmt?: (v: number) => string; height?: number;
+/* A path that breaks at missing values (y = null) instead of drawing across gaps. */
+function pathOf(points: { x: number; y: number | null }[], X: (v: number) => number, Y: (v: number) => number) {
+  let d = "", pen = false;
+  for (const p of points) {
+    if (p.y == null || Number.isNaN(p.y)) { pen = false; continue; }
+    d += `${pen ? "L" : "M"}${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`;
+    pen = true;
+  }
+  return d;
+}
+
+export function LineChart({ series, caption, xTitle, yTitle, yMax, yMin = 0, refY, refX, xFmt = (v: number) => fmt(v, 2), yFmt = (v: number) => `${Math.round(100 * v)}%`, height = 300, logY = false }: {
+  series: LineSeries[]; caption: string; xTitle: string; yTitle: string; yMax?: number; yMin?: number; refY?: { y: number; label: string }; refX?: { x: number; label: string };
+  xFmt?: (v: number) => string; yFmt?: (v: number) => string; height?: number; logY?: boolean;
 }) {
   const [ref, w] = useWidth();
   const [hx, setHx] = useState<number | null>(null);
   const M = { l: 52, r: w < 560 ? 16 : 120, t: 14, b: 44 };
-  const all = series.flatMap((s) => s.points);
+  const all = series.flatMap((s) => s.points).filter((p) => p.y != null) as { x: number; y: number }[];
   const x0 = Math.min(...all.map((p) => p.x)), x1 = Math.max(...all.map((p) => p.x));
-  const y1 = yMax ?? Math.max(...all.map((p) => p.y));
+  const y1 = yMax ?? Math.max(...all.map((p) => p.y)) * 1.04;
   const X = (v: number) => M.l + ((v - x0) / (x1 - x0 || 1)) * (w - M.l - M.r);
-  const Y = (v: number) => height - M.b - (v / (y1 || 1)) * (height - M.t - M.b);
-  const xs = series[0].points.map((p) => p.x);
-  const ends = series.map((s) => Y(s.points[s.points.length - 1].y)).sort((a, b) => a - b);
+  const lo = logY ? Math.max(1e-9, Math.min(...all.map((p) => p.y)) * 0.92) : yMin;
+  const hiY = logY ? Math.max(...all.map((p) => p.y)) * 1.08 : y1;
+  const Y = (v: number) => logY
+    ? height - M.b - ((Math.log(Math.max(v, 1e-9)) - Math.log(lo)) / (Math.log(hiY) - Math.log(lo) || 1)) * (height - M.t - M.b)
+    : height - M.b - ((v - lo) / ((y1 - lo) || 1)) * (height - M.t - M.b);
+  const yTicks = logY
+    ? [1, 2, 5].flatMap((m) => [-2, -1, 0, 1, 2, 3, 4].map((e) => m * 10 ** e)).filter((t) => t >= lo && t <= hiY).sort((a, b) => a - b)
+    : ticks(lo, y1, 4);
+  const xs = Array.from(new Set(series.flatMap((s) => s.points.map((p) => p.x)))).sort((a, b) => a - b);
+  const lastY = (s: LineSeries) => { for (let i = s.points.length - 1; i >= 0; i--) if (s.points[i].y != null) return s.points[i].y as number; return 0; };
+  const valAt = (s: LineSeries, x: number) => s.points.find((q) => q.x === x)?.y ?? null;
+  const ends = series.map((s) => Y(lastY(s))).sort((a, b) => a - b);
   const endLabelOk = ends.every((v, i) => i === 0 || v - ends[i - 1] > 14);   // direct labels only where they do not collide
   const near = hx == null ? null : xs.reduce((a, b) => (Math.abs(b - hx) < Math.abs(a - hx) ? b : a), xs[0]);
   const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
@@ -154,7 +174,7 @@ export function LineChart({ series, caption, xTitle, yTitle, yMax, refY, refX, x
       <div className="chart-area">
         <svg width={w} height={height} role="group" aria-label={caption} tabIndex={0} onPointerMove={onMove} onPointerLeave={() => setHx(null)}
              onKeyDown={onKey} onFocus={() => hx == null && setHx(xs[Math.floor(xs.length / 2)])} onBlur={() => setHx(null)}>
-          {ticks(0, y1, 4).map((t) => (
+          {yTicks.map((t) => (
             <g key={t}><line x1={M.l} x2={w - M.r} y1={Y(t)} y2={Y(t)} stroke={GRID} /><text x={M.l - 6} y={Y(t) + 4} textAnchor="end" fontSize="12" fill={INK2}>{yFmt(t)}</text></g>
           ))}
           {ticks(x0, x1, w < 560 ? 4 : 6).map((t) => (
@@ -166,27 +186,27 @@ export function LineChart({ series, caption, xTitle, yTitle, yMax, refY, refX, x
           {refX && refX.x >= x0 && refX.x <= x1 && <g><line x1={X(refX.x)} x2={X(refX.x)} y1={M.t} y2={height - M.b} stroke={C3} strokeWidth={2} strokeDasharray="5 4" /><text x={X(refX.x) + 4} y={M.t + 12} fontSize="12" fill={INK}>{refX.label}</text></g>}
           {series.map((s) => (
             <g key={s.key}>
-              <path d={s.points.map((p, i) => `${i ? "L" : "M"}${X(p.x)},${Y(p.y)}`).join("")} fill="none" stroke={s.color} strokeWidth={2.5} strokeDasharray={s.dash} />
-              {w >= 560 && endLabelOk && <text x={w - M.r + 6} y={Y(s.points[s.points.length - 1].y) + 4} fontSize="12" fill={INK}>{s.label}</text>}
+              <path d={pathOf(s.points, X, Y)} fill="none" stroke={s.color} strokeWidth={series.length > 3 ? 2 : 2.5} strokeDasharray={s.dash} />
+              {w >= 560 && endLabelOk && <text x={w - M.r + 6} y={Y(lastY(s)) + 4} fontSize="12" fill={INK}>{s.short ?? s.label}</text>}
             </g>
           ))}
           {near != null && (
             <g>
               <line x1={X(near)} x2={X(near)} y1={M.t} y2={height - M.b} stroke={INK2} />
-              {series.map((s) => { const p = s.points.find((q) => q.x === near)!; return <circle key={s.key} cx={X(near)} cy={Y(p.y)} r={4.5} fill={s.color} stroke="#fff" strokeWidth={2} />; })}
+              {series.map((s) => { const v = valAt(s, near); return v == null ? null : <circle key={s.key} cx={X(near)} cy={Y(v)} r={4.5} fill={s.color} stroke="#fff" strokeWidth={2} />; })}
             </g>
           )}
         </svg>
         {near != null && (
           <div className="tip uc-tip" role="status">
             <strong>{xTitle}: <span className="mono">{xFmt(near)}</span></strong>
-            {series.map((s) => <div key={s.key}>{s.label}: <span className="mono">{yFmt(s.points.find((q) => q.x === near)!.y)}</span></div>)}
+            {series.map((s) => { const v = valAt(s, near); return <div key={s.key}><i className="key-line" style={{ background: s.color }} /> {s.label}: <span className="mono">{v == null ? "n/a" : yFmt(v)}</span></div>; })}
           </div>
         )}
       </div>
       <figcaption>{caption}</figcaption>
       <TableView label={caption} headers={[xTitle, ...series.map((s) => s.label)]}
-                 rows={xs.filter((_, i) => i % Math.ceil(xs.length / 15) === 0).map((v) => [xFmt(v), ...series.map((s) => yFmt(s.points.find((q) => q.x === v)!.y))])} />
+                 rows={xs.filter((_, i) => i % Math.ceil(xs.length / 15) === 0).map((v) => [xFmt(v), ...series.map((s) => { const y = valAt(s, v); return y == null ? "n/a" : yFmt(y); })])} />
     </figure>
   );
 }

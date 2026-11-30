@@ -134,7 +134,10 @@ def estimate(y, X: pd.DataFrame, units, times, targets: dict, boot: int = 0, per
             row |= wcr(y, Xv, A, w, units, k_eff, lam / se, boot, rng)
         if perm and perm_fn is not None:
             draws = np.array([perm_fn(drv, rng) for _ in range(perm)])
-            row |= {"p_perm": float((1 + (np.abs(draws) >= abs(lam)).sum()) / (perm + 1)), "perm_draws": perm}
+            # Permutations that reproduce the observed exposure pattern give the observed Lambda up to rounding; count
+            # them as ties with a relative tolerance, so the p-value does not depend on platform floating-point noise.
+            tol = 1e-9 * max(abs(lam), 1e-12)
+            row |= {"p_perm": float((1 + (np.abs(draws) >= abs(lam) - tol).sum()) / (perm + 1)), "perm_draws": perm}
         rows.append(row)
     return pd.DataFrame(rows)
 

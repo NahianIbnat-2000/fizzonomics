@@ -1,7 +1,7 @@
 {
- "version": "1.2.0",
- "inputs_sha256": "b5dfec1b72c37fe065c3ec1c7a5a5dd416aea683c6a7db488b8e985cbdf86a10",
- "pdf_sha256": "e672c27350b4a13c9e0b1a1738e2fb9f690cd7742703bb859358ca5b5c62e909",
- "labels_sha256": "984c25bd48d265347d110322b7c30eb612c26c3f90abf169a90357423240729a",
- "stamped_utc": "2026-11-30T19:08:17+00:00"
+ "version": "1.2.1",
+ "inputs_sha256": "50b8600bbf96fe04df6d3fb3ac5e2141ea04c1a2aa056ba8a11c7b0f73eee62b",
+ "pdf_sha256": "972e0620d2206342b7231bfe6d9b08fe3519d4307a9f6f864e7243b9cbe17be5",
+ "labels_sha256": "c78f31f1442808bbfd1ade3bbc9f3c3ee2e438a123fdbfc583d683b8b81bfd99",
+ "stamped_utc": "2026-11-30T19:41:26+00:00"
 }
