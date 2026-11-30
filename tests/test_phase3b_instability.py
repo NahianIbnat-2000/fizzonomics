@@ -99,3 +99,16 @@ def test_bootstrap_pvalue_is_uniformish_without_break_and_small_with_one():
     assert ins.sup_wald_xy(y0, X, [1], boot=99, block=12)["p_boot"] > 0.05
     y1 = 1 + np.where(np.arange(n) >= 150, 1.5, 0.5) * x + rng.normal(size=n)
     assert ins.sup_wald_xy(y1, X, [1], boot=99, block=12)["p_boot"] <= 0.02
+
+
+def test_oil_check_reading_rule():
+    from fizz.estimate.run_oil_check import verdict, specs
+    R = lambda e, t, p: pd.Series({"estimate": e, "t": t, "p_boot_single": p})
+    assert verdict(R(0.1, 2.5, 0.01), R(0.1, 2.2, 0.03)).startswith("pass-through")
+    assert verdict(R(0.04, 2.5, 0.01), R(0.1, 1.0, 0.3)).startswith("no evidence")
+    assert verdict(R(0.08, 1.5, 0.12), R(0.1, 1.0, 0.3)).startswith("no evidence")
+    assert verdict(R(0.08, 1.8, 0.07), R(0.1, 1.0, 0.3)) == "inconclusive"
+    assert verdict(R(0.1, 2.5, 0.01), None).startswith("not decided")
+    assert verdict(R(0.04, 1.0, 0.4), None).startswith("no evidence")
+    assert [s.name for s in specs(False)] == ["C1_S1_pre_break"]
+    assert all(s.start for s in specs(True)) and len(specs(True)) == 3

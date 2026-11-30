@@ -1,6 +1,6 @@
 # Phase 3b results (generated, do not edit)
 
-Run 2026-11-30T14:15:48+00:00. Exploratory checks from analysis plan section 7 (v, vi) and the headline-CPI control.
+Run 2026-11-30T13:47:35+00:00. Exploratory checks from analysis plan section 7 (v, vi) and the headline-CPI control.
 
 ## sup-Wald break tests, h = 12, 15% trimming
 
@@ -26,9 +26,4 @@ Bootstrap p-values are the basis for conclusions (see deviations); asymptotic on
 
 ## Headline CPI as the inflation control, h = 12
 
-| Spec | Driver | n | b+ (se) | b- (se) | theta (se) |
-| --- | --- | --- | --- | --- | --- |
-| S1_headline_cpi | c_hfcs42 | 369 | -0.038 (0.082) | 0.082 (0.092) | -0.120 (0.128) |
-| S1_headline_cpi | c_aluminium | 369 | 0.082 (0.071) | -0.025 (0.073) | 0.108 (0.120) |
-| S1_headline_cpi | c_oil | 369 | 0.101 (0.042) | -0.034 (0.028) | 0.135 (0.058) |
-| S2_headline_cpi | y_ppi | 560 | 0.398 (0.249) | -0.331 (0.339) | 0.730 (0.476) |
+Not run: z_headline_cpi is missing. Run `python -m fizz.fetch_one CUUR0000SA0`, then `python -m fizz.build`.

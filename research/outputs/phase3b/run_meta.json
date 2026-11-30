@@ -1,8 +1,8 @@
 {
- "run_utc": "2026-11-30T14:15:48+00:00",
+ "run_utc": "2026-11-30T13:47:35+00:00",
  "gold_file": "price_chain_monthly.parquet",
  "gold_last_month": "2026-10-01",
- "headline_cpi_available": true,
+ "headline_cpi_available": false,
  "null_sims": 20000,
  "null_grid": 5000,
  "trim": 0.15,

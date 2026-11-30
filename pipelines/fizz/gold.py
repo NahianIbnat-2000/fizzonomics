@@ -17,6 +17,7 @@ OUTCOMES = {
     "y_cpi_nab": "CUUR0000SAF114",
     "z_core_cpi": "CUUR0000SA0L1E",  # control
     "z_headline_cpi": "CUUR0000SA0",  # robustness control (Phase 3b); missing until fetched
+    "z_food_cpi": "CUUR0000SAF11",    # oil check after the Phase 3b break; missing until fetched
 }
 DRIVERS = {
     "c_hfcs42": "ers:hfcs42",                 # primary sweetener (deviation of 2026-11-30)

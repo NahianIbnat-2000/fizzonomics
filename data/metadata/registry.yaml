@@ -113,6 +113,19 @@ price_series:
     redistribute_raw: true
     status: to_confirm
 
+  - id: CUUR0000SAF11
+    source: bls
+    role: control_food_at_home_cpi
+    title: "CPI-U: Food at home, U.S. city average"
+    units: "Index 1982-84=100"
+    frequency: monthly
+    seasonal: NSA
+    official_url: https://www.bls.gov/cpi/
+    licence: "US government work, public domain; cite BLS"
+    redistribute_raw: true
+    status: to_confirm
+    note: "Added 2026-11-30 for the oil check (deviations). Contains nonalcoholic beverages, including soft drinks."
+
   - id: CUUR0000SA0
     source: bls
     role: control_headline_cpi
