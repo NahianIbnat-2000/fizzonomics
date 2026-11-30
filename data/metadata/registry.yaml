@@ -1,0 +1,234 @@
+# Fizzonomics dataset registry (Phase 1).
+# Each entry is checked by `python -m fizz.audit`. Nothing here is a result:
+# counts, gaps and coverage are written by the audit to data/metadata/audit/.
+#
+# status values
+#   confirmed   - identifier, units and range read from an official page (date in `verified_on`)
+#   to_confirm  - identifier believed correct; the audit's first live run decides
+#   blocked     - cannot be used until the listed problem is solved
+
+price_series:
+  - id: WPU0262
+    source: bls
+    role: producer_price_primary
+    title: "PPI by commodity: Processed foods and feeds: Soft drinks"
+    units: "Index 1982=100"
+    frequency: monthly
+    seasonal: NSA
+    listed_range: ["1926-01", "2026-09"]
+    official_url: https://www.bls.gov/ppi/
+    metadata_page: https://fred.stlouisfed.org/series/WPU0262
+    licence: "US government work, public domain; cite BLS"
+    redistribute_raw: true
+    status: confirmed
+    verified_on: 2026-11-28
+
+  - id: PCU312111312111
+    source: bls
+    role: producer_price_alternative
+    title: "PPI by industry: Soft drink manufacturing"
+    units: "Index Jun 1981=100"
+    frequency: monthly
+    seasonal: NSA
+    listed_range: ["1981-06", "2026-09"]
+    official_url: https://www.bls.gov/ppi/
+    metadata_page: https://fred.stlouisfed.org/series/PCU312111312111
+    licence: "US government work, public domain; cite BLS"
+    redistribute_raw: true
+    status: confirmed
+    verified_on: 2026-11-28
+
+  - id: WPU02621001
+    source: bls
+    role: producer_price_carbonated_short
+    title: "PPI by commodity: Soft drinks, carbonated, bottle/can, all types"
+    units: "Index Dec 2011=100"
+    frequency: monthly
+    seasonal: NSA
+    listed_range: ["2011-12", "2026-09"]
+    official_url: https://www.bls.gov/ppi/
+    metadata_page: https://fred.stlouisfed.org/series/WPU02621001
+    licence: "US government work, public domain; cite BLS"
+    redistribute_raw: true
+    status: confirmed
+    verified_on: 2026-11-28
+    note: "Starts Dec 2011; robustness only."
+
+  - id: PCU3121113121112
+    source: bls
+    role: producer_price_carbonated_short
+    title: "PPI by industry: Soft drink mfg: carbonated, bottled, canned, glass, plastic"
+    units: "Index Dec 2011=100"
+    frequency: monthly
+    seasonal: NSA
+    listed_range: ["2011-12", "2026-10"]
+    official_url: https://www.bls.gov/ppi/
+    metadata_page: https://fred.stlouisfed.org/series/PCU3121113121112
+    licence: "US government work, public domain; cite BLS"
+    redistribute_raw: true
+    status: confirmed
+    verified_on: 2026-11-28
+
+  - id: CUUR0000SEFN01
+    source: bls
+    role: consumer_price_primary
+    title: "CPI-U: Carbonated drinks, U.S. city average"
+    units: to_confirm
+    frequency: monthly
+    seasonal: NSA
+    listed_range: null
+    official_url: https://www.bls.gov/cpi/
+    concordance: https://www.bls.gov/cpi/additional-resources/revision-1998-item-concordance.htm
+    licence: "US government work, public domain; cite BLS"
+    redistribute_raw: true
+    status: to_confirm
+    note: "Item code SEFN01 confirmed in the BLS 1998 concordance; base and start date unconfirmed."
+
+  - id: CUUR0000SAF114
+    source: bls
+    role: consumer_price_fallback
+    title: "CPI-U: Nonalcoholic beverages and beverage materials"
+    units: "Index 1982-84=100"
+    frequency: monthly
+    seasonal: NSA
+    listed_range: ["1947-01", "2026-10"]
+    official_url: https://www.bls.gov/cpi/
+    metadata_page: https://fred.stlouisfed.org/series/CUUR0000SAF114
+    licence: "US government work, public domain; cite BLS"
+    redistribute_raw: true
+    status: confirmed
+    verified_on: 2026-11-28
+    note: "Includes coffee and tea."
+
+  - id: CUUR0000SA0L1E
+    source: bls
+    role: control_core_cpi
+    title: "CPI-U: All items less food and energy"
+    units: "Index 1982-84=100"
+    frequency: monthly
+    seasonal: NSA
+    official_url: https://www.bls.gov/cpi/
+    licence: "US government work, public domain; cite BLS"
+    redistribute_raw: true
+    status: to_confirm
+
+  - id: APU0000FN1101
+    source: bls
+    role: retail_price_level
+    title: "Average price: All soft drinks, 2 litre"
+    units: "US dollars"
+    frequency: monthly
+    listed_range: ["2018-04", "2026-10"]
+    official_url: https://www.bls.gov/cpi/factsheets/average-prices.htm
+    metadata_page: https://fred.stlouisfed.org/series/APU0000FN1101
+    licence: "US government work, public domain; cite BLS"
+    redistribute_raw: true
+    status: confirmed
+    verified_on: 2026-11-28
+    note: "BLS says average prices measure levels, not change. Oct 2025 shown as missing."
+
+  - id: APU0000FN1102
+    source: bls
+    role: retail_price_level
+    title: "Average price: All soft drinks, 12 pack, 12 oz cans"
+    units: "US dollars per 12 oz"
+    frequency: monthly
+    listed_range: ["2018-04", null]
+    official_url: https://www.bls.gov/cpi/factsheets/average-prices.htm
+    licence: "US government work, public domain; cite BLS"
+    redistribute_raw: true
+    status: to_confirm
+
+  - id: PCU3324313324313
+    source: bls
+    role: packaging_aluminium_cans
+    title: "PPI by industry: Metal can mfg: Aluminum cans incl. lids and ends"
+    units: "Index Jun 1981=100"
+    frequency: monthly
+    listed_range: ["1975-12", "2026-05"]
+    official_url: https://www.bls.gov/ppi/
+    metadata_page: https://fred.stlouisfed.org/series/PCU3324313324313
+    licence: "US government work, public domain; cite BLS"
+    redistribute_raw: true
+    status: confirmed
+    verified_on: 2026-11-28
+    note: "Last updated Jun 2026; check for discontinuation."
+
+  - id: PCU3261603261600
+    source: bls
+    role: packaging_plastic_bottles
+    title: "PPI by industry: Plastics bottle mfg: Plastics bottles"
+    frequency: monthly
+    official_url: https://www.bls.gov/ppi/
+    licence: "US government work, public domain; cite BLS"
+    redistribute_raw: true
+    status: to_confirm
+
+commodities:
+  source: pinksheet
+  url: https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx
+  landing_page: https://www.worldbank.org/en/research/commodity-markets
+  licence: "CC BY 4.0 (World Bank data catalog, dataset 0038238)"
+  licence_page: https://datacatalog.worldbank.org/search/dataset/0038238/commodity-prices-history-and-projections
+  redistribute_raw: true
+  status: confirmed
+  verified_on: 2026-11-28
+  note: "The URL changes each year; the audit records the exact URL and SHA-256 it used."
+  columns:   # matched case-insensitively against the workbook header row
+    sugar_us: "Sugar, US"
+    sugar_world: "Sugar, world"
+    aluminium: "Aluminum"
+    crude_oil_avg: "Crude oil, average"
+    natural_gas_us: "Natural gas, US"
+    maize: "Maize"
+
+companies:
+  source: sec
+  tickers_url: https://www.sec.gov/files/company_tickers.json
+  companyfacts_url: https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json
+  submissions_url: https://data.sec.gov/submissions/CIK{cik:010d}.json
+  licence: "Public filings; SEC fair-access rules: declared User-Agent, max 10 requests/second"
+  redistribute_raw: true
+  eligibility_rule:
+    min_quarters: 20
+    needs: [revenue, cost_or_gross_profit]
+  universe:   # expected_cik is a cross-check against the SEC ticker file, not an input
+    - {ticker: KO,   expected_cik: 21344,   class: brand_owner}
+    - {ticker: PEP,  expected_cik: 77476,   class: diversified_food_beverage}
+    - {ticker: MNST, expected_cik: 865752,  class: energy_specialist}
+    - {ticker: KDP,  expected_cik: 1418135, class: diversified_beverage, periods: ["to 2018-07-08: Dr Pepper Snapple", "2018-07-09 to 2026-03-31: KDP", "from 2026-04-01: KDP incl. JDE Peet's"]}
+    - {ticker: COKE, expected_cik: 317540,  class: bottler}
+    - {ticker: FIZZ, expected_cik: 69891,   class: other_nonalcoholic}
+    - {ticker: CELH, expected_cik: 1341766, class: energy_specialist}
+    - {ticker: COCO, expected_cik: 1482981, class: other_nonalcoholic}
+    - {ticker: CCEP, expected_cik: 1650107, class: bottler, filer: "20-F, IFRS"}
+  excluded:
+    - {name: "Coca-Cola HBC", reason: "Not an SEC filer; annual reports only (manual layer)"}
+    - {name: "Refresco", reason: "Delisted from Euronext in 2018; private"}
+
+other:
+  - id: ssb_tax_database
+    title: "World Bank Global SSB Tax Database"
+    url: https://datacatalog.worldbank.org/search/dataset/0063310/Global-SSB-Tax-Database
+    licence: "CC BY 4.0"
+    redistribute_raw: true
+    status: confirmed
+    verified_on: 2026-11-28
+    module: sugar_tax_atlas (future, descriptive)
+
+  - id: ff_factors
+    title: "Kenneth French Data Library: F-F_Research_Data_Factors_CSV.zip, F-F_Research_Data_5_Factors_2x3_CSV.zip"
+    url: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html
+    licence: "No terms stated on the library page"
+    redistribute_raw: false
+    redistribute_derived: false
+    status: to_confirm
+    note: "Publish retrieval code only until terms are confirmed."
+
+  - id: daily_equity_prices
+    title: "Daily stock prices and returns"
+    licence: "No licensed free source confirmed"
+    redistribute_raw: false
+    redistribute_derived: false
+    status: blocked
+    note: "Yahoo terms prohibit automated collection without permission. FRED terms prohibit storing or redistributing. Needed for H5, Macro Lab, Bubble Index."

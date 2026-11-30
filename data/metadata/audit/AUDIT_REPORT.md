@@ -1,0 +1,51 @@
+# Fizzonomics Phase 1 data audit
+
+Generated 2026-11-30T11:31:23+00:00 by `python -m fizz.audit`. Every number below was computed from files downloaded in this run; nothing is estimated.
+
+Price series downloaded: 17 of 17.
+
+## Price and commodity series
+
+| id | status | n_obs | first | last | n_missing | longest_gap | units | error |
+|---|---|---|---|---|---|---|---|---|
+| WPU0262 | downloaded | 1210 | 1926-01 | 2026-10 | 0 | 0 |  |  |
+| PCU312111312111 | downloaded | 545 | 1981-06 | 2026-10 | 0 | 0 |  |  |
+| WPU02621001 | downloaded | 179 | 2011-12 | 2026-10 | 0 | 0 |  |  |
+| PCU3121113121112 | downloaded | 179 | 2011-12 | 2026-10 | 0 | 0 |  |  |
+| CUUR0000SEFN01 | downloaded | 585 | 1978-01 | 2026-10 | 1 | 1 |  |  |
+| CUUR0000SAF114 | downloaded | 957 | 1947-01 | 2026-10 | 1 | 1 |  |  |
+| CUUR0000SA0L1E | downloaded | 837 | 1957-01 | 2026-10 | 1 | 1 |  |  |
+| APU0000FN1101 | downloaded | 102 | 2018-04 | 2026-10 | 1 | 1 |  |  |
+| APU0000FN1102 | downloaded | 102 | 2018-04 | 2026-10 | 1 | 1 |  |  |
+| PCU3324313324313 | downloaded | 600 | 1975-12 | 2026-05 | 6 | 6 |  |  |
+| PCU3261603261600 | downloaded | 401 | 1987-06 | 2026-10 | 72 | 72 |  |  |
+| pinksheet:sugar_us | downloaded | 802 | 1960-01 | 2026-10 | 0 | 0 | ($/kg) |  |
+| pinksheet:sugar_world | downloaded | 802 | 1960-01 | 2026-10 | 0 | 0 | ($/kg) |  |
+| pinksheet:aluminium | downloaded | 802 | 1960-01 | 2026-10 | 0 | 0 | ($/mt) |  |
+| pinksheet:crude_oil_avg | downloaded | 802 | 1960-01 | 2026-10 | 0 | 0 | ($/bbl) |  |
+| pinksheet:natural_gas_us | downloaded | 802 | 1960-01 | 2026-10 | 0 | 0 | ($/mmbtu) |  |
+| pinksheet:maize | downloaded | 802 | 1960-01 | 2026-10 | 0 | 0 | ($/mt) |  |
+
+
+Missing months listed individually in `gaps.csv` (83 rows).
+
+## Companies (SEC XBRL)
+
+| ticker | cik | cik_matches_expected | status | quarters_usable | quarters_direct | first_quarter_end | last_quarter_end | eligible_core_panel | revenue_tag | cost_tag | currencies | error |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| KO | 21344 | True | downloaded | 36 | 28 | 2017-09-29 | 2026-10-02 | True | Revenues | CostOfGoodsAndServicesSold | ['USD'] |  |
+| PEP | 77476 | True | downloaded | 37 | 29 | 2017-06-17 | 2026-09-05 | True | Revenues | CostOfGoodsAndServicesSold | ['USD'] |  |
+| MNST | 865752 | True | downloaded | 39 | 34 | 2017-03-31 | 2026-09-30 | True | RevenueFromContractWithCustomerExcludingAssessedTax | CostOfGoodsAndServicesSold | ['USD'] |  |
+| KDP | 1418135 | True | downloaded | 40 | 35 | 2016-12-31 | 2026-09-30 | True | RevenueFromContractWithCustomerExcludingAssessedTax | CostOfGoodsAndServicesSold | ['USD'] |  |
+| COKE | 317540 | True | downloaded | 39 | 34 | 2017-04-02 | 2026-10-02 | True | RevenueFromContractWithCustomerExcludingAssessedTax | CostOfGoodsAndServicesSold | ['USD'] |  |
+| FIZZ | 69891 | True | downloaded | 41 | 36 | 2016-07-30 | 2026-08-01 | True | Revenues | CostOfRevenue | ['USD'] |  |
+| CELH | 1341766 | True | downloaded | 28 | 21 | 2017-03-31 | 2023-12-31 | True | Revenues | CostOfRevenue | ['USD'] |  |
+| COCO | 1482981 | True | downloaded | 2 | 2 | 2020-09-30 | 2021-09-30 | False | Revenues | CostOfGoodsAndServicesSold | ['USD'] |  |
+| CCEP | 1650107 | True | downloaded | 2 | 2 | 2017-06-30 | 2018-06-29 | False | Revenue | CostOfSales | ['EUR'] |  |
+
+
+## Blocked datasets
+
+| id | title | note |
+|---|---|---|
+| daily_equity_prices | Daily stock prices and returns | Yahoo terms prohibit automated collection without permission. FRED terms prohibit storing or redistributing. Needed for H5, Macro Lab, Bubble Index. |

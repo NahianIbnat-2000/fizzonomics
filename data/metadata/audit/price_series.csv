@@ -1,0 +1,18 @@
+id,role,status,n_obs,first,last,n_missing,longest_gap,listed_range,footnotes,label,units
+WPU0262,producer_price_primary,downloaded,1210,1926-01,2026-10,0,0,"['1926-01', '2026-09']",Preliminary. All indexes are subject to monthly revisions up to four months after original publication.,,
+PCU312111312111,producer_price_alternative,downloaded,545,1981-06,2026-10,0,0,"['1981-06', '2026-09']",Preliminary. All indexes are subject to monthly revisions up to four months after original publication.,,
+WPU02621001,producer_price_carbonated_short,downloaded,179,2011-12,2026-10,0,0,"['2011-12', '2026-09']",Preliminary. All indexes are subject to monthly revisions up to four months after original publication.,,
+PCU3121113121112,producer_price_carbonated_short,downloaded,179,2011-12,2026-10,0,0,"['2011-12', '2026-10']",Preliminary. All indexes are subject to monthly revisions up to four months after original publication.,,
+CUUR0000SEFN01,consumer_price_primary,downloaded,585,1978-01,2026-10,1,1,,Data unavailable due to the 2025 lapse in appropriations,,
+CUUR0000SAF114,consumer_price_fallback,downloaded,957,1947-01,2026-10,1,1,"['1947-01', '2026-10']",Data unavailable due to the 2025 lapse in appropriations,,
+CUUR0000SA0L1E,control_core_cpi,downloaded,837,1957-01,2026-10,1,1,,Data unavailable due to the 2025 lapse in appropriations,,
+APU0000FN1101,retail_price_level,downloaded,102,2018-04,2026-10,1,1,"['2018-04', '2026-10']",Data unavailable due to the 2025 lapse in appropriations,,
+APU0000FN1102,retail_price_level,downloaded,102,2018-04,2026-10,1,1,"['2018-04', None]",Data unavailable due to the 2025 lapse in appropriations,,
+PCU3324313324313,packaging_aluminium_cans,downloaded,600,1975-12,2026-05,6,6,"['1975-12', '2026-05']",,,
+PCU3261603261600,packaging_plastic_bottles,downloaded,401,1987-06,2026-10,72,72,,Preliminary. All indexes are subject to monthly revisions up to four months after original publication.,,
+pinksheet:sugar_us,commodity,downloaded,802,1960-01,2026-10,0,0,,,"Sugar, US",($/kg)
+pinksheet:sugar_world,commodity,downloaded,802,1960-01,2026-10,0,0,,,"Sugar, world",($/kg)
+pinksheet:aluminium,commodity,downloaded,802,1960-01,2026-10,0,0,,,Aluminum,($/mt)
+pinksheet:crude_oil_avg,commodity,downloaded,802,1960-01,2026-10,0,0,,,"Crude oil, average",($/bbl)
+pinksheet:natural_gas_us,commodity,downloaded,802,1960-01,2026-10,0,0,,,"Natural gas, US",($/mmbtu)
+pinksheet:maize,commodity,downloaded,802,1960-01,2026-10,0,0,,,Maize,($/mt)

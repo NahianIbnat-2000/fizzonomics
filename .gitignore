@@ -1,0 +1,8 @@
+# Raw downloads stay local; they are reproducible from the registry and hashes.
+data/raw/
+# Never commit credentials
+.env
+*.key
+__pycache__/
+.pytest_cache/
+node_modules/
