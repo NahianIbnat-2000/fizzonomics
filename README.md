@@ -3,14 +3,14 @@
 **Measuring the Markets Behind the Bubbles.**
 
 Research platform for *From Sugar to Shareholders: Commodity Price Transmission, Asymmetric Pricing and Corporate
-Performance in the US Soft Drink Industry* (Nahian Ibnat, report version 1.1.0, December 2026).
+Performance in the US Soft Drink Industry* (Nahian Ibnat, report version 1.2.0, December 2026).
 
 - Website: https://nahianibnat-2000.github.io/fizzonomics/
 - Report (PDF): https://nahianibnat-2000.github.io/fizzonomics/papers/Ibnat_From_Sugar_to_Shareholders_report.pdf
 - Evidence for every claim: https://nahianibnat-2000.github.io/fizzonomics/#/evidence
 - What was planned, what changed: https://nahianibnat-2000.github.io/fizzonomics/#/transparency
 
-## Status (v1.1.0, 2026-12-01)
+## Status (v1.2.0, 2026-12-01)
 
 | Milestone | State |
 |---|---|
@@ -22,12 +22,14 @@ Performance in the US Soft Drink Industry* (Nahian Ibnat, report version 1.1.0, 
 | Research report (LaTeX) | v1.1.0 |
 | Post-implementation audit: covariance fix, coverage simulation, parsimonious models | Done (see `CHANGELOG.md`) |
 | Evidence Explorer, Transparency page, consistency gate | Done |
+| Precision, power and equivalence analysis; Uncertainty Lab | Done (post-estimation, labelled) |
 | Shareholder returns | Out of scope: no licensed stock price data |
-| Fizz Journal, Economic Receipt, sweetener comparison, corporate timeline | Planned |
+| The Price Tag (affordability), Ingredient Intelligence, corporate timeline, Fizz Journal | Planned; see `CHANGELOG.md` and the audit notes |
 
 **What the results say, briefly.** After correcting for eight tests, none of the pre-registered price-chain links is
 supported at the 5% level. Responses to rises and falls do not differ reliably. Most of the apparent oil pass-through
-sits after late 2020. Gross margins do not move reliably with commodity costs. These are associations, not causal effects.
+sits after late 2020. The nulls are mostly nulls of limited precision: after the correction for eight tests the design
+detects commodity elasticities of roughly 0.2 to 0.3 or more (see `research/outputs/precision/` and the Uncertainty Lab). Gross margins do not move reliably with commodity costs. These are associations, not causal effects.
 The full verdicts, with estimates and caveats, are generated from `research/claims.yaml` and the outputs.
 
 ## Repository layout
@@ -51,10 +53,12 @@ The full verdicts, with estimates and caveats, are generated from `research/clai
 
 ## Replication
 
-Commands are for Git Bash on Windows; they also work in any Unix shell. Python 3.12 and Node 20.
+Commands are for Git Bash on Windows; they also work in any Unix shell. Python 3.13 and Node 20.
+`requirements-lock.txt` pins the exact versions used to verify the current release (the deploy workflow uses it);
+`requirements.txt` gives the looser ranges.
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-lock.txt
 python -m pytest -q tests                        # all tests, about one minute
 
 # 1. Data (needs internet). SEC asks for a contact e-mail.
@@ -71,6 +75,7 @@ python -m fizz.estimate.run_oil_check            # oil check                -> r
 python -m fizz.estimate.run_firm                 # firm layer               -> research/outputs/firm/
 python -m fizz.estimate.rerun_joint              # joint bands and tests with the corrected covariance
 python -m fizz.estimate.run_audit                # coverage simulation, parsimonious models -> research/outputs/audit/
+python -m fizz.estimate.run_precision            # power, MDE, equivalence bounds          -> research/outputs/precision/
 
 # 3. Publish: website JSON, paper tables and figures, manifest, then consistency checks
 python -m fizz.publish
@@ -81,7 +86,8 @@ If `fizz.publish` reports that paper tables changed, recompile the report and st
 ```bash
 cd ../research/paper
 latexmk -xelatex main.tex                        # or compile on Overleaf and copy main.pdf back
-python stamp.py                                  # records the sources hash, copies the PDF to the website
+python stamp.py                                  # records sources hash and LaTeX labels, copies the PDF to the website
+latexmk -c                                       # clean auxiliary files after stamping
 cd ../../pipelines && python -m fizz.publish
 ```
 
@@ -94,6 +100,7 @@ Bootstrap and simulation steps use fixed seeds (20261130 in the estimators, 2026
 - the website JSON and what `fizz.export_site` would produce from `research/outputs/`;
 - the paper's generated tables and numbers and what `make_assets.py` would produce;
 - the paper sources and the stamped PDF, and the stamped PDF and the PDF the website serves;
+- every paper reference on the website and a real anchor in the served PDF;
 - the committed `research/manifest.json` and a fresh one;
 - each claim's wording (`expect` in `claims.yaml`) and the verdict computed from outputs;
 - sample sizes across output files.
@@ -114,8 +121,8 @@ The site is served from the `master` branch. One-time setting: *Settings > Pages
 ## Releases
 
 ```bash
-git tag -a v1.1.0 -m "Fizzonomics 1.1.0: post-implementation audit"
-git push origin v1.1.0
+git tag -a v1.2.0 -m "Fizzonomics 1.2.0"
+git push origin v1.2.0
 ```
 
 Then on GitHub: *Releases > Draft a new release*, choose the tag, paste the section from `CHANGELOG.md` and attach the PDF.

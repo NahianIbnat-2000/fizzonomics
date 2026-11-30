@@ -51,6 +51,10 @@ class Sources:
         self.nardl = json.loads((OUT / "nardl.json").read_text(encoding="utf-8"))
         self.margins = pd.read_csv(OUT / "firm" / "margins_2019_vs_2022_25.csv")
         self.gold = pd.read_parquet(GOLD / "price_chain_monthly.parquet").set_index("period")
+        pdir = OUT / "precision"
+        self.prec = pd.read_csv(pdir / "precision_tests.csv").set_index("test") if (pdir / "precision_tests.csv").exists() else None
+        self.scale = pd.read_csv(pdir / "economic_scale.csv").set_index("test") if (pdir / "economic_scale.csv").exists() else None
+        self.freq = pd.read_csv(pdir / "change_frequency.csv").set_index("series") if (pdir / "change_frequency.csv").exists() else None
 
     def sample(self, spec, driver, h=12):
         g = self.irf[(self.irf.spec == spec) & (self.irf.driver == driver) & (self.irf.h == h)]
@@ -125,6 +129,48 @@ class Sources:
                 "sample": "1995-02 to 2025-10"}
 
 
+    def precision(self, test: str, rows: list[dict]) -> dict | None:
+        """What the data can and cannot rule out for one pre-registered test (research/outputs/precision/).
+        Post-estimation analysis of the pre-specified estimate; it adds no new test of a zero effect."""
+        if self.prec is None or test not in self.prec.index:
+            return None
+        r = self.prec.loc[test]
+        rob = [x["estimate"] for x in rows[1:] if x.get("estimate") is not None and x.get("label_key") == "prespecified"]
+        out = {"label": "Post-estimation analysis", "ci95_boot": [_r(r.ci95_boot_lo), _r(r.ci95_boot_hi)],
+               "ci90_boot": [_r(r.ci90_boot_lo), _r(r.ci90_boot_hi)], "crit_boot_95": _r(r.crit_boot_95),
+               "crit_romano_wolf_95": _r(r.crit_romano_wolf_95), "mde80_single": _r(r.mde80_boot_single),
+               "mde80_adjusted": _r(r.mde80_boot_adjusted), "equivalence_bound": _r(r.equivalence_bound_tost5),
+               "robustness_range": [_r(min(rob)), _r(max(rob))] if rob else None, "robustness_n": len(rob)}
+        if "p_boot_vs_one" in r and not pd.isna(r.p_boot_vs_one):
+            out["vs_one"] = {"p_bootstrap": _r(r.p_boot_vs_one), "power_single": _r(r.power_at_one_single)}
+        if self.scale is not None and test in self.scale.index:
+            e = self.scale.loc[test]
+            out["typical_move"] = {"driver_sd_pct": _r(e.sd_12m_driver_pct, 1), "outcome_sd_pct": _r(e.sd_13m_outcome_pct, 1),
+                                   "effect_estimate_pct": _r(e.effect_of_typical_move_estimate_pct, 2),
+                                   "effect_upper95_pct": _r(e.effect_of_typical_move_upper95_pct, 2),
+                                   "upper95_share_of_outcome_sd": _r(e.upper95_share_of_outcome_sd, 2)}
+        drv = test.split("_", 1)[1] if test[0] in "PA" else None
+        if self.freq is not None and drv in self.freq.index:
+            f = self.freq.loc[drv]
+            out["driver_changes"] = {"share_months_changed": _r(f.share_changed_stage1_sample, 3), "months": int(f.months_stage1_sample)}
+        return out
+
+
+CLASS_KEYS = ("role", "question", "model", "estimation", "inference")
+CLASS_VALUES = {"role": {"confirmatory", "secondary", "supplementary", "exploratory", "descriptive"},
+                "part": {"prespecified", "preestimation_amendment", "post_estimation", "exploratory", "not_applicable"}}
+
+
+def classification(c: dict) -> dict:
+    k = c.get("classification")
+    if not k:
+        raise ValueError(f"claim {c['id']} has no classification")
+    assert k["role"] in CLASS_VALUES["role"], (c["id"], k["role"])
+    for part in CLASS_KEYS[1:]:
+        assert k[part] in CLASS_VALUES["part"], (c["id"], part, k[part])
+    return {key: k[key] for key in CLASS_KEYS} | {"notes": k.get("notes", [])}
+
+
 def verdict(claim: dict, rows: list[dict]) -> dict:
     r = rows[0]
     k = claim["specs"][0]["kind"]
@@ -152,14 +198,28 @@ def verdict(claim: dict, rows: list[dict]) -> dict:
     return {"key": "descriptive", "text": "Descriptive"}
 
 
+def paper_refs(labels: list[str]) -> list[dict]:
+    """LaTeX labels -> display reference and PDF named destination, from the stamped compile (research/paper/labels.json)."""
+    known = json.loads((ROOT / "research" / "paper" / "labels.json").read_text(encoding="utf-8"))
+    missing = [x for x in labels if x not in known]
+    if missing:
+        raise KeyError(f"labels not in the compiled paper: {missing}")
+    return [{"ref": known[x]["ref"], "dest": known[x]["dest"], "page": known[x]["page"]} for x in labels]
+
+
 def build() -> dict:
     claims = yaml.safe_load((ROOT / "research" / "claims.yaml").read_text(encoding="utf-8"))["claims"]
     S = Sources()
     out = []
     for c in claims:
         rows = [S.row(s) for s in c["specs"]]
-        item = {k: c[k] for k in ("id", "hypothesis", "question", "claim", "paper", "code", "caveats", "home")} | {
-            "label": LABELS[c["label"]], "label_key": c["label"], "specs": rows, "verdict": verdict(c, rows), "expect": c.get("expect")}
+        item = {k: c[k] for k in ("id", "hypothesis", "question", "claim", "code", "caveats", "home")} | {"paper": paper_refs(c["paper"]),
+            "label": LABELS[c["label"]], "label_key": c["label"], "specs": rows, "verdict": verdict(c, rows), "expect": c.get("expect"),
+            "classification": classification(c)}
+        if c["specs"][0]["kind"] == "primary_test":
+            pr = S.precision(c["specs"][0]["test"], rows)
+            if pr:
+                item["precision"] = pr
         if c.get("extra", {}).get("kind") == "zero_change":
             item["data_note"] = S.zero_change()
         out.append(item)

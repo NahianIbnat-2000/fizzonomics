@@ -1,4 +1,15 @@
 # Release history. Source for CHANGELOG.md and the website's Transparency page. Dates are commit dates.
+- version: 1.2.0
+  date: "2026-12-01"
+  title: "What the null results can and cannot rule out"
+  items:
+    - "Precision analysis of the eight pre-registered tests from the same block bootstrap as the Romano–Wolf correction: bootstrap intervals, minimum detectable effects with and without the correction, equivalence bounds and a test of complete producer-to-shelf pass-through. Post-estimation, labelled; no test, p-value or verdict changes."
+    - "Descriptive and simulated checks: how often each input price changes, expanding-sample precision, and a simulation of an infrequently changing price."
+    - "Uncertainty Lab: an interactive page with a hypothetical study simulator and the study's actual precision results."
+    - "Research classification split by part (question, model, estimation, inference) with a role for each claim. The break-test claim is relabelled exploratory."
+    - "**Bug fix:** website links into the PDF used anchors that did not exist. Links now come from the compiled paper's labels, checked against the PDF by a test."
+    - "Paper 1.2.0: new Section 5.2 and Table 3, Appendix C additions, power limitation rewritten with generated numbers."
+    - "Research pages grouped under one navigation entry with section tabs."
 - version: 1.1.1
   date: "2026-12-01"
   title: Windows fixes for the consistency checks

@@ -166,7 +166,7 @@ h3 { font-weight: 600; font-size: 1.25rem; }
 .rlabel { display: inline-block; font: 600 .72rem var(--fz-mono); letter-spacing: .04em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; border: 1.5px solid currentColor; color: #3b3330; background: #fff; vertical-align: middle; }
 .rlabel-prespecified { color: #1B47C4; }
 .rlabel-preestimation_amendment { color: #0F6E62; }
-.rlabel-exploratory, .rlabel-post_estimation { color: #9A4507; }
+.rlabel-exploratory, .rlabel-post_estimation, .rlabel-post_analysis { color: #9A4507; }
 .rlabel-descriptive { color: #4A4440; }
 .rlabel-simulation, .rlabel-validation { color: #6B3FA8; }
 .rlabel-bug { color: #A3242B; }
@@ -196,3 +196,26 @@ h3 { font-weight: 600; font-size: 1.25rem; }
 .claims > *, .inside > * { min-width: 0; }
 .claim .control { min-width: 0; }
 .claim select { width: 100%; }
+/* Uncertainty Lab */
+.key-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.uc-tip { right: 8px; }
+.lab-section { margin: 36px 0; }
+.lab-section > header { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.lab-section h2 { margin: 0; }
+.sim { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 20px; align-items: start; }
+@media (max-width: 860px) { .sim { grid-template-columns: 1fr; } }
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 8px 0 12px; }
+.stat { background: #fff; border: 2px solid var(--fz-black); border-radius: 12px; padding: 10px 12px; }
+.stat b { display: block; font: 700 1.5rem var(--fz-display, inherit); }
+.stat span { font-size: .82rem; color: #5a4f49; }
+.callout { border-left: 4px solid var(--fz-blue); background: #fff; padding: 10px 14px; border-radius: 0 10px 10px 0; margin: 12px 0; }
+.precision-box { background: #FBF7EC; border: 1px dashed #8a807a; border-radius: 10px; padding: 10px 14px; margin: 10px 0; }
+.precision-box h3 { font-size: 1rem; margin: 0 0 6px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.class-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 14px; margin: 6px 0; font-size: .9rem; }
+.class-grid dt { font: .7rem var(--fz-mono); text-transform: uppercase; letter-spacing: .06em; color: #5a4f49; }
+.class-grid dd { margin: 0; }
+.subnav { display: flex; flex-wrap: wrap; gap: 6px 8px; padding-top: 14px; }
+.subnav a { font: 600 .88rem var(--fz-body); color: var(--fz-text); text-decoration: none; border: 2px solid var(--fz-black); border-radius: 999px; padding: 5px 12px; background: #fff; }
+.subnav a.on { background: var(--fz-black); color: var(--fz-cream); }
+.sim > *, .claims > *, .lab-section { min-width: 0; }
+.chart { min-width: 0; max-width: 100%; }

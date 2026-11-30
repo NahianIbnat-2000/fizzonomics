@@ -2,6 +2,16 @@
 
 All notable changes. Generated from `research/versions.yaml`; versions follow [Semantic Versioning](https://semver.org/). Dates are commit dates.
 
+## [1.2.0] - 2026-12-01: What the null results can and cannot rule out
+
+- Precision analysis of the eight pre-registered tests from the same block bootstrap as the Romano–Wolf correction: bootstrap intervals, minimum detectable effects with and without the correction, equivalence bounds and a test of complete producer-to-shelf pass-through. Post-estimation, labelled; no test, p-value or verdict changes.
+- Descriptive and simulated checks: how often each input price changes, expanding-sample precision, and a simulation of an infrequently changing price.
+- Uncertainty Lab: an interactive page with a hypothetical study simulator and the study's actual precision results.
+- Research classification split by part (question, model, estimation, inference) with a role for each claim. The break-test claim is relabelled exploratory.
+- **Bug fix:** website links into the PDF used anchors that did not exist. Links now come from the compiled paper's labels, checked against the PDF by a test.
+- Paper 1.2.0: new Section 5.2 and Table 3, Appendix C additions, power limitation rewritten with generated numbers.
+- Research pages grouped under one navigation entry with section tabs.
+
 ## [1.1.1] - 2026-12-01: Windows fixes for the consistency checks
 
 - All pipeline, paper and test scripts read and write text as UTF-8. On Windows the default encoding (cp1252) garbled non-ASCII characters such as the en dash in Romano–Wolf, so locally exported website files differed from those built on GitHub.

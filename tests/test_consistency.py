@@ -45,6 +45,16 @@ def test_paper_pdf_built_from_current_sources_and_served():
     assert sha(ROOT / "website" / "public" / "papers" / "Ibnat_From_Sugar_to_Shareholders_report.pdf") == build["pdf_sha256"], \
         "the website serves a different PDF from the stamped one"
     assert build["version"] == (P / "VERSION").read_text(encoding="utf-8").strip()
+    assert build.get("labels_sha256") == sha(P / "labels.json"), "research/paper/labels.json is not from the stamped compile"
+
+
+def test_paper_links_point_at_real_pdf_anchors():
+    """Every table, figure and section label the website links to must exist as a named destination in the served PDF."""
+    from pypdf import PdfReader
+    labels = json.loads((ROOT / "research" / "paper" / "labels.json").read_text(encoding="utf-8"))
+    dests = set(PdfReader(ROOT / "website" / "public" / "papers" / "Ibnat_From_Sugar_to_Shareholders_report.pdf").named_destinations)
+    missing = sorted(k for k, v in labels.items() if v["dest"] not in dests)
+    assert not missing, f"labels without a PDF anchor: {missing}"
 
 
 def test_manifest_is_current():

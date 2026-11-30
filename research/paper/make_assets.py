@@ -63,7 +63,7 @@ def fig_levels():
     ax.axhline(100, color="#999999", lw=0.8)
     ax.set_ylabel("Index, 2019 average = 100")
     ax.legend(frameon=False, loc="upper left")
-    fig.savefig(FIG / "f1_levels.pdf")
+    fig.savefig(FIG / "f1_levels.pdf", metadata={"CreationDate": None})  # no timestamp: identical bytes on every run
     plt.close(fig)
 
 
@@ -78,7 +78,7 @@ def fig_commodities():
     ax.get_yaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
     ax.set_ylabel("Index, January 1994 = 100 (log scale)")
     ax.legend(frameon=False, loc="upper left")
-    fig.savefig(FIG / "f2_commodities.pdf")
+    fig.savefig(FIG / "f2_commodities.pdf", metadata={"CreationDate": None})  # no timestamp: identical bytes on every run
     plt.close(fig)
 
 
@@ -106,7 +106,7 @@ def fig_irf():
     axs[1].set_xlabel("Months after the input price change")
     h, l = axs[0].get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.2))
-    fig.savefig(FIG / "f3_irf_stage1.pdf")
+    fig.savefig(FIG / "f3_irf_stage1.pdf", metadata={"CreationDate": None})  # no timestamp: identical bytes on every run
     plt.close(fig)
     g2 = d[(d.spec == "S2_primary") & (d.driver == "y_ppi")].sort_values("h")
     fig, ax = plt.subplots(figsize=(4.2, 2.8))
@@ -115,7 +115,7 @@ def fig_irf():
     ax.set_xlabel("Months after the PPI change")
     h, l = ax.get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=1, frameon=False, bbox_to_anchor=(0.5, -0.2))
-    fig.savefig(FIG / "f4_irf_stage2.pdf")
+    fig.savefig(FIG / "f4_irf_stage2.pdf", metadata={"CreationDate": None})  # no timestamp: identical bytes on every run
     plt.close(fig)
 
 
@@ -134,7 +134,7 @@ def fig_rolling():
         ax.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%Y"))
         ax.set_xlabel("Last month of the 15-year window")
     axs[0].set_ylabel("12-month response to a 1% rise (%)")
-    fig.savefig(FIG / "f5_rolling.pdf")
+    fig.savefig(FIG / "f5_rolling.pdf", metadata={"CreationDate": None})  # no timestamp: identical bytes on every run
     plt.close(fig)
 
 
@@ -153,7 +153,7 @@ def fig_margins():
     ax.set_xlim(m.change_pp.min() - 1.6, m.change_pp.max() + 1.6)
     ax.set_xlabel("Change in gross margin, percentage points")
     ax.grid(axis="y", visible=False)
-    fig.savefig(FIG / "f6_margins.pdf")
+    fig.savefig(FIG / "f6_margins.pdf", metadata={"CreationDate": None})  # no timestamp: identical bytes on every run
     plt.close(fig)
 
 
@@ -257,6 +257,21 @@ def tab_parsimonious():
     write("t_parsimonious.tex", "\n".join(rows))
 
 
+TESTLAB = {"P1_c_hfcs42": ("P1", "Corn syrup rises"), "P2_c_aluminium": ("P2", "Aluminium rises"), "P3_c_oil": ("P3", "Crude oil rises"),
+           "A1_c_hfcs42": ("A1", "Corn syrup asymmetry"), "A2_c_aluminium": ("A2", "Aluminium asymmetry"), "A3_c_oil": ("A3", "Crude oil asymmetry"),
+           "S1_ppi_to_cpi": ("S1", "PPI rises to CPI"), "S2_ppi_to_cpi_asym": ("S2", "PPI to CPI asymmetry")}
+
+
+def tab_precision():
+    p = pd.read_csv(OUT / "precision" / "precision_tests.csv")
+    rows = []
+    for r in p.itertuples():
+        i, lab = TESTLAB[r.test]
+        rows.append(f"{i} & {lab} & {f(r.estimate)} & [{f(r.ci95_boot_lo)}, {f(r.ci95_boot_hi)}] & {f(r.crit_boot_95, 2)} & "
+                    f"{f(r.mde80_boot_single)} & {f(r.mde80_boot_adjusted)} & {f(r.equivalence_bound_tost5)} \\\\")
+    write("t_precision.tex", "\n".join(rows))
+
+
 def tab_firm():
     p = pd.read_csv(OUT / "firm" / "primary.csv")
     rb = pd.read_csv(OUT / "firm" / "robustness.csv")
@@ -278,7 +293,7 @@ def tab_firm():
 
 if __name__ == "__main__":
     fig_levels(); fig_commodities(); fig_irf(); fig_rolling(); fig_margins()
-    tab_descriptive(); tab_primary(); tab_robust(); tab_breaks(); tab_oilcheck(); tab_nardl(); tab_firm(); tab_parsimonious()
+    tab_descriptive(); tab_primary(); tab_robust(); tab_breaks(); tab_oilcheck(); tab_nardl(); tab_firm(); tab_parsimonious(); tab_precision()
     print("figures:", sorted(p.name for p in FIG.glob("*.pdf")))
     print("tables:", sorted(p.name for p in TAB.glob("*.tex")))
 
@@ -382,6 +397,37 @@ def numbers():
     N["CovReps"] = f"{int(cov.reps.iloc[0]):,}"; N["CovMeanTwelve"] = f(cov.loc[12, "mean_b_pos"], 3); N["CovSdTwelve"] = f(cov.loc[12, "sd_b_pos"], 3)
     N["CovSdThree"] = f(cov.loc[3, "sd_b_pos"], 3)
     r12 = irf[(irf.spec == "S1_primary") & (irf.h == 12)].iloc[0]; N["DofFactor"] = f"{r12.n / (r12.n - r12.k):.2f}"; N["DofSe"] = f"{100 * (np.sqrt(r12.n / (r12.n - r12.k)) - 1):.0f}"
+    pr = pd.read_csv(OUT / "precision" / "precision_tests.csv").set_index("test")
+    es = pd.read_csv(OUT / "precision" / "economic_scale.csv").set_index("test")
+    sl = pd.read_csv(OUT / "precision" / "sample_length.csv")
+    cf = pd.read_csv(OUT / "precision" / "change_frequency.csv").set_index("series")
+    st = pd.read_csv(OUT / "precision" / "staleness_simulation.csv")
+    o, s1, h = pr.loc["P3_c_oil"], pr.loc["S1_ppi_to_cpi"], pr.loc["P1_c_hfcs42"]
+    N["CritRW"] = f(o.crit_romano_wolf_95, 2); N["CritBootMin"] = f(pr.crit_boot_95.min(), 2); N["CritBootMax"] = f(pr.crit_boot_95.max(), 2)
+    N["OilBootLo"], N["OilBootHi"] = f(o.ci95_boot_lo), f(o.ci95_boot_hi)
+    N["OilMdeSingle"], N["OilMdeAdj"], N["OilEquiv"] = f(o.mde80_boot_single, 2), f(o.mde80_boot_adjusted, 2), f(o.equivalence_bound_tost5, 2)
+    _m = pr.loc[["P1_c_hfcs42", "P2_c_aluminium", "P3_c_oil"]].mde80_boot_adjusted
+    N["MdeAdjMinTen"], N["MdeAdjMaxTen"] = f(10 * _m.min(), 1), f(10 * _m.max(), 1)
+    N["OilSeNeeded"] = f(0.1 * o.se_hc1 / o.mde80_boot_adjusted, 3)
+    N["HfcsBootLo"], N["HfcsBootHi"], N["HfcsEquiv"] = f(h.ci95_boot_lo), f(h.ci95_boot_hi), f(h.equivalence_bound_tost5, 2)
+    N["SOneBootLo"], N["SOneBootHi"] = f(s1.ci95_boot_lo, 2), f(s1.ci95_boot_hi, 2)
+    N["SOnePOne"] = f(s1.p_boot_vs_one, 3); N["SOneMdeAdj"] = f(s1.mde80_boot_adjusted, 2)
+    N["MdeAdjMin"], N["MdeAdjMax"] = f(pr.loc[["P1_c_hfcs42", "P2_c_aluminium", "P3_c_oil"]].mde80_boot_adjusted.min(), 2), f(pr.loc[["P1_c_hfcs42", "P2_c_aluminium", "P3_c_oil"]].mde80_boot_adjusted.max(), 2)
+    for t, k in [("P3_c_oil", "Oil"), ("P1_c_hfcs42", "Hfcs"), ("P2_c_aluminium", "Alu"), ("S1_ppi_to_cpi", "SOne")]:
+        e = es.loc[t]
+        N[f"{k}TypSd"] = f(e.sd_12m_driver_pct, 0); N[f"{k}TypUpper"] = f(e.effect_of_typical_move_upper95_pct, 1)
+        N[f"{k}TypShare"] = f(e.upper95_share_of_outcome_sd, 1)
+    N["PpiSdThirteen"] = f(es.loc["P3_c_oil", "sd_13m_outcome_pct"], 1)
+    g = sl[(sl.stage == "S1") & (sl.driver == "c_oil")].set_index("sample_end")
+    N["OilSeTwoThousandTen"] = f(g.loc["2010-12", "se_hc1"], 3); N["OilSeTwentyFifteen"] = f(g.loc["2015-12", "se_hc1"], 3)
+    N["OilSeFull"] = f(g[g.full_sample].se_hc1.iloc[0], 3)
+    N["HfcsShareChanged"] = f"{100 * cf.loc['c_hfcs42', 'share_changed_stage1_sample']:.0f}"
+    N["HfcsChanges"] = f"{int(cf.loc['c_hfcs42', 'months_changed'])}"
+    N["HfcsFiveShareChanged"] = f"{100 * cf.loc['c_hfcs55_spliced', 'share_changed_stage1_sample']:.0f}"
+    N["MaizeShareChanged"] = f"{100 * cf.loc['c_maize', 'share_changed_stage1_sample']:.0f}"
+    N["SugarUsShareChanged"] = f"{100 * cf.loc['c_sugar_us', 'share_changed_stage1_sample']:.0f}"
+    N["StaleAttMin"], N["StaleAttMax"] = f(st.attenuation_ratio.min(), 2), f(st.attenuation_ratio.max(), 2)
+    N["StaleReps"] = f"{int(st.reps.iloc[0]):,}"
     N["Spec"] = None
     lines = [f"\\newcommand{{\\N{k}}}{{{v}}}" for k, v in N.items() if v is not None]
     write("numbers.tex", "\n".join(lines) + "\n")

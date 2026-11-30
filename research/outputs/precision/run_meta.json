@@ -1,0 +1,20 @@
+{
+ "run_utc": "2026-11-30T18:49:18+00:00",
+ "bootstrap": {
+  "draws": 2000,
+  "block": 24,
+  "seed": 20261130,
+  "same_as_primary": true,
+  "replicates_published_primary_tests": true
+ },
+ "simulation_seed": 20261202,
+ "power_target": 0.8,
+ "labels": {
+  "precision_tests.csv": "Post-estimation analysis of pre-specified estimates (no new hypothesis tests of zero effects)",
+  "power_curves.csv": "Post-estimation analysis; power computed from the primary bootstrap",
+  "sample_length.csv": "Exploratory analysis (expanding samples)",
+  "change_frequency.csv": "Descriptive evidence",
+  "economic_scale.csv": "Descriptive translation of pre-specified estimates into observed price swings",
+  "staleness_simulation.csv": "Simulated validation (not empirical evidence)"
+ }
+}

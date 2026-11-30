@@ -248,6 +248,36 @@ where $a_{i,s(q)}$ are unit-by-quarter-of-year effects (PepsiCo's fourth quarter
 
 \paragraph{Joint tests and bands.} The plan also specified joint Wald tests of symmetry over horizons 0 to 12. An audit in December 2026 found that the joint covariance behind these tests and the simultaneous bands omitted the small-sample factor $n/(n-k)$ = \NDofFactor{} that the pointwise HC1 errors include (about \NDofSe\% in standard-error terms); the values below use the corrected scaling, and the change is recorded in the deviations log. The joint tests reject for corn syrup, oil and the producer-to-shelf link (p-values of \NJwMaxRej{} or below) but not for aluminium (p = \NJwAluP). I give them little weight: the stacked covariance is full rank and positive definite but poorly conditioned (condition numbers between \NCondMin{} and \NCondMax), and for corn syrup the asymmetry is never two standard errors from zero at any single horizon, a sign that the joint tests respond to small differences between neighbouring horizons. The sup-$t$ critical values from \cref{eq:supt} lie between \NSuptMin{} and \NSuptMax, as expected for 25 horizons, and the corrected joint standard errors are \NRatioMin{} to \NRatioMax{} times the pointwise ones at 12 months. The Romano--Wolf p-values in \cref{tab:primary} remain the reference.
 
+\subsection{What the data can and cannot rule out}\label{sec:precision}
+
+A test that does not reject shows that the data are compatible with no effect; it does not show that the effect is zero \parencite{altman1995}. Three quantities separate a small effect from a lack of information. The first is a confidence interval, which gives every value of the elasticity that the data do not reject. The second is the minimum detectable effect, the smallest true effect that a design detects with a stated probability, here 80\% \parencite{bloom1995}. The third is the equivalence bound: in the two one-sided tests procedure, an effect is declared smaller than a margin $\Delta$ when both one-sided 5\% tests reject, which happens exactly when the 90\% interval lies inside $(-\Delta, \Delta)$ \parencite{schuirmann1987,lakens2017}. I report the smallest such $\Delta$ for each test rather than choose a margin, so a reader can compare it with any margin they consider economically meaningful. These quantities were computed after the primary results were known and are recorded in the deviations log; they change no test and describe the precision of the pre-registered estimates.
+
+All three use the same moving-block bootstrap as the Romano--Wolf correction, so they allow for serial dependence and for the overlap of 12-month changes. For a test with estimate $\hat\beta$, standard error $s$ and centred bootstrap statistics $t^*_b$, the bootstrap-$t$ interval and the power against a true value $\delta$ are
+\begin{equation}\label{eq:power}
+\hat\beta \pm c_{0.95}\, s, \qquad \pi(\delta) = \frac{1}{B}\sum_{b=1}^{B} \mathbf{1}\!\left\{\left|\delta/s + t^*_b\right| > c\right\},
+\end{equation}
+where $c_{0.95}$ is the 95th percentile of $|t^*_b|$, $B = 2{,}000$, and $c$ is either $c_{0.95}$ for a single test or the 95th percentile of $\max_j |t^*_{b,j}|$ across the eight tests, \NCritRW, for a test that must survive the familywise correction. The minimum detectable effect is the smallest $\delta$ with $\pi(\delta) \ge 0.8$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Precision of the pre-registered estimates at 12 months}\label{tab:precision}
+\small
+\adjustbox{max width=\linewidth}{\begin{tabular}{@{}llrcrrrr@{}}
+\toprule
+ & Test & Estimate & 95\% bootstrap interval & $c_{0.95}$ & MDE, single & MDE, 8 tests & Equivalence bound \\
+\midrule
+\tabinput{tables/t_precision.tex}
+\bottomrule
+\end{tabular}}
+\tablenote{\textit{Note.} Post-estimation analysis of the pre-registered estimates in \cref{tab:primary}. Intervals and critical values from the moving-block bootstrap of \cref{sec:method} (24-month blocks, 2,000 draws), \cref{eq:power}. MDE: minimum detectable effect at 80\% power, for a single 5\% test and for a test that must clear the Romano--Wolf critical value of \NCritRW. Equivalence bound: smallest margin $\Delta$ for which the two one-sided tests procedure at 5\% would conclude $|\beta| < \Delta$. Units as in \cref{tab:primary}.
+
+\textit{Interpretation.} The bootstrap critical values (\NCritBootMin{} to \NCritBootMax) are well above 1.96, so the HC1 intervals in \cref{tab:primary} are too narrow, as the simulation in \cref{app:audit} also suggests. For the three commodities, the design detects a 12-month producer price elasticity of \NMdeAdjMin{} to \NMdeAdjMax{} with 80\% probability after the correction for eight tests: a 10\% commodity price rise would have to be followed by producer prices \NMdeAdjMinTen\% to \NMdeAdjMaxTen\% higher a year later for the test to find it reliably. For oil the data rule out elasticities above \NOilBootHi{} but cannot distinguish the estimate of \NOilBposHtwelve{} from zero; detecting an elasticity of 0.1 after the correction would need a standard error of about \NOilSeNeeded, against \NOilSeposHtwelve{} obtained. For corn syrup the interval [\NHfcsBootLo, \NHfcsBootHi] is narrower, but the series problem discussed below limits what it means. For the producer-to-shelf link the interval runs from \NSOneBootLo{} to \NSOneBootHi: the data reject neither no pass-through nor complete proportional pass-through (bootstrap $p$ = \NSOnePOne{} for an elasticity of one).}
+\end{table}
+
+\paragraph{Economic size of what cannot be ruled out.} To judge whether the values that remain possible are economically large, I express them in units of the price swings that actually occurred. Over the stage 1 sample the standard deviation of the 12-month change is \NOilTypSd\% for oil, \NAluTypSd\% for aluminium and \NHfcsTypSd\% for corn syrup, against \NPpiSdThirteen\% for the 13-month change in the soft drink PPI. At the upper end of the 95\% interval, a typical oil swing would be followed by a producer price change of \NOilTypUpper\%, about \NOilTypShare{} times the typical PPI change; for aluminium \NAluTypUpper\% (\NAluTypShare{} times); for corn syrup \NHfcsTypUpper\% (\NHfcsTypShare{} times). The data therefore do not exclude oil or aluminium associations large enough to matter for soft drink prices, while large corn syrup associations are excluded only for the series as measured. These translations are descriptive and use no threshold chosen for this study.
+
+\paragraph{Sample length.} Re-estimating the primary stage 1 model on samples that end earlier shows how precision grows with data: the standard error of the oil estimate falls from \NOilSeTwoThousandTen{} with data to 2010 to \NOilSeTwentyFifteen{} with data to 2015, and is \NOilSeFull{} with the full sample. The decade after 2015 has not made the estimate more precise, partly because the model is large relative to the sample and partly because the post-2020 period adds variation that the model does not fit well (\cref{sec:stability}). More years of the same data alone are unlikely to settle the question.
+
 \subsection{Robustness}
 
 \Cref{tab:robust} shows the oil and producer-to-shelf estimates under the pre-listed robustness checks.
@@ -371,13 +401,13 @@ Commodity & $\Lambda_k$ & (SE CR1) & (SE DK) & $p$ wild boot. & $p$ permutation 
 \centering
 \caption{Reporting units, exposure and gross margins}\label{tab:firmunits}
 \small
-\begin{tabular}{@{}llrrrr@{}}
+\adjustbox{max width=\linewidth}{\begin{tabular}{@{}llrrrr@{}}
 \toprule
 Unit & Business model & Cost share (\%) & GM 2019 (\%) & GM 2022--25 (\%) & Change (pp) \\
 \midrule
 \tabinput{tables/t_firm_units.tex}
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \tablenote{\textit{Note.} Cost share: mean cost of revenue as a share of revenue in each unit's first four reported quarters. GM: mean gross margin over calendar quarters (assigned by period mid-point). Dr Pepper Snapple ends in 2018 and Vita Coco listed in 2021, so they have no 2019 or 2022--2025 comparison. Business-model classes are an analytical choice. Source: SEC XBRL data \parencite{sec_api}.
 
 \textit{Interpretation.} Exposure varies widely, from Coca-Cola, which spends about a third of its revenue on cost of goods, to Vita Coco, which spends about three quarters. This spread is what the test in \cref{tab:firm} uses. The margin columns are discussed with \cref{fig:margins}.}
@@ -398,7 +428,7 @@ Unit & Business model & Cost share (\%) & GM 2019 (\%) & GM 2022--25 (\%) & Chan
 % ================================================================ 6
 \section{Discussion}\label{sec:discussion}
 
-The main result is a set of nulls, and their meaning depends on why they arise. Three readings are possible: commodity costs do not affect soft drink prices, they do but the data cannot show it, or they do so through channels the design does not capture.
+The main result is a set of nulls, and their meaning depends on why they arise. \Cref{sec:precision} shows that most of them are nulls of limited precision rather than evidence of small effects. Three readings are possible: commodity costs do not affect soft drink prices, they do but the data cannot show it, or they do so through channels the design does not capture.
 
 The first reading is the least plausible. Sweeteners, cans and energy are real costs, and the tax literature shows that soft drink prices respond to cost shifters when those are measured well \parencite{bonnet2013}. The second and third readings fit the evidence better. Commodity prices are only a share of a bottler's costs, firms buy under contracts and hedges, and part of each input's price, such as can making or freight, does not track the world commodity price; \textcite{nakamura2010} find that such local costs explain much of the incomplete pass-through of coffee bean prices. The HFCS-42 series illustrates the measurement problem directly: a price that changes about once a year cannot reveal monthly pass-through, whatever the true relationship. The larger estimate for the aluminium can PPI than for world aluminium points the same way.
 
@@ -417,7 +447,7 @@ The weakening producer-to-shelf link in the rolling windows is a second open que
 
 \paragraph{Timing.} The BLS collects most producer prices for the Tuesday of the week containing the 13th of the month \parencite{bls_ppi_overview}, while the commodity series are monthly averages, so responses within the first month mix in some timing differences. This matters little at the 12-month horizon used for the tests.
 
-\paragraph{Power and model size.} Stage 1 has 369 months and \NRollK{} regressors. A simulation in \cref{app:audit} suggests that the 95\% intervals of this model cover the true value slightly less often than intended (\NCovTwelve\%), and a 3-lag model gives nearly the same oil estimate. To survive a correction for eight tests, an elasticity of 0.1 would need a standard error of about 0.03; the data deliver 0.04 to 0.07. The firm layer has nine units, which limits it to detecting large differences.
+\paragraph{Power and model size.} Stage 1 has 369 months and \NRollK{} regressors. A simulation in \cref{app:audit} suggests that the 95\% intervals of this model cover the true value slightly less often than intended (\NCovTwelve\%), and a 3-lag model gives nearly the same oil estimate. After the correction for eight tests, the design detects only commodity elasticities of about \NMdeAdjMin{} or more with 80\% probability (\cref{sec:precision}), so the null results are uninformative about smaller associations. The firm layer has nine units, which limits it to detecting large differences.
 
 \paragraph{Changes after seeing results.} Some choices were made after seeing results: the bootstrap p-values for the break tests and the three oil checks. Both are recorded in the deviations log with the reason and the order of events, and the oil checks used a reading rule fixed before they were run. Related numbers, the end-2019 check and the split at the break, had already been seen when the rule was fixed.
 
@@ -463,6 +493,7 @@ Oil checks C1--C3 with a reading rule & Break found in October 2020 & Partly \\
 Firm-layer details (exposure, effects, inference) & Plan left them open & No firm results \\
 Joint covariance scaled like HC1 & Audit found the small-sample factor missing & Yes (fix) \\
 Audit checks: coverage simulation, fewer lags & Concern about model size & Yes (exploratory) \\
+Precision, power and equivalence bounds; how often inputs change & Interpret the null results & Yes (post-estimation) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -473,9 +504,13 @@ All code is in the project repository \parencite{fizzonomics}. From the \texttt{
 
 \section{Audit checks, December 2026}\label{app:audit}
 
-This appendix reports two checks added after an audit of the project in December 2026. They are labelled as in the deviations log and are not used to choose results.
+This appendix reports checks added after an audit of the project in December 2026. They are labelled as in the deviations log and are not used to choose results.
 
 \paragraph{Simulated validation (not empirical evidence).} Holding the real stage 1 regressors fixed, I simulated outcomes in which a 1\% oil rise or fall moves the soft drink PPI by 0.10\% after 12 months and the regression errors overlap across 13 months, as 12-month changes do. Over \NCovReps{} replications the HC1 95\% interval for the oil rise coefficient covered the true value \NCovTwelve\% of the time with the primary 12-lag model and \NCovThree\% with a 3-lag model (asymmetry: \NCovThetaTwelve\% and \NCovThetaThree\%). The estimates were centred on the true value (mean \NCovMeanTwelve), with the same spread for both models (standard deviations \NCovSdTwelve{} and \NCovSdThree). The intervals are therefore a little too narrow in this design whichever lag length is used, which is one more reason to rely on the bootstrap p-values in \cref{tab:primary}.
+
+\paragraph{How often the input prices change (descriptive).} Between February 1995 and October 2025 the HFCS-42 price changes in \NHfcsShareChanged\% of months and the spliced HFCS-55 price in \NHfcsFiveShareChanged\%, against \NSugarUsShareChanged\% for the US sugar price and \NMaizeShareChanged\% for maize. A series that is unchanged in most months behaves like a contract price recorded when it is reset, not like a monthly market price.
+
+\paragraph{What an infrequently changing price does to the estimate (simulated validation, not empirical evidence).} I let the actual monthly maize price stand for a cost that changes every month and built an outcome that responds to it with a known elasticity, plus noise with the variance of the soft drink PPI. I then estimated the 12-month response twice: with the true cost, and with the same cost recorded only in the months in which the actual HFCS-42 price changed, carried forward otherwise. Over \NStaleReps{} replications for each of three true elasticities, the estimate based on the infrequently recorded series was \NStaleAttMin{} to \NStaleAttMax{} times the estimate based on the true series. If soft drink producers' sweetener costs move more often than the HFCS-42 series records, a response of the size studied here would be largely hidden. The simulation rests on an assumption about how true costs move; it shows the mechanism, not its size in the actual data.
 
 \paragraph{Fewer lags (post-estimation robustness investigation).} \Cref{tab:parsimonious} re-estimates the 12-month responses with fewer lags.
 

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { fmt } from "../components/Charts";
 import { Label, LabelKey } from "../components/Label";
 import { GITHUB, PAPER, repoFile, useSiteJson } from "../data";
-import type { EvidenceJson } from "./Evidence";
+import { PART, ROLE, type EvidenceJson } from "./Evidence";
 
 type Dev = { date: string; change: string; reason: string; results_seen: string; label: string; kind: string | null; note: string | null };
 type Prereg = { tag: string; commit: string; committed: string; file: string; note: string };
@@ -48,6 +48,7 @@ export default function Transparency() {
         <li><Label k="preestimation_amendment" /> Changed before the affected results were seen; logged with a reason.</li>
         <li><Label k="exploratory" /> Not in the plan; reported without claiming confirmation.</li>
         <li><Label k="post_estimation" /> Added after results were seen, to probe them. Never used to pick a result.</li>
+        <li><Label k="post_analysis" /> Describes the precision of pre-specified estimates (intervals, power, detectable effects). Adds no new test.</li>
         <li><Label k="descriptive" /> Counts, levels and comparisons with no model.</li>
         <li><Label k="simulation" /> The Fizz Factory: assumptions chosen by the reader, not estimates.</li>
         <li><Label k="validation" /> Simulated data with known answers, used to check the methods.</li>
@@ -61,15 +62,19 @@ export default function Transparency() {
       )}
 
       <h2>Confirmatory and exploratory results</h2>
+      <p>One investigation can mix planned and later choices, so each part is classified separately. "Amended before estimation" and
+        "chosen after seeing results" refer to dated entries in the change log below.</p>
       {ev.status === "ready" && (
         <div className="table-scroll">
           <table className="data-table">
-            <thead><tr><th>Question</th><th>Status</th><th>Result</th><th>Details</th></tr></thead>
+            <thead><tr><th>Question</th><th>Role</th><th>Model</th><th>Inference</th><th>Result</th><th>Details</th></tr></thead>
             <tbody>
               {ev.data.claims.map((c) => (
                 <tr key={c.id}>
                   <td><span className="mono">{c.hypothesis}</span> {c.question}</td>
-                  <td><Label k={c.label_key} /></td>
+                  <td>{ROLE[c.classification.role]}</td>
+                  <td>{PART[c.classification.model]}</td>
+                  <td>{PART[c.classification.inference]}</td>
                   <td>{c.verdict.text}</td>
                   <td><Link to={`/evidence#claim-${c.id}`}>Evidence</Link></td>
                 </tr>

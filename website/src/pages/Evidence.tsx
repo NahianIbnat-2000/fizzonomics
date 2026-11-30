@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { fmt } from "../components/Charts";
 import { Label, LabelKey } from "../components/Label";
 import { PAPER, repoFile, useSiteJson } from "../data";
@@ -14,9 +14,26 @@ export type SpecRow = {
   sample?: string | null; measure: string; break_date?: string; min_changes?: number;
   table?: { series: string; change_pct?: number; change_pp?: number; gm_2019?: number; gm_2022_25?: number }[];
 };
+export type Classification = { role: string; question: string; model: string; estimation: string; inference: string; notes: string[] };
+export type PrecisionInfo = {
+  ci95_boot: [number, number]; ci90_boot: [number, number]; crit_boot_95: number; crit_romano_wolf_95: number;
+  mde80_single: number; mde80_adjusted: number; equivalence_bound: number; robustness_range: [number, number] | null; robustness_n: number;
+  vs_one?: { p_bootstrap: number; power_single: number };
+  typical_move?: { driver_sd_pct: number; outcome_sd_pct: number; effect_estimate_pct: number; effect_upper95_pct: number; upper95_share_of_outcome_sd: number };
+  driver_changes?: { share_months_changed: number; months: number };
+};
+export const PART: Record<string, string> = {
+  prespecified: "Pre-specified", preestimation_amendment: "Amended before estimation", post_estimation: "Chosen after seeing results",
+  exploratory: "Exploratory", not_applicable: "Not applicable",
+};
+export const ROLE: Record<string, string> = {
+  confirmatory: "Confirmatory (one of the 8 corrected tests)", secondary: "Secondary cross-check", supplementary: "Supplementary (pre-registered)",
+  exploratory: "Exploratory", descriptive: "Descriptive",
+};
 export type Claim = {
   id: string; hypothesis: string; question: string; claim: string; label: string; label_key: LabelKey; home: boolean;
-  paper: { ref: string; dest: string }[]; code: string; caveats: string[]; specs: SpecRow[];
+  paper: { ref: string; dest: string; page: number }[]; code: string; caveats: string[]; specs: SpecRow[];
+  classification: Classification; precision?: PrecisionInfo;
   verdict: { key: string; text: string }; data_note?: { share_unchanged_months: number; changes: number; sample: string };
 };
 export type EvidenceJson = { labels: Record<string, string>; claims: Claim[] };
@@ -42,7 +59,7 @@ function SpecDetail({ s }: { s: SpecRow }) {
   const items: [string, string][] = [
     [s.measure, s.estimate == null ? "n/a" : fmt(s.estimate, 3)],
     ["Standard error", s.se == null ? "n/a" : s.se.toFixed(3)],
-    ["95% interval", s.ci ? `${fmt(s.ci[0], 3)} to ${fmt(s.ci[1], 3)}` : "n/a"],
+    ["95% interval (normal approximation)", s.ci ? `${fmt(s.ci[0], 3)} to ${fmt(s.ci[1], 3)}` : "n/a"],
     [`p-value${s.p_unadjusted_method ? ` (${s.p_unadjusted_method})` : " (unadjusted)"}`, p(s.p_unadjusted)],
   ];
   if (s.p_bootstrap != null) items.push(["p-value (single-test bootstrap)", p(s.p_bootstrap)]);
@@ -85,6 +102,39 @@ export function ClaimCard({ c }: { c: Claim }) {
         <p className="small">Data note: the corn syrup price is unchanged in {(100 * c.data_note.share_unchanged_months).toFixed(0)}% of months
           ({c.data_note.changes} changes, {c.data_note.sample}).</p>
       )}
+      {c.precision && (
+        <div className="precision-box">
+          <h3>What the data can and cannot rule out <Label k="post_analysis" /></h3>
+          <ul className="small">
+            <li>Values outside <span className="mono">{fmt(c.precision.ci95_boot[0], 3)}</span> to <span className="mono">{fmt(c.precision.ci95_boot[1], 3)}</span> are
+              ruled out (95% block-bootstrap interval{c.precision.crit_boot_95 > 2.05 ? `; critical value ${c.precision.crit_boot_95.toFixed(2)}, wider than the usual 1.96` : ""}).</li>
+            <li>Smallest effect this test detects 80% of the time: <span className="mono">{fmt(c.precision.mde80_single, 3)}</span> on its own,
+              {" "}<span className="mono">{fmt(c.precision.mde80_adjusted, 3)}</span> after the correction for eight tests.</li>
+            <li>An equivalence test could declare the effect smaller than <span className="mono">±{fmt(c.precision.equivalence_bound, 3)}</span>, but no smaller margin.</li>
+            {c.precision.vs_one && <li>Complete proportional pass-through (elasticity of one): bootstrap p = <span className="mono">{c.precision.vs_one.p_bootstrap.toFixed(3)}</span>,
+              so it is {c.precision.vs_one.p_bootstrap < 0.05 ? "" : "not "}rejected at 5%.</li>}
+            {c.precision.typical_move && <li>A typical {fmt(c.precision.typical_move.driver_sd_pct, 0)}% move in the driver goes with an outcome change of
+              {" "}{fmt(c.precision.typical_move.effect_estimate_pct, 1)}% at the estimate and up to {fmt(c.precision.typical_move.effect_upper95_pct, 1)}% at the top of the interval
+              ({fmt(c.precision.typical_move.upper95_share_of_outcome_sd, 1)} times a typical outcome change).</li>}
+            {c.precision.driver_changes && c.precision.driver_changes.share_months_changed < 0.5 && <li>The driver's price changes in only
+              {" "}{Math.round(100 * c.precision.driver_changes.share_months_changed)}% of months, which limits what any monthly test can learn.</li>}
+            {c.precision.robustness_range && <li>Across {c.precision.robustness_n} pre-listed robustness specifications the estimate ranges from
+              {" "}<span className="mono">{fmt(c.precision.robustness_range[0], 3)}</span> to <span className="mono">{fmt(c.precision.robustness_range[1], 3)}</span>.</li>}
+          </ul>
+          <p className="small"><Link to="/uncertainty-lab">How to read these numbers in the Uncertainty Lab</Link></p>
+        </div>
+      )}
+      <details className="classification">
+        <summary>How this claim is classified</summary>
+        <dl className="class-grid">
+          <div><dt>Role</dt><dd>{ROLE[c.classification.role]}</dd></div>
+          <div><dt>Question</dt><dd>{PART[c.classification.question]}</dd></div>
+          <div><dt>Model</dt><dd>{PART[c.classification.model]}</dd></div>
+          <div><dt>Estimation</dt><dd>{PART[c.classification.estimation]}</dd></div>
+          <div><dt>Inference</dt><dd>{PART[c.classification.inference]}</dd></div>
+        </dl>
+        {c.classification.notes.length > 0 && <ul className="small">{c.classification.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+      </details>
       {c.caveats.length > 0 && <ul className="caveats">{c.caveats.map((x) => <li key={x}>{x}</li>)}</ul>}
       <p className="small">
         In the paper: {c.paper.map((r, j) => <span key={r.ref}>{j ? ", " : ""}<a href={`${PAPER}#nameddest=${r.dest}`} target="_blank" rel="noopener">{r.ref}</a></span>)}.

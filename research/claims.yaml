@@ -3,6 +3,11 @@
 # nothing statistical is typed in this file or in the website.
 #
 # label values: prespecified | preestimation_amendment | exploratory | post_estimation | descriptive | simulation
+# classification (added 2026-12-01): one status per part of an investigation, so that a planned question with an
+#   inference method chosen after seeing results is not shown under a single label.
+#   role: confirmatory | secondary | supplementary | exploratory | descriptive
+#   question, model, estimation, inference: prespecified | preestimation_amendment | post_estimation | exploratory | not_applicable
+# paper: LaTeX labels; numbers and PDF anchors are read from research/paper/labels.json (written by stamp.py)
 # kinds: primary_test, robustness, headline, oil_check, parsimonious, firm_primary, firm_robustness, break_test,
 #        nardl, levels_since_2019, margin_change, zero_change
 
@@ -13,8 +18,16 @@ claims:
     question: Are rises in crude oil prices followed by higher soft drink producer prices a year later?
     claim: No reliable evidence. The full-sample estimate is positive but does not survive the correction for eight tests, and it is concentrated after October 2020.
     label: prespecified
+    classification:
+      role: confirmatory
+      question: prespecified
+      model: prespecified
+      estimation: prespecified
+      inference: prespecified
+      notes:
+        - "One of the eight tests in the pre-registered family (plan section 6), Romano-Wolf across all eight."
     home: true
-    paper: [{ref: "Table 2", dest: "table.2"}, {ref: "Table 6", dest: "table.6"}, {ref: "Figure 3", dest: "figure.3"}]
+    paper: [tab:primary, tab:precision, tab:oil, fig:irf1]
     code: pipelines/fizz/estimate/run.py
     caveats:
       - Observed oil price changes, not exogenous shocks; oil also tracks general inflation.
@@ -41,8 +54,16 @@ claims:
     question: Do soft drink producer prices respond more to oil price rises than to oil price falls?
     claim: Not after correcting for multiple tests. The full-sample asymmetry reflects the post-2020 period, when producer prices rose after oil moves in either direction.
     label: prespecified
+    classification:
+      role: confirmatory
+      question: prespecified
+      model: prespecified
+      estimation: prespecified
+      inference: prespecified
+      notes:
+        - "One of the eight tests in the pre-registered family (plan section 6)."
     home: true
-    paper: [{ref: "Table 2", dest: "table.2"}, {ref: "Table 5", dest: "table.5"}, {ref: "Table 6", dest: "table.6"}]
+    paper: [tab:primary, tab:precision, tab:breaks, tab:oil]
     code: pipelines/fizz/estimate/run.py
     caveats:
       - A rockets-and-feathers shape over the full sample can come from one inflationary episode.
@@ -62,8 +83,16 @@ claims:
     question: Are rises in corn syrup prices followed by higher soft drink producer prices?
     claim: No evidence, but the monthly corn syrup series changes in only about one month in six, so this test has little to learn from.
     label: prespecified
+    classification:
+      role: confirmatory
+      question: prespecified
+      model: preestimation_amendment
+      estimation: prespecified
+      inference: prespecified
+      notes:
+        - "Question pre-registered for 'sugar'; the sweetener series changed from World Bank US sugar to USDA HFCS-42 before estimation (deviations log, 2026-11-30), which also moved the stage 1 start to 1994."
     home: true
-    paper: [{ref: "Table 1", dest: "table.1"}, {ref: "Table 2", dest: "table.2"}]
+    paper: [tab:descriptive, tab:primary, tab:precision]
     code: pipelines/fizz/estimate/run.py
     caveats:
       - HFCS-42 is a benchmark list price, not what any company pays; HFCS-55 is the blend used mainly in soft drinks.
@@ -84,8 +113,16 @@ claims:
     question: Are rises in aluminium prices followed by higher soft drink producer prices?
     claim: No reliable evidence. The aluminium can price index, closer to what bottlers pay, gives a larger but still unadjusted estimate.
     label: prespecified
+    classification:
+      role: confirmatory
+      question: prespecified
+      model: prespecified
+      estimation: prespecified
+      inference: prespecified
+      notes:
+        - "One of the eight tests in the pre-registered family (plan section 6)."
     home: false
-    paper: [{ref: "Table 2", dest: "table.2"}]
+    paper: [tab:primary, tab:precision]
     code: pipelines/fizz/estimate/run.py
     caveats:
       - World aluminium prices are a proxy; can prices are set in supply contracts.
@@ -101,8 +138,16 @@ claims:
     question: Do producer price rises reach shelf prices?
     claim: The estimate is positive (about half of a rise within a year) but imprecise and not supported after correction. Rolling windows suggest the link was stronger before the 2000s.
     label: prespecified
+    classification:
+      role: confirmatory
+      question: prespecified
+      model: prespecified
+      estimation: prespecified
+      inference: prespecified
+      notes:
+        - "One of the eight tests in the pre-registered family (plan section 6)."
     home: true
-    paper: [{ref: "Table 2", dest: "table.2"}, {ref: "Table 3", dest: "table.3"}, {ref: "Figure 5", dest: "figure.5"}]
+    paper: [tab:primary, tab:precision, tab:robust, fig:rolling]
     code: pipelines/fizz/estimate/run.py
     caveats:
       - Shelf prices also reflect retail margins, promotions and sales taxes.
@@ -123,8 +168,16 @@ claims:
     question: Do shelf prices respond more to producer price rises than to falls?
     claim: The point estimate is large but far too imprecise to tell.
     label: prespecified
+    classification:
+      role: confirmatory
+      question: prespecified
+      model: prespecified
+      estimation: prespecified
+      inference: prespecified
+      notes:
+        - "One of the eight tests in the pre-registered family (plan section 6)."
     home: false
-    paper: [{ref: "Table 2", dest: "table.2"}, {ref: "Figure 4", dest: "figure.4"}]
+    paper: [tab:primary, tab:precision, fig:irf2]
     code: pipelines/fizz/estimate/run.py
     caveats: []
     specs:
@@ -138,18 +191,28 @@ claims:
     hypothesis: "Plan 7(v)"
     question: Is the oil response stable over time?
     claim: No. A break test finds a shift around October 2020 that survives correction for five tests, using bootstrap p-values adopted after the first run.
-    label: prespecified
+    label: exploratory
+    classification:
+      role: exploratory
+      question: prespecified
+      model: preestimation_amendment
+      estimation: preestimation_amendment
+      inference: post_estimation
+      notes:
+        - "The break test was pre-listed as a robustness check (plan section 7, item v), so it is outside the confirmatory family."
+        - "Partial-break form and Holm across five tests were fixed before running (deviations log, 2026-11-30)."
+        - "Bootstrap p-values replaced the asymptotic ones after the first run had been seen (deviations log, 2026-11-30)."
     home: false
-    paper: [{ref: "Table 5", dest: "table.5"}, {ref: "Figure 5", dest: "figure.5"}]
+    paper: [tab:breaks, fig:rolling]
     code: pipelines/fizz/estimate/run_3b.py
     caveats:
       - Asymptotic critical values were far too small; bootstrap p-values were adopted after seeing the first results.
       - The estimated date lies near the edge of the search range.
     specs:
-      - {name: "Oil", kind: break_test, test: "S1_primary:c_oil", label: prespecified}
-      - {name: "Aluminium", kind: break_test, test: "S1_primary:c_aluminium", label: prespecified}
-      - {name: "Corn syrup", kind: break_test, test: "S1_primary:c_hfcs42", label: prespecified}
-      - {name: "Producer to shelf", kind: break_test, test: "S2_primary:y_ppi", label: prespecified}
+      - {name: "Oil", kind: break_test, test: "S1_primary:c_oil", label: exploratory}
+      - {name: "Aluminium", kind: break_test, test: "S1_primary:c_aluminium", label: exploratory}
+      - {name: "Corn syrup", kind: break_test, test: "S1_primary:c_hfcs42", label: exploratory}
+      - {name: "Producer to shelf", kind: break_test, test: "S2_primary:y_ppi", label: exploratory}
 
   - id: N1
     expect: no_levels_relation
@@ -157,8 +220,17 @@ claims:
     question: Is there a stable long-run relationship between commodity and soft drink prices?
     claim: No evidence. The bounds tests do not reject at the I(1) bound, so long-run multipliers are not interpreted.
     label: prespecified
+    classification:
+      role: secondary
+      question: prespecified
+      model: prespecified
+      estimation: preestimation_amendment
+      inference: prespecified
+      notes:
+        - "NARDL was pre-registered as a secondary cross-check (plan section 5), not a confirmatory test."
+        - "The estimation sample rule (longest gap-free stretch) was a bug fix made after results were seen (deviations log, 2026-11-30)."
     home: false
-    paper: [{ref: "Table 4", dest: "table.4"}]
+    paper: [tab:nardl]
     code: pipelines/fizz/estimate/nardl.py
     caveats: []
     specs:
@@ -171,8 +243,17 @@ claims:
     question: Do firms that spend more on inputs see their gross margins react more to commodity prices?
     claim: No evidence for any of the three commodities. With nine reporting units the test can only detect large differences.
     label: prespecified
+    classification:
+      role: supplementary
+      question: prespecified
+      model: prespecified
+      estimation: preestimation_amendment
+      inference: prespecified
+      notes:
+        - "The firm layer was pre-registered as supplementary (plan section 9), outside the familywise family."
+        - "Units, commodity timing and quarter matching were fixed before running (deviations log, 2026-11-30)."
     home: true
-    paper: [{ref: "Table 7", dest: "table.7"}, {ref: "Table 8", dest: "table.8"}]
+    paper: [tab:firm, tab:firmunits]
     code: pipelines/fizz/estimate/run_firm.py
     caveats:
       - Cost shares are pre-sample proxies from company-wide accounts, not commodity cost shares.
@@ -193,8 +274,16 @@ claims:
     question: How much have soft drink prices risen since 2019 compared with general prices?
     claim: Soft drink producer and shelf prices rose much more than core consumer prices.
     label: descriptive
+    classification:
+      role: descriptive
+      question: not_applicable
+      model: not_applicable
+      estimation: not_applicable
+      inference: not_applicable
+      notes:
+        - "No model or test; a comparison of published price indexes."
     home: true
-    paper: [{ref: "Figure 1", dest: "figure.1"}]
+    paper: [fig:levels]
     code: research/paper/make_assets.py
     caveats:
       - A comparison of indexes, not an explanation of the gap.
@@ -207,8 +296,16 @@ claims:
     question: Did firms widen their gross margins after 2020?
     claim: Mostly not. Five of seven firms had lower gross margins in 2022 to 2025 than in 2019.
     label: descriptive
+    classification:
+      role: descriptive
+      question: not_applicable
+      model: not_applicable
+      estimation: not_applicable
+      inference: not_applicable
+      notes:
+        - "No model or test; company-wide gross margins from SEC filings."
     home: true
-    paper: [{ref: "Figure 6", dest: "figure.6"}]
+    paper: [fig:margins]
     code: pipelines/fizz/estimate/run_firm.py
     caveats:
       - Company-wide margins include other products and non-US sales; gross margin excludes selling costs.

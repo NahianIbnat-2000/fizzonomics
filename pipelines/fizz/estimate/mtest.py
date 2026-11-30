@@ -26,7 +26,7 @@ def holm(p: np.ndarray) -> np.ndarray:
 
 
 def romano_wolf(datasets: list[tuple[pd.Series, pd.DataFrame, list[tuple[str, str]]]],
-                draws: int = 2000, block: int = 24, seed: int = 20261130) -> pd.DataFrame:
+                draws: int = 2000, block: int = 24, seed: int = 20261130, return_draws: bool = False):
     """datasets: list of (y, X, tests); each test is (test_id, linear combination 'colA' or 'colA-colB').
 
     Returns one row per test: estimate, se, t, raw p (normal), Holm p, Romano-Wolf p.
@@ -93,5 +93,8 @@ def romano_wolf(datasets: list[tuple[pd.Series, pd.DataFrame, list[tuple[str, st
         p_rw[i] = running
         remaining.remove(i)
     p_boot = (np.abs(tb) >= np.abs(tstat)[None, :]).mean(axis=0)   # single-test bootstrap p
-    return pd.DataFrame({"test": ids, "estimate": est, "se_hc1": se, "t": tstat,
-                         "p_raw": p_raw, "p_boot_single": p_boot, "p_holm": holm(p_raw), "p_romano_wolf": p_rw})
+    out = pd.DataFrame({"test": ids, "estimate": est, "se_hc1": se, "t": tstat,
+                        "p_raw": p_raw, "p_boot_single": p_boot, "p_holm": holm(p_raw), "p_romano_wolf": p_rw})
+    # return_draws (added 2026-12-01, default off): also return the centred bootstrap t-statistics, draws x tests,
+    # so that power and precision can be computed from the same resampling scheme. Results are unchanged.
+    return (out, tb) if return_draws else out

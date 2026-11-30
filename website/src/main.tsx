@@ -8,6 +8,7 @@ import FizzFactory from "./pages/FizzFactory";
 import { About, DataExplorer, Labs, MarketTerminal, NotFound, Research } from "./pages/Other";
 import Evidence from "./pages/Evidence";
 import Transparency from "./pages/Transparency";
+import UncertaintyLab from "./pages/UncertaintyLab";
 import "./styles.css";
 
 // HashRouter: GitHub Pages serves static files only, so URLs look like /fizzonomics/#/data.
@@ -23,6 +24,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           <Route path="research" element={<Research />} />
           <Route path="evidence" element={<Evidence />} />
           <Route path="transparency" element={<Transparency />} />
+          <Route path="uncertainty-lab" element={<UncertaintyLab />} />
           <Route path="data" element={<DataExplorer />} />
           <Route path="about" element={<About />} />
           <Route path="labs" element={<Labs />} />

@@ -30,8 +30,11 @@ function niceTicks(lo: number, hi: number, n = 5): number[] {
   return out;
 }
 
-export const fmt = (v: number | null | undefined, d = 2) =>
-  v == null ? "n/a" : (v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+export const fmt = (v: number | null | undefined, d = 2) => {
+  if (v == null || Number.isNaN(v)) return "n/a";
+  const t = Math.abs(v).toFixed(d);
+  return (v < 0 && Number(t) !== 0 ? "−" : "") + t;   // no "−0.000" for values that round to zero
+};
 
 export type Series = {
   key: string;

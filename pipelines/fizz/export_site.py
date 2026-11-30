@@ -189,6 +189,22 @@ def deviations_json() -> list[dict]:
     return rows
 
 
+def precision_json() -> dict:
+    """Uncertainty Lab data: power, precision and measurement checks (research/outputs/precision/)."""
+    d = OUT / "precision"
+    if not (d / "precision_tests.csv").exists():
+        return {}
+    rd = lambda df: json.loads(df.round(5).to_json(orient="records"))
+    curves = pd.read_csv(d / "power_curves.csv")
+    return {"meta": json.loads((d / "run_meta.json").read_text(encoding="utf-8")),
+            "tests": rd(pd.read_csv(d / "precision_tests.csv")),
+            "power_curves": {t: rd(g.drop(columns="test")) for t, g in curves.groupby("test", sort=False)},
+            "sample_length": rd(pd.read_csv(d / "sample_length.csv")),
+            "change_frequency": rd(pd.read_csv(d / "change_frequency.csv")),
+            "staleness": rd(pd.read_csv(d / "staleness_simulation.csv")),
+            "economic_scale": rd(pd.read_csv(d / "economic_scale.csv"))}
+
+
 def build_files() -> dict:
     """Every results JSON file the website reads, as Python objects (meta.json carries a timestamp)."""
     runs = {}
@@ -203,6 +219,8 @@ def build_files() -> dict:
              "deviations.json": deviations_json(),
              "preregistration.json": yaml.safe_load((ROOT / "docs" / "preregistration.yaml").read_text(encoding="utf-8")),
              "audit.json": audit_json(),
+             "precision.json": precision_json(),
+             "paper_labels.json": json.loads((ROOT / "research" / "paper" / "labels.json").read_text(encoding="utf-8")),
              "versions.json": yaml.safe_load((ROOT / "research" / "versions.yaml").read_text(encoding="utf-8")),
              "diagnostics.json": json.loads((OUT / "diagnostics.json").read_text(encoding="utf-8")) if (OUT / "diagnostics.json").exists() else {},
              "meta.json": {"exported_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "runs": runs}}

@@ -78,9 +78,9 @@
    }
   }
  },
- "generated_at_commit": "ee5e5674b42205632d46927684263737710853c2",
+ "generated_at_commit": "bbd26e30754dd12cc01e3d13d4ae79e20729f254",
  "outputs": {
-  "combined_sha256": "6952cfd9618ec9c37f54fe92c70423c7b8588d56e82b6e8a699815c6d7b10e24",
+  "combined_sha256": "0f02ba62bc7873ccb6a100ae5b4cd831420b7c48ab52d49d657239d2d587f449",
   "files": {
    "research/outputs/RESULTS.md": "29081e294273fe86f6b3e5f7333c1e07cd3577ebbb8b6a3786f491177a0e7e1a",
    "research/outputs/audit/coverage_simulation.csv": "02db096cfcd9c4bf7d32851f0e1c03790f3a4468ac30354a5b10e4bc7a8c61a8",
@@ -108,6 +108,13 @@
    "research/outputs/phase3b/headline_cpi_irf.csv": "5525a8820dd78da089c5f893256577d8ecb45809225e2eb05e46058630e2e175",
    "research/outputs/phase3b/rolling_h12.csv": "27ffa5f7eb8ae0437bd23fa49dc50e9eaba46d57c7e2e8f1c93f950d5c2d6a63",
    "research/outputs/phase3b/run_meta.json": "aa03ed6ae4beef49db48f954630a69c89c20fcb9bb328df57152a5883887f8f1",
+   "research/outputs/precision/change_frequency.csv": "03368a229ec5545e8622efa50ef9b1e8888391b57e2fc017893802700c972419",
+   "research/outputs/precision/economic_scale.csv": "ec1e3c2154a7282f03f4ae4e759e8355365404815f88769bd6ea180be2ef04b8",
+   "research/outputs/precision/power_curves.csv": "9216c2ca294d403aec3a937c43f957b9ded24de0922ca31e909036d786d5e927",
+   "research/outputs/precision/precision_tests.csv": "715ed28722acc9bbe31e1c20bff35c8ed3af2c41c428fe5843621e40aafd1073",
+   "research/outputs/precision/run_meta.json": "0f5037ba6c5563183862db860b2e6ae563803f4f83ec9aaf73e885895195bc68",
+   "research/outputs/precision/sample_length.csv": "81de33b9dca73a8c17b5093a0c6aa06e2bcb11348d95fc218c230729cc051a4f",
+   "research/outputs/precision/staleness_simulation.csv": "7c9c9312c884a1e52f93db3fee52e0095ff3337a3a90d9207845710331f99250",
    "research/outputs/primary_tests.csv": "b875cb596a0c64865c28bf1133b56391f8ea1260985b3a6177df0418f577d411",
    "research/outputs/robustness_h12.csv": "c0c7fe31e345d99f4b934e78a1bd5de026d8b2f177693c883e4013e63b0cf8ad",
    "research/outputs/run_meta.json": "05d8dac8102487f20025c3e703326b599a9d5ee13fbee40e7cecb30ec43ee896",
@@ -116,37 +123,40 @@
  },
  "paper": {
   "build": {
-   "inputs_sha256": "224e8872c163523d67364342c86c15d0dd7a36810acc2e6daa80f16f55b293a1",
-   "pdf_sha256": "951a1791732e80d1235387ab7ec8c8d69ddefc1552fee8c9f5cac6aacab01ccd",
-   "stamped_utc": "2026-11-30T18:39:21+00:00",
-   "version": "1.1.0"
+   "inputs_sha256": "b5dfec1b72c37fe065c3ec1c7a5a5dd416aea683c6a7db488b8e985cbdf86a10",
+   "labels_sha256": "984c25bd48d265347d110322b7c30eb612c26c3f90abf169a90357423240729a",
+   "pdf_sha256": "e672c27350b4a13c9e0b1a1738e2fb9f690cd7742703bb859358ca5b5c62e909",
+   "stamped_utc": "2026-11-30T19:08:17+00:00",
+   "version": "1.2.0"
   },
-  "inputs_sha256": "224e8872c163523d67364342c86c15d0dd7a36810acc2e6daa80f16f55b293a1",
-  "pdf_sha256": "951a1791732e80d1235387ab7ec8c8d69ddefc1552fee8c9f5cac6aacab01ccd",
-  "site_pdf_sha256": "951a1791732e80d1235387ab7ec8c8d69ddefc1552fee8c9f5cac6aacab01ccd",
-  "version": "1.1.0"
+  "inputs_sha256": "b5dfec1b72c37fe065c3ec1c7a5a5dd416aea683c6a7db488b8e985cbdf86a10",
+  "pdf_sha256": "e672c27350b4a13c9e0b1a1738e2fb9f690cd7742703bb859358ca5b5c62e909",
+  "site_pdf_sha256": "e672c27350b4a13c9e0b1a1738e2fb9f690cd7742703bb859358ca5b5c62e909",
+  "version": "1.2.0"
  },
  "plan": {
   "analysis_plan_sha256": "59230541489a74c223f2c9d7968ecb108a8c29d7317401724a7f28470946ebe4",
-  "claims_sha256": "d228555f8b806a9fff3a5625e30d503bf4349c6f2638d1d0da6560696015c759",
-  "deviations_sha256": "27a5ad3f11cd5592cb9f9235b3bf6bbdcfc16ea8fbbc5a0f040d625a262ce5f0"
+  "claims_sha256": "6b03dbd86b04dbc5050b2619672c51894210703131bd4263235f75c8a08821ac",
+  "deviations_sha256": "44a054cfc4363dc9ec748eba5254bddecf94c7415535589b66edfb2047426c8c"
  },
  "website_data": {
-  "combined_sha256": "34547091ba6212f79fa158306b38b30548c0caeea9e7df4f4a953b2c65c3f3ed",
+  "combined_sha256": "a1cd3103957470d9376d92301cad5d5c4dcef11fa9e42e160cbecd7412f23bba",
   "files": {
    "website/public/data/datasets.json": "4835a63b02da33d1e73fe1eec52ba97af72887ef0066c7bcb929fe3221921c84",
    "website/public/data/results/audit.json": "9c8eac07ffb120ebaadedfe6f86405824bc436a1de7ce5647b5fe0cdd1be34fe",
    "website/public/data/results/breaks.json": "9e0d2dd9816c594abe7050599af3eec320ddc7c8afa4ace60161930ce5b15be0",
-   "website/public/data/results/deviations.json": "7a47375723e8020b94a8449ee2f8f0cfcd7749f4e54a3c379e46764560257ed3",
+   "website/public/data/results/deviations.json": "6d17dbb6d56138a7268cc26c7e10ae98846d6bcb4a248b1f84268dafcc12cac2",
    "website/public/data/results/diagnostics.json": "4c1175749e84aca1b472e04873dcd61c0dcad6a2daf182859e55ca3597c842ca",
-   "website/public/data/results/evidence.json": "3496f753e59546706cdc4cab863eeb8c65df70eee4729179314b11018f13045e",
+   "website/public/data/results/evidence.json": "e31293a4a9a6866f57454452d7f65dc886897e0f47a8677701f0a272a0917169",
    "website/public/data/results/firm.json": "3793d36ca199b44edb2262dcefb9288f01a25ef8cab5f6cd6c1e4bca850b6fef",
    "website/public/data/results/irf.json": "9c967a2d0a1083c39f021c9522a4a48d560c925a20215cb06726ff6eeec8d50a",
    "website/public/data/results/oil_check.json": "d079930f0925c4f6b991aeece97cacbb57da0a5a3e450cd67342509af80c4ebb",
+   "website/public/data/results/paper_labels.json": "72d785f8d6af685db9a621eca35e31c369d7b167f76622309a662b6ad2dce0cd",
+   "website/public/data/results/precision.json": "622db3f5256431391667a6fd0e44064bb5baeb5bdc1970912c962c2977f95a2a",
    "website/public/data/results/preregistration.json": "fdc08fdaee802a3ac3fbb48c07fe2461cd0965179dface694f267a2b460b8245",
    "website/public/data/results/primary_tests.json": "bc45962ae88740f93e82cefdb4a14231cf49d2e522243ecad95915b59e38dece",
    "website/public/data/results/rolling.json": "0687a37826ec5e65456233d8e819ce1dd368b895571eb2f9eb1d4b980b684c1a",
-   "website/public/data/results/versions.json": "80fa87618c5511f9c30253a844674da9efcd19ef3b244d0f7a938e707641e67b",
+   "website/public/data/results/versions.json": "ecc7675156cd8f79f10b3a0ae9554fa1755f74084dc9c3e78ea73836ae064508",
    "website/public/data/site-stats.json": "22197b2d1aee1609ce95cc372fe03950e69f5cc5912496f79e5cc499be4b15f0"
   }
  }

@@ -7,12 +7,19 @@ const NAV = [
   ["/market-terminal", "Market Terminal"],
   ["/fizz-factory", "Fizz Factory"],
   ["/research", "Research"],
-  ["/evidence", "Evidence"],
-  ["/transparency", "Transparency"],
   ["/data", "Data"],
   ["/about", "About"],
   ["/labs", "Labs"],
 ] as const;
+
+/* The research pages share one main-navigation entry and a second row of tabs, so the main bar stays on one line. */
+const RESEARCH = [
+  ["/research", "Report and materials"],
+  ["/evidence", "Evidence Explorer"],
+  ["/uncertainty-lab", "Uncertainty Lab"],
+  ["/transparency", "Transparency"],
+] as const;
+const inResearch = (p: string) => RESEARCH.some(([to]) => p === to);
 
 const base = import.meta.env.BASE_URL;
 
@@ -37,7 +44,9 @@ export default function Layout() {
           </button>
           <nav id="site-nav" aria-label="Main" className={open ? "nav open" : "nav"}>
             {NAV.map(([to, label]) => (
-              <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => (isActive ? "active" : undefined)}>
+              <NavLink key={to} to={to} end={to === "/"}
+                       className={({ isActive }) => (isActive || (to === "/research" && inResearch(pathname)) ? "active" : undefined)}
+                       aria-current={to === "/research" && inResearch(pathname) ? "page" : undefined}>
                 {label}
               </NavLink>
             ))}
@@ -45,6 +54,13 @@ export default function Layout() {
         </div>
       </header>
       <img className="crimp" src={`${base}brand/divider-crimp.svg`} alt="" aria-hidden="true" />
+      {inResearch(pathname) && (
+        <nav className="subnav wrap" aria-label="Research sections">
+          {RESEARCH.map(([to, label]) => (
+            <NavLink key={to} to={to} className={({ isActive }) => (isActive ? "on" : undefined)}>{label}</NavLink>
+          ))}
+        </nav>
+      )}
       <main id="main" tabIndex={-1}>
         <Outlet />
       </main>
