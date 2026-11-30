@@ -37,7 +37,7 @@ def _ciks() -> dict[str, int]:
     p = RAW / "sec" / "company_tickers.json"
     if not p.exists():
         return {}
-    data = json.loads(p.read_text())
+    data = json.loads(p.read_text(encoding="utf-8"))
     return {v["ticker"].upper(): int(v["cik_str"]) for v in data.values()}
 
 
@@ -60,7 +60,7 @@ def dictionary() -> dict:
 
 
 def main() -> None:
-    reg = yaml.safe_load((META / "registry.yaml").read_text())
+    reg = yaml.safe_load((META / "registry.yaml").read_text(encoding="utf-8"))
     stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
     for p in (SILVER, GOLD, SITE):
         p.mkdir(parents=True, exist_ok=True)
@@ -85,7 +85,7 @@ def main() -> None:
     if not panel.empty:
         schemas.firm_panel.validate(panel)
     panel.to_parquet(GOLD / "firm_panel_quarterly.parquet", index=False)
-    (GOLD / "data_dictionary.json").write_text(json.dumps(dictionary(), indent=1))
+    (GOLD / "data_dictionary.json").write_text(json.dumps(dictionary(), indent=1), encoding="utf-8")
 
     con = duckdb.connect(str(GOLD / "fizzonomics.duckdb"))
     for name, path in [("prices_monthly_long", SILVER / "prices_monthly_long.parquet"),
@@ -117,8 +117,8 @@ def main() -> None:
         "countries": 1,
         "models_estimated": count_specifications(),
     }
-    (SITE / "datasets.json").write_text(json.dumps(datasets, indent=1))
-    (SITE / "site-stats.json").write_text(json.dumps(stats, indent=1))
+    (SITE / "datasets.json").write_text(json.dumps(datasets, indent=1), encoding="utf-8")
+    (SITE / "site-stats.json").write_text(json.dumps(stats, indent=1), encoding="utf-8")
 
     # ---- Build report
     def tbl(df, cols):
@@ -150,8 +150,8 @@ def main() -> None:
               f"- Series expected but missing: {info['missing_series'] or 'none'}\n",
               "## Firm panel (Gold, latest-filed vintage)\n", tbl(firm_sum, list(firm_sum.columns)) if not firm_sum.empty else "_none_\n",
               "## Site statistics written\n", "```json\n" + json.dumps(stats, indent=1) + "\n```\n"]
-    (GOLD / "BUILD_REPORT.md").write_text("\n".join(report))
-    print((GOLD / "BUILD_REPORT.md").read_text())
+    (GOLD / "BUILD_REPORT.md").write_text("\n".join(report), encoding="utf-8")
+    print((GOLD / "BUILD_REPORT.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

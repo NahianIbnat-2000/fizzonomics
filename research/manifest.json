@@ -132,7 +132,7 @@
   "deviations_sha256": "27a5ad3f11cd5592cb9f9235b3bf6bbdcfc16ea8fbbc5a0f040d625a262ce5f0"
  },
  "website_data": {
-  "combined_sha256": "38b73ee98980b06351dc98987b08818e0b66b5012b241c69d7be928a65aecb1b",
+  "combined_sha256": "34547091ba6212f79fa158306b38b30548c0caeea9e7df4f4a953b2c65c3f3ed",
   "files": {
    "website/public/data/datasets.json": "4835a63b02da33d1e73fe1eec52ba97af72887ef0066c7bcb929fe3221921c84",
    "website/public/data/results/audit.json": "9c8eac07ffb120ebaadedfe6f86405824bc436a1de7ce5647b5fe0cdd1be34fe",
@@ -146,7 +146,7 @@
    "website/public/data/results/preregistration.json": "fdc08fdaee802a3ac3fbb48c07fe2461cd0965179dface694f267a2b460b8245",
    "website/public/data/results/primary_tests.json": "bc45962ae88740f93e82cefdb4a14231cf49d2e522243ecad95915b59e38dece",
    "website/public/data/results/rolling.json": "0687a37826ec5e65456233d8e819ce1dd368b895571eb2f9eb1d4b980b684c1a",
-   "website/public/data/results/versions.json": "c2725558265583971d91f8a0f169478b696674c377aa46fc6d42e8a0e5ce4027",
+   "website/public/data/results/versions.json": "80fa87618c5511f9c30253a844674da9efcd19ef3b244d0f7a938e707641e67b",
    "website/public/data/site-stats.json": "22197b2d1aee1609ce95cc372fe03950e69f5cc5912496f79e5cc499be4b15f0"
   }
  }

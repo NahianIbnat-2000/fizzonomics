@@ -48,7 +48,7 @@ class Sources:
         self.firm = pd.read_csv(OUT / "firm" / "primary.csv").set_index("driver")
         self.firm_rob = pd.read_csv(OUT / "firm" / "robustness.csv")
         self.breaks = pd.read_csv(OUT / "phase3b" / "break_tests.csv").set_index("test")
-        self.nardl = json.loads((OUT / "nardl.json").read_text())
+        self.nardl = json.loads((OUT / "nardl.json").read_text(encoding="utf-8"))
         self.margins = pd.read_csv(OUT / "firm" / "margins_2019_vs_2022_25.csv")
         self.gold = pd.read_parquet(GOLD / "price_chain_monthly.parquet").set_index("period")
 
@@ -153,7 +153,7 @@ def verdict(claim: dict, rows: list[dict]) -> dict:
 
 
 def build() -> dict:
-    claims = yaml.safe_load((ROOT / "research" / "claims.yaml").read_text())["claims"]
+    claims = yaml.safe_load((ROOT / "research" / "claims.yaml").read_text(encoding="utf-8"))["claims"]
     S = Sources()
     out = []
     for c in claims:

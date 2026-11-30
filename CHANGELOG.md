@@ -2,6 +2,12 @@
 
 All notable changes. Generated from `research/versions.yaml`; versions follow [Semantic Versioning](https://semver.org/). Dates are commit dates.
 
+## [1.1.1] - 2026-12-01: Windows fixes for the consistency checks
+
+- All pipeline, paper and test scripts read and write text as UTF-8. On Windows the default encoding (cp1252) garbled non-ASCII characters such as the en dash in Romano–Wolf, so locally exported website files differed from those built on GitHub.
+- The manifest ignores files that exist only on the machine that built the data (the local DuckDB file), which made the local check fail.
+- No estimates, outputs or paper content changed; the paper stays at version 1.1.0.
+
 ## [1.1.0] - 2026-12-01: Post-implementation audit
 
 - **Bug fix:** the joint (multi-horizon) covariance behind sup-t bands and joint Wald tests lacked the HC1 small-sample factor. Bands and joint tests recomputed; pre-specified pointwise results unchanged.

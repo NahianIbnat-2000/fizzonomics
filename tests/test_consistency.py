@@ -22,7 +22,7 @@ def test_website_json_matches_outputs():
     for name, obj in files.items():
         if name == "meta.json":
             continue
-        committed = (ex.RES / name).read_text()
+        committed = (ex.RES / name).read_text(encoding="utf-8")
         assert committed == ex.serialise(obj), f"website/public/data/results/{name} is stale: run python -m fizz.export_site"
 
 
@@ -33,23 +33,23 @@ def test_paper_tables_match_outputs(tmp_path):
     subprocess.run([sys.executable, "-c", code], cwd=ROOT, env=env, check=True)
     committed = ROOT / "research" / "paper" / "tables"
     for f in sorted(tmp_path.glob("*.tex")):
-        assert (committed / f.name).read_text() == f.read_text(), f"paper table {f.name} differs from outputs: rerun make_assets and recompile"
+        assert (committed / f.name).read_text(encoding="utf-8") == f.read_text(encoding="utf-8"), f"paper table {f.name} differs from outputs: rerun make_assets and recompile"
 
 
 def test_paper_pdf_built_from_current_sources_and_served():
     from fizz.manifest import combined, paper_inputs, sha
     P = ROOT / "research" / "paper"
-    build = json.loads((P / "BUILD.json").read_text())
+    build = json.loads((P / "BUILD.json").read_text(encoding="utf-8"))
     assert build["inputs_sha256"] == combined(paper_inputs()), "paper sources changed since the PDF was compiled and stamped"
     assert build["pdf_sha256"] == sha(P / "main.pdf"), "research/paper/main.pdf is not the stamped PDF"
     assert sha(ROOT / "website" / "public" / "papers" / "Ibnat_From_Sugar_to_Shareholders_report.pdf") == build["pdf_sha256"], \
         "the website serves a different PDF from the stamped one"
-    assert build["version"] == (P / "VERSION").read_text().strip()
+    assert build["version"] == (P / "VERSION").read_text(encoding="utf-8").strip()
 
 
 def test_manifest_is_current():
     from fizz import manifest
-    committed = json.loads((ROOT / "research" / "manifest.json").read_text())
+    committed = json.loads((ROOT / "research" / "manifest.json").read_text(encoding="utf-8"))
     current = manifest.build()
     for key in ("data", "plan", "estimation_config", "outputs", "website_data", "paper"):
         assert committed[key] == current[key], f"research/manifest.json section '{key}' is stale: run python -m fizz.manifest"

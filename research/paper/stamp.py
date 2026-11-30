@@ -23,7 +23,7 @@ if not pdf.exists():
 dst = ROOT / "website" / "public" / "papers" / "Ibnat_From_Sugar_to_Shareholders_report.pdf"
 dst.parent.mkdir(parents=True, exist_ok=True)
 shutil.copyfile(pdf, dst)
-build = {"version": (P / "VERSION").read_text().strip(), "inputs_sha256": combined(paper_inputs()),
+build = {"version": (P / "VERSION").read_text(encoding="utf-8").strip(), "inputs_sha256": combined(paper_inputs()),
          "pdf_sha256": sha(pdf), "stamped_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}
-(P / "BUILD.json").write_text(json.dumps(build, indent=1))
+(P / "BUILD.json").write_text(json.dumps(build, indent=1), encoding="utf-8")
 print("stamped paper", build["version"], "inputs", build["inputs_sha256"][:12], "pdf", build["pdf_sha256"][:12])

@@ -29,7 +29,7 @@ def main() -> None:
             r = t[(t.driver == c) & (t.h <= H_TEST)].sort_values("h")
             W, k = lp.joint_wald(infl[key], f"theta_{c}", list(r.h), r.theta.to_numpy())
             jw.append({"spec": PRIMARY[key].name, "driver": c, "wald": W, "df": k, "p": float(1 - stats.chi2.cdf(W, k))})
-    diag = json.loads((OUT / "diagnostics.json").read_text())
+    diag = json.loads((OUT / "diagnostics.json").read_text(encoding="utf-8"))
     diag["joint_cov_condition_number"], diag["se_ratio_jointHAC_to_HC1_h12"] = {}, {}
     diag["joint_cov_audit"] = []
     t1 = irf["S1"]
@@ -46,9 +46,9 @@ def main() -> None:
                 diag["joint_cov_condition_number"][c] = float(w.max() / w.min())
                 diag["se_ratio_jointHAC_to_HC1_h12"][c] = ratio
     diag["joint_scaling_note"] = "Influence functions scaled by sqrt(n/(n-k)) from 2026-12-01 (deviations log)."
-    (OUT / "lp_bands.json").write_text(json.dumps(bands, indent=1))
+    (OUT / "lp_bands.json").write_text(json.dumps(bands, indent=1), encoding="utf-8")
     pd.DataFrame(jw).to_csv(OUT / "joint_wald_asymmetry.csv", index=False)
-    (OUT / "diagnostics.json").write_text(json.dumps(diag, indent=1))
+    (OUT / "diagnostics.json").write_text(json.dumps(diag, indent=1), encoding="utf-8")
     print(pd.DataFrame(jw).round(4).to_string(index=False))
     print(pd.DataFrame(diag["joint_cov_audit"]).round(3).to_string(index=False))
 

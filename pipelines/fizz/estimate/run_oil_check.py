@@ -59,7 +59,7 @@ def main() -> None:
     v = verdict(pick("C1_S1_pre_break"), pick("C2_S1_relative_to_food"))
     meta = {"run_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "food_cpi_available": bool(have_food), "verdict": v}
-    (OUTC / "run_meta.json").write_text(json.dumps(meta, indent=1))
+    (OUTC / "run_meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     L = ["# Oil check results (generated, do not edit)\n", f"Run {meta['run_utc']}. Rule fixed in docs/deviations.md.\n",
          f"**Verdict by the pre-set rule:** {v}\n",
          "| Spec | n | Sample (regressor months) | Test | Estimate | SE (HC1) | t | p bootstrap |",
@@ -68,8 +68,8 @@ def main() -> None:
         L.append(f"| {r.spec} | {r.n} | {r.first} to {r.last} | {r.test} | {r.estimate:.3f} | {r.se_hc1:.3f} | {r.t:.2f} | {r.p_boot_single:.3f} |")
     if not have_food:
         L.append("\nC2 and C3 not run: run `python -m fizz.fetch_one CUUR0000SAF11`, then `python -m fizz.build`.")
-    (OUTC / "RESULTS_OIL.md").write_text("\n".join(L) + "\n")
-    print((OUTC / "RESULTS_OIL.md").read_text())
+    (OUTC / "RESULTS_OIL.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    print((OUTC / "RESULTS_OIL.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

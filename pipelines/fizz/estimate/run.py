@@ -164,23 +164,23 @@ def main() -> None:
     for c in ["c_hfcs42", "c_hfcs55_spliced", "c_sugar_us", "c_corn_sweet_ppi", "c_maize", "c_aluminium", "c_oil"]:
         d = g[c].diff()["1994-02-01":].dropna()
         diag["zero_change_share_since_1994"][c] = float((d.abs() < 1e-9).mean())
-    (OUT / "diagnostics.json").write_text(json.dumps(diag, indent=1))
+    (OUT / "diagnostics.json").write_text(json.dumps(diag, indent=1), encoding="utf-8")
 
     # ---------------- write
     irf_all = pd.concat(irf, ignore_index=True)
     irf_all.to_csv(OUT / "lp_irf.csv", index=False)
-    (OUT / "lp_bands.json").write_text(json.dumps(bands, indent=1))
+    (OUT / "lp_bands.json").write_text(json.dumps(bands, indent=1), encoding="utf-8")
     prim.to_csv(OUT / "primary_tests.csv", index=False)
     pd.DataFrame(jw).to_csv(OUT / "joint_wald_asymmetry.csv", index=False)
     pd.concat(rob, ignore_index=True).to_csv(OUT / "robustness_h12.csv", index=False)
-    (OUT / "nardl.json").write_text(json.dumps(nar, indent=1))
+    (OUT / "nardl.json").write_text(json.dumps(nar, indent=1), encoding="utf-8")
     ur.to_csv(OUT / "unit_roots.csv", index=False)
     meta = {"run_utc": stamp, "gold_sha256": data_hash, "h_test": H_TEST,
             "units": "Coefficients per 1 log point (about 1%) change in the driver; outcome in 100 x log points.",
             "primary_specs": {k: v.__dict__ for k, v in PRIMARY.items()}}
-    (OUT / "run_meta.json").write_text(json.dumps(meta, indent=1, default=str))
+    (OUT / "run_meta.json").write_text(json.dumps(meta, indent=1, default=str), encoding="utf-8")
     write_results_md(irf_all, prim, pd.DataFrame(jw), nar, ur, meta)
-    print((OUT / "RESULTS.md").read_text())
+    print((OUT / "RESULTS.md").read_text(encoding="utf-8"))
 
 
 def write_results_md(irf, prim, jw, nar, ur, meta) -> None:
@@ -216,7 +216,7 @@ def write_results_md(irf, prim, jw, nar, ur, meta) -> None:
     for _, r in ur.iterrows():
         L.append(f"| {r.series} | {r.form} | {r['sample']} | {f(r.adf_p)} | {f(r.kpss_p_bounded)} |")
     import json as _json
-    dg = _json.loads((OUT / "diagnostics.json").read_text())
+    dg = _json.loads((OUT / "diagnostics.json").read_text(encoding="utf-8"))
     L += ["\n## Diagnostics\n",
           "- Condition number of the joint covariance used for the joint Wald test (theta, h = 0..12): " +
           ", ".join(f"{k} {v:.0f}" for k, v in dg["joint_cov_condition_number"].items()) +
@@ -228,7 +228,7 @@ def write_results_md(irf, prim, jw, nar, ur, meta) -> None:
           ", ".join(f"{k} {v:.2f}" for k, v in dg["zero_change_share_since_1994"].items()) + "."]
     L.append("\nRobustness estimates at h = 12 are in `robustness_h12.csv` and every horizon in `lp_irf.csv`. "
              "They are exploratory: p-values there are not adjusted.")
-    (OUT / "RESULTS.md").write_text("\n".join(L))
+    (OUT / "RESULTS.md").write_text("\n".join(L), encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -80,7 +80,7 @@ class PoliteClient:
         target = RAW / source / name
         meta = target.with_suffix(target.suffix + ".meta.json")
         if target.exists() and meta.exists() and not refresh:
-            m = json.loads(meta.read_text())
+            m = json.loads(meta.read_text(encoding="utf-8"))
             return Fetched(target, m["url"], m["sha256"], m["retrieved_utc"], True)
         r = self.request(method, url, **kw)
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -88,5 +88,5 @@ class PoliteClient:
         digest = hashlib.sha256(r.content).hexdigest()
         stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
         meta.write_text(json.dumps({"url": url, "sha256": digest, "retrieved_utc": stamp,
-                                    "bytes": len(r.content)}, indent=2))
+                                    "bytes": len(r.content)}, indent=2), encoding="utf-8")
         return Fetched(target, url, digest, stamp, False)

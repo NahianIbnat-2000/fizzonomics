@@ -67,7 +67,7 @@ def fetch_series(client: PoliteClient, series_ids: list[str], first_year: int,
                 body["registrationkey"] = key
             tag = hashlib.sha1(json.dumps(body | {"registrationkey": None}, sort_keys=True).encode()).hexdigest()[:12]
             f = client.fetch(url, "bls", f"bls_{y0}_{y1}_{tag}.json", method="POST", json=body)
-            parsed = parse_response(json.loads(f.path.read_text()))
+            parsed = parse_response(json.loads(f.path.read_text(encoding="utf-8")))
             for sid, obs in parsed.items():
                 for o in obs:
                     rows.append({"series_id": sid, **o})

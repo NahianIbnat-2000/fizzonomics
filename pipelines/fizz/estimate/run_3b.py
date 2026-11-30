@@ -69,9 +69,9 @@ def main() -> None:
             "gold_file": str(GOLD.name), "gold_last_month": str(df.period.max().date()),
             "headline_cpi_available": bool(have_headline),
             "null_sims": 20_000, "null_grid": 5_000, "trim": 0.15, "break_boot_draws": BOOT, "break_boot_block": 24}
-    (OUT3B / "run_meta.json").write_text(json.dumps(meta, indent=1))
+    (OUT3B / "run_meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     write_md(bt, roll, pd.concat(head) if head else None, meta)
-    print((OUT3B / "RESULTS_3B.md").read_text())
+    print((OUT3B / "RESULTS_3B.md").read_text(encoding="utf-8"))
 
 
 def _f(x, d=3):
@@ -105,7 +105,7 @@ def write_md(bt, roll, head, meta) -> None:
         for r in head[head.h == H_TEST].itertuples():
             L.append(f"| {r.spec} | {r.driver} | {r.n} | {_f(r.b_pos)} ({_f(r.se_pos)}) | {_f(r.b_neg)} ({_f(r.se_neg)}) | "
                      f"{_f(r.theta)} ({_f(r.se_theta)}) |")
-    (OUT3B / "RESULTS_3B.md").write_text("\n".join(L) + "\n")
+    (OUT3B / "RESULTS_3B.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -159,7 +159,7 @@ def fig_margins():
 
 # ---------------------------------------------------------------- tables
 def write(name, body):
-    (TAB / name).write_text(body)
+    (TAB / name).write_text(body, encoding="utf-8")
 
 
 def tab_descriptive():
@@ -237,7 +237,7 @@ def tab_oilcheck():
 
 
 def tab_nardl():
-    n = json.loads((OUT / "nardl.json").read_text())
+    n = json.loads((OUT / "nardl.json").read_text(encoding="utf-8"))
     rows = []
     for k, l in [("S1", "Inputs to PPI"), ("S2", "PPI to CPI")]:
         r = n[k]
@@ -316,10 +316,10 @@ def numbers():
     N["StwoBneg"] = f(r2.b_neg); N["StwoSeneg"] = f(r2.se_neg)
     b1 = irf[(irf.spec == "S1b_primary") & (irf.h == 12) & (irf.driver == "c_oil")].iloc[0]
     N["RedOilBpos"] = f(b1.b_pos, 2); N["RedOilBneg"] = f(b1.b_neg, 2)
-    bands = json.loads((OUT / "lp_bands.json").read_text())
+    bands = json.loads((OUT / "lp_bands.json").read_text(encoding="utf-8"))
     crit = [v["crit_sup_t_95"] for v in bands["S1_primary"].values()]
     N["SuptMin"], N["SuptMax"] = f"{min(crit):.2f}", f"{max(crit):.2f}"
-    dg = json.loads((OUT / "diagnostics.json").read_text())
+    dg = json.loads((OUT / "diagnostics.json").read_text(encoding="utf-8"))
     N["CondMin"], N["CondMax"] = f"{min(dg['joint_cov_condition_number'].values()):.0f}", f"{max(dg['joint_cov_condition_number'].values()):.0f}"
     ratio = dg["se_ratio_jointHAC_to_HC1_h12"].values()
     N["RatioMin"], N["RatioMax"] = f"{min(ratio):.2f}", f"{max(ratio):.2f}"
@@ -373,7 +373,7 @@ def numbers():
     N["MinRW"] = f"{p.p_romano_wolf.min():.2f}"
     N["JwMaxRej"] = f"{jw.drop(index='c_aluminium').p.max():.3f}"
     from fizz.manifest import combined, tree, sha
-    N["PaperVersion"] = (Path(__file__).parent / "VERSION").read_text().strip()
+    N["PaperVersion"] = (Path(__file__).parent / "VERSION").read_text(encoding="utf-8").strip()
     N["DataSnapshot"] = sha(GOLD)[:12]
     N["OutputsHash"] = combined(tree(OUT))[:12]
     cov = pd.read_csv(OUT / "audit" / "coverage_simulation.csv").set_index("lags")
@@ -389,4 +389,4 @@ def numbers():
 
 if __name__ == "__main__":
     numbers()
-    print((TAB / "numbers.tex").read_text())
+    print((TAB / "numbers.tex").read_text(encoding="utf-8"))

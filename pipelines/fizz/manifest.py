@@ -29,9 +29,13 @@ def sha(p: Path) -> str:
     return hashlib.sha256(b).hexdigest()
 
 
+LOCAL_ONLY = {".duckdb", ".wal", ".pyc", ".tmp"}   # git-ignored files that exist only on the machine that built them
+
+
 def tree(folder: Path, skip: set[str] = frozenset()) -> dict[str, str]:
     return {str(p.relative_to(ROOT)).replace("\\", "/"): sha(p)
-            for p in sorted(folder.rglob("*")) if p.is_file() and p.name not in skip}
+            for p in sorted(folder.rglob("*"))
+            if p.is_file() and p.name not in skip and p.suffix.lower() not in LOCAL_ONLY and p.name != ".DS_Store"}
 
 
 def combined(d: dict[str, str]) -> str:
@@ -59,9 +63,9 @@ def build() -> dict:
     outputs = tree(ROOT / "research" / "outputs")
     site = tree(ROOT / "website" / "public" / "data", skip=VOLATILE)
     P = ROOT / "research" / "paper"
-    build_json = json.loads((P / "BUILD.json").read_text()) if (P / "BUILD.json").exists() else None
+    build_json = json.loads((P / "BUILD.json").read_text(encoding="utf-8")) if (P / "BUILD.json").exists() else None
     pdf_site = ROOT / "website" / "public" / "papers" / "Ibnat_From_Sugar_to_Shareholders_report.pdf"
-    run_meta = json.loads((ROOT / "research" / "outputs" / "run_meta.json").read_text())
+    run_meta = json.loads((ROOT / "research" / "outputs" / "run_meta.json").read_text(encoding="utf-8"))
     return {
         "data": {
             "gold": tree(ROOT / "data" / "gold", skip={"BUILD_REPORT.md"}),
@@ -78,7 +82,7 @@ def build() -> dict:
                               "gold_sha256_at_estimation": run_meta.get("gold_sha256")},
         "outputs": {"files": outputs, "combined_sha256": combined(outputs)},
         "website_data": {"files": site, "combined_sha256": combined(site)},
-        "paper": {"version": (P / "VERSION").read_text().strip(),
+        "paper": {"version": (P / "VERSION").read_text(encoding="utf-8").strip(),
                   "inputs_sha256": combined(paper_inputs()),
                   "pdf_sha256": sha(P / "main.pdf") if (P / "main.pdf").exists() else None,
                   "site_pdf_sha256": sha(pdf_site) if pdf_site.exists() else None,
@@ -89,10 +93,10 @@ def build() -> dict:
 def main() -> None:
     m = build()
     m["generated_at_commit"] = git_commit()
-    (ROOT / "research" / "manifest.json").write_text(json.dumps(m, indent=1, sort_keys=True))
+    (ROOT / "research" / "manifest.json").write_text(json.dumps(m, indent=1, sort_keys=True), encoding="utf-8")
     site_copy = {k: m[k] for k in ("data", "plan", "estimation_config", "paper")} | {
         "outputs_combined_sha256": m["outputs"]["combined_sha256"], "generated_at_commit": m["generated_at_commit"]}
-    (ROOT / "website" / "public" / "data" / "manifest.json").write_text(json.dumps(site_copy, indent=1, sort_keys=True))
+    (ROOT / "website" / "public" / "data" / "manifest.json").write_text(json.dumps(site_copy, indent=1, sort_keys=True), encoding="utf-8")
     print("manifest written; data snapshot", m["data"]["snapshot_id"], "outputs", m["outputs"]["combined_sha256"][:12],
           "paper", m["paper"]["version"])
 

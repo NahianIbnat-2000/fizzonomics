@@ -70,9 +70,9 @@ def svg(parts, width, bg=None, pad=80, top=1120):
 
 # colour version: Electric Blue letters, orange/lemon cap
 p, w = wordmark(BLUE, LEMON, ORANGE, BLUE, [ORANGE, BLUE, RED])
-open("out/fizzonomics-wordmark.svg", "w").write(svg(p, w))
+open("out/fizzonomics-wordmark.svg", "w", encoding="utf-8").write(svg(p, w))
 p, w = wordmark(BLACK, "none", BLACK, BLACK, [BLACK]*3, mono=True)
-open("out/fizzonomics-wordmark-mono.svg", "w").write(svg(p, w))
+open("out/fizzonomics-wordmark-mono.svg", "w", encoding="utf-8").write(svg(p, w))
 p, w = wordmark(CREAM, BLUE, LEMON, CREAM, [LEMON, CREAM, ORANGE])
-open("out/fizzonomics-wordmark-reverse.svg", "w").write(svg(p, w, bg=BLUE))
+open("out/fizzonomics-wordmark-reverse.svg", "w", encoding="utf-8").write(svg(p, w, bg=BLUE))
 print("ok", w)

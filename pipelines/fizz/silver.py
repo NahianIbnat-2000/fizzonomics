@@ -21,7 +21,7 @@ PRICE_COLUMNS = ["series_id", "source", "period", "value", "units", "preliminary
 
 def _meta(path: Path) -> dict:
     m = path.with_suffix(path.suffix + ".meta.json")
-    return json.loads(m.read_text()) if m.exists() else {"sha256": None, "retrieved_utc": None}
+    return json.loads(m.read_text(encoding="utf-8")) if m.exists() else {"sha256": None, "retrieved_utc": None}
 
 
 def bls_prices(raw: Path, registry: dict) -> tuple[pd.DataFrame, list[str]]:
@@ -35,7 +35,7 @@ def bls_prices(raw: Path, registry: dict) -> tuple[pd.DataFrame, list[str]]:
     frames = []
     for f in sorted(p for p in (raw / "bls").glob("bls_*.json") if not p.name.endswith(".meta.json")):
         meta = _meta(f)
-        parsed = bls.parse_response(json.loads(f.read_text()))
+        parsed = bls.parse_response(json.loads(f.read_text(encoding="utf-8")))
         for sid, obs in parsed.items():
             for o in obs:
                 frames.append({"series_id": sid, "source": "BLS", "period": o["period"], "value": o["value"],
@@ -231,7 +231,7 @@ def firm_quarters(raw: Path, registry: dict, ciks: dict[str, int]) -> tuple[pd.D
         if not path or not path.exists():
             notes.append(f"{t}: companyfacts file not found")
             continue
-        facts = json.loads(path.read_text())
+        facts = json.loads(path.read_text(encoding="utf-8"))
         sha = _meta(path)["sha256"]
         units = u.get("units") or [{"unit_id": t}]
         for unit in units:

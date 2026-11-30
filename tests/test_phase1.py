@@ -167,7 +167,7 @@ def test_inspect_handles_empty_cells_and_numeric_values(tmp_path):
     import fizz.audit as A
     A.OUT = tmp_path
     f = tmp_path / "ers.csv"
-    f.write_text("Series,Period,Value,\nHFCS-55 Midwest,2020-01,30.1,\n,2020-02,,\nRefined beet sugar,2020-01,40,\n")
+    f.write_text("Series,Period,Value,\nHFCS-55 Midwest,2020-01,30.1,\n,2020-02,,\nRefined beet sugar,2020-01,40,\n", encoding="utf-8")
 
     class Got:
         path, sha256, retrieved_utc = f, "x", "t"
@@ -179,7 +179,7 @@ def test_inspect_handles_empty_cells_and_numeric_values(tmp_path):
     rows = A.audit_inspect(Client(), {"inspect_files": [{"id": "ers", "url": "http://h/ers.csv"}]})
     assert rows[0]["status"] == "downloaded", rows[0].get("error")
     assert rows[0]["mentions_hfcs"] is True
-    assert json.loads((tmp_path / "ers_levels.json").read_text())["Series"][0] == "HFCS-55 Midwest"
+    assert json.loads((tmp_path / "ers_levels.json").read_text(encoding="utf-8"))["Series"][0] == "HFCS-55 Midwest"
 
 
 def test_ers_monthly_series_counts_and_gaps():

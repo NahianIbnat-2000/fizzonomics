@@ -1,4 +1,11 @@
 # Release history. Source for CHANGELOG.md and the website's Transparency page. Dates are commit dates.
+- version: 1.1.1
+  date: "2026-12-01"
+  title: Windows fixes for the consistency checks
+  items:
+    - "All pipeline, paper and test scripts read and write text as UTF-8. On Windows the default encoding (cp1252) garbled non-ASCII characters such as the en dash in Romano–Wolf, so locally exported website files differed from those built on GitHub."
+    - "The manifest ignores files that exist only on the machine that built the data (the local DuckDB file), which made the local check fail."
+    - "No estimates, outputs or paper content changed; the paper stays at version 1.1.0."
 - version: 1.1.0
   date: "2026-12-01"
   title: Post-implementation audit

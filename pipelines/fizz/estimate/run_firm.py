@@ -103,9 +103,9 @@ def main() -> None:
     meta = {"run_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "boot": BOOT, "perm": PERM,
             "boot_robustness": BOOT_ROB, "units": sorted(panel.unit_id.unique().tolist()), "dropped_units": ["KDP_JDE"],
             "xbar_last_quarter": str(xbar.dropna().index.max())}
-    (OUTF / "run_meta.json").write_text(json.dumps(meta, indent=1))
+    (OUTF / "run_meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     write_md(prim, rob, cls, mc, E, meta)
-    print((OUTF / "RESULTS_FIRM.md").read_text())
+    print((OUTF / "RESULTS_FIRM.md").read_text(encoding="utf-8"))
 
 
 def write_md(prim, rob, cls, mc, E, meta) -> None:
@@ -128,7 +128,7 @@ def write_md(prim, rob, cls, mc, E, meta) -> None:
     L += ["\n## Exploratory: gross margin, 2019 vs 2022-2025 (not pre-registered)\n",
           "| Unit | Class | 2019 mean (%) | 2022-25 mean (%) | Change (pp) | Quarters |", "| --- | --- | --- | --- | --- | --- |"]
     L += [f"| {r['unit_id']} | {r['class']} | {f(r['mean_2019'], 1)} | {f(r['mean_2022_25'], 1)} | {f(r['change_pp'], 1)} | {r['size_2019']} / {r['size_2022_25']} |" for r in mc.to_dict("records")]
-    (OUTF / "RESULTS_FIRM.md").write_text("\n".join(L) + "\n")
+    (OUTF / "RESULTS_FIRM.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

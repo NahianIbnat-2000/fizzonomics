@@ -31,7 +31,7 @@ YEAR_DAYS = (350, 380)
 
 def resolve_ciks(client: PoliteClient, url: str, tickers: list[str]) -> dict[str, int]:
     f = client.fetch(url, "sec", "company_tickers.json")
-    data = json.loads(f.path.read_text())
+    data = json.loads(f.path.read_text(encoding="utf-8"))
     by_ticker = {v["ticker"].upper(): int(v["cik_str"]) for v in data.values()}
     return {t: by_ticker.get(t.upper()) for t in tickers}
 

@@ -57,7 +57,7 @@ def count_specifications() -> int:
     if (OUT / "firm" / "class_proxy.csv").exists():
         names.add("F_class_proxy")
     nardl = OUT / "nardl.json"
-    return len(names) + (len(json.loads(nardl.read_text())) if nardl.exists() else 0)
+    return len(names) + (len(json.loads(nardl.read_text(encoding="utf-8"))) if nardl.exists() else 0)
 
 
 def irf_json() -> dict:
@@ -117,7 +117,7 @@ def oil_check_json() -> dict:
     if not f.exists():
         return {}
     d = pd.read_csv(f)
-    meta = json.loads((OUT / "oil_check" / "run_meta.json").read_text())
+    meta = json.loads((OUT / "oil_check" / "run_meta.json").read_text(encoding="utf-8"))
     return {"verdict": meta["verdict"],
             "rows": [{"spec": r.spec, "test": r.test, "estimate": _r(r.estimate), "se": _r(r.se_hc1),
                       "p_boot": _r(r.p_boot_single, 3), "n": int(r.n)} for r in d.itertuples()]}
@@ -146,7 +146,7 @@ def firm_json() -> dict:
                           for r in mc.to_dict("records")],
         "exposure": [{"unit": r["unit_id"], "cost_share": _r(r["cost_share_pct"], 2), "class": r["class_"]}
                      for r in ex.to_dict("records")],
-        "meta": json.loads((d / "run_meta.json").read_text()),
+        "meta": json.loads((d / "run_meta.json").read_text(encoding="utf-8")),
     }
 
 
@@ -154,8 +154,8 @@ def audit_json() -> dict:
     d = OUT / "audit"
     if not d.exists():
         return {}
-    meta = json.loads((d / "run_meta.json").read_text())
-    diag = json.loads((OUT / "diagnostics.json").read_text())
+    meta = json.loads((d / "run_meta.json").read_text(encoding="utf-8"))
+    diag = json.loads((OUT / "diagnostics.json").read_text(encoding="utf-8"))
     return {"labels": meta["labels"],
             "coverage": pd.read_csv(d / "coverage_simulation.csv").round(4).to_dict("records"),
             "parsimonious": pd.read_csv(d / "parsimonious_h12.csv").round(4).to_dict("records"),
@@ -195,16 +195,16 @@ def build_files() -> dict:
     for name, f in [("phase3", OUT / "run_meta.json"), ("phase3b", OUT / "phase3b" / "run_meta.json"),
                     ("oil_check", OUT / "oil_check" / "run_meta.json")]:
         if f.exists():
-            runs[name] = json.loads(f.read_text()).get("run_utc")
+            runs[name] = json.loads(f.read_text(encoding="utf-8")).get("run_utc")
     files = {"irf.json": irf_json(), "primary_tests.json": tests_json(), "rolling.json": rolling_json(),
              "breaks.json": breaks_json(), "oil_check.json": oil_check_json(),
              "firm.json": firm_json(),
              "evidence.json": evidence.build(),
              "deviations.json": deviations_json(),
-             "preregistration.json": yaml.safe_load((ROOT / "docs" / "preregistration.yaml").read_text()),
+             "preregistration.json": yaml.safe_load((ROOT / "docs" / "preregistration.yaml").read_text(encoding="utf-8")),
              "audit.json": audit_json(),
-             "versions.json": yaml.safe_load((ROOT / "research" / "versions.yaml").read_text()),
-             "diagnostics.json": json.loads((OUT / "diagnostics.json").read_text()) if (OUT / "diagnostics.json").exists() else {},
+             "versions.json": yaml.safe_load((ROOT / "research" / "versions.yaml").read_text(encoding="utf-8")),
+             "diagnostics.json": json.loads((OUT / "diagnostics.json").read_text(encoding="utf-8")) if (OUT / "diagnostics.json").exists() else {},
              "meta.json": {"exported_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "runs": runs}}
     files["meta.json"]["files"] = sorted(files)
     return files
@@ -218,12 +218,12 @@ def main() -> None:
     RES.mkdir(parents=True, exist_ok=True)
     files = build_files()
     for name, obj in files.items():
-        (RES / name).write_text(serialise(obj))
+        (RES / name).write_text(serialise(obj), encoding="utf-8")
     stats_f = SITE / "site-stats.json"
     if stats_f.exists():
-        s = json.loads(stats_f.read_text())
+        s = json.loads(stats_f.read_text(encoding="utf-8"))
         s["models_estimated"] = count_specifications()
-        stats_f.write_text(json.dumps(s, indent=1))
+        stats_f.write_text(json.dumps(s, indent=1), encoding="utf-8")
     print("Wrote", ", ".join(files), "to website/public/data/results/;",
           f"specifications estimated: {count_specifications()}")
 

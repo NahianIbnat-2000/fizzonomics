@@ -86,7 +86,7 @@ def main() -> None:
     (OUTA / "run_meta.json").write_text(json.dumps({
         "run_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "seed": SEED, "reps": REPS,
         "labels": {"coverage_simulation.csv": "Simulated validation (not empirical evidence)",
-                   "parsimonious_h12.csv": "Post-estimation robustness investigation (exploratory)"}}, indent=1))
+                   "parsimonious_h12.csv": "Post-estimation robustness investigation (exploratory)"}}, indent=1), encoding="utf-8")
     print(cov.round(3).to_string(index=False))
     print(par.round(3).to_string(index=False))
 

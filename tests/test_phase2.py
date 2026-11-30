@@ -29,12 +29,12 @@ def _bls(series_vals):
 def _write(path: Path, content, meta=True):
     path.parent.mkdir(parents=True, exist_ok=True)
     if isinstance(content, (dict, list)):
-        path.write_text(json.dumps(content))
+        path.write_text(json.dumps(content), encoding="utf-8")
     else:
-        path.write_text(content)
+        path.write_text(content, encoding="utf-8")
     if meta:
         path.with_suffix(path.suffix + ".meta.json").write_text(
-            json.dumps({"url": "test", "sha256": "f" * 64, "retrieved_utc": "2026-11-30T00:00:00+00:00"}))
+            json.dumps({"url": "test", "sha256": "f" * 64, "retrieved_utc": "2026-11-30T00:00:00+00:00"}), encoding="utf-8")
 
 
 def _fact(s, e, v, filed, form="10-Q"):
@@ -57,7 +57,7 @@ def built(tmp_path, monkeypatch):
         pd.DataFrame(rows).to_excel(w, sheet_name="Monthly Prices", header=False, index=False)
     _write(raw / "pinksheet" / "x", "", meta=False)
     (raw / "pinksheet" / "CMO-Historical-Data-Monthly.xlsx.meta.json").write_text(
-        json.dumps({"sha256": "a" * 64, "retrieved_utc": "t"}))
+        json.dumps({"sha256": "a" * 64, "retrieved_utc": "t"}), encoding="utf-8")
     # USDA ERS long file
     ers = ["Table_number,Commodity_desc2,Attribute_desc,Unit,Year,Year_cat,Period,Period_cat,Value"]
     for i, p in enumerate(months):
@@ -89,11 +89,11 @@ def built(tmp_path, monkeypatch):
     }}}
     _write(raw / "sec" / "companyfacts_0001482981.json", coco)
 
-    reg = yaml.safe_load((ROOT / "data" / "metadata" / "registry.yaml").read_text())
+    reg = yaml.safe_load((ROOT / "data" / "metadata" / "registry.yaml").read_text(encoding="utf-8"))
     reg["companies"]["universe"] = [u for u in reg["companies"]["universe"] if u["ticker"] in ("KDP", "COCO")]
     meta = tmp_path / "meta"
     meta.mkdir()
-    (meta / "registry.yaml").write_text(yaml.safe_dump(reg))
+    (meta / "registry.yaml").write_text(yaml.safe_dump(reg), encoding="utf-8")
     for name, val in {"RAW": raw, "META": meta, "SILVER": tmp_path / "silver", "GOLD": tmp_path / "gold",
                       "SITE": tmp_path / "site"}.items():
         monkeypatch.setattr(B, name, val)
@@ -135,11 +135,11 @@ def test_coco_listing_rule_and_tax_flag(built):
 
 
 def test_site_json_has_counts_not_results(built):
-    s = json.loads((built / "site" / "site-stats.json").read_text())
+    s = json.loads((built / "site" / "site-stats.json").read_text(encoding="utf-8"))
     from fizz.export_site import count_specifications
     # a count read from the estimation output files, never typed in
     assert s["models_estimated"] == count_specifications() and s["companies_in_panel"] == 2
-    d = json.loads((built / "site" / "datasets.json").read_text())
+    d = json.loads((built / "site" / "datasets.json").read_text(encoding="utf-8"))
     cpi = next(x for x in d if x["id"] == "CUUR0000SEFN01")
     assert cpi["n_missing"] == 1 and cpi["download_allowed"] is True
     assert "value" not in cpi

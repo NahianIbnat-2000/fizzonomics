@@ -17,7 +17,7 @@ from .sources import bls
 
 
 def main(ids: list[str]) -> None:
-    reg = yaml.safe_load((ROOT / "data" / "metadata" / "registry.yaml").read_text())
+    reg = yaml.safe_load((ROOT / "data" / "metadata" / "registry.yaml").read_text(encoding="utf-8"))
     known = {e["id"] for e in reg["price_series"] if e["source"] == "bls"}
     unknown = [i for i in ids if i not in known]
     if unknown:

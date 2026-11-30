@@ -95,7 +95,7 @@ def audit_sec(client, reg) -> tuple[list[dict], list[dict]]:
             continue
         try:
             f = client.fetch(c["companyfacts_url"].format(cik=cik), "sec", f"companyfacts_{cik:010d}.json")
-            facts = json.loads(f.path.read_text())
+            facts = json.loads(f.path.read_text(encoding="utf-8"))
             cov = sec.firm_coverage(facts, ifrs="20-F" in u.get("filer", ""))
             eligible = cov["quarters_usable"] >= rule["min_quarters"]
             if not eligible:
@@ -157,7 +157,7 @@ def audit_inspect(client, reg) -> list[dict]:
             # Distinct values of each text column with few levels (e.g. series names)
             levels = {str(c): sorted(str(v) for v in df[c].dropna().unique())[:60]
                       for c in df.columns if df[c].nunique() <= 60}
-            (OUT / f"{item['id']}_levels.json").write_text(json.dumps(levels, indent=1, default=str))
+            (OUT / f"{item['id']}_levels.json").write_text(json.dumps(levels, indent=1, default=str), encoding="utf-8")
         except Exception as e:  # noqa: BLE001
             row |= {"status": "download_or_read_failed", "error": _err(e)}
         out.append(row)
@@ -195,7 +195,7 @@ def write_report(stamp, price_rows, gaps, firm_rows, reg, inspect_rows=()) -> st
 
 
 def main() -> None:
-    reg = yaml.safe_load((META / "registry.yaml").read_text())
+    reg = yaml.safe_load((META / "registry.yaml").read_text(encoding="utf-8"))
     OUT.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
     client = PoliteClient()
@@ -221,9 +221,9 @@ def main() -> None:
     pd.DataFrame(gaps, columns=["dataset", "missing_month"]).to_csv(OUT / "gaps.csv", index=False)
     pd.DataFrame(s[0]).to_csv(OUT / "companies.csv", index=False)
     (OUT / "provenance.json").write_text(json.dumps(
-        {"run_utc": stamp, "bls": b[2], "pinksheet": p[2], "sec": s[1], "errors": log}, indent=2))
-    (OUT / "AUDIT_REPORT.md").write_text(write_report(stamp, price_rows, gaps, s[0], reg, ins))
-    print((OUT / "AUDIT_REPORT.md").read_text())
+        {"run_utc": stamp, "bls": b[2], "pinksheet": p[2], "sec": s[1], "errors": log}, indent=2), encoding="utf-8")
+    (OUT / "AUDIT_REPORT.md").write_text(write_report(stamp, price_rows, gaps, s[0], reg, ins), encoding="utf-8")
+    print((OUT / "AUDIT_REPORT.md").read_text(encoding="utf-8"))
     if log:
         print(f"\n{len(log)} step(s) raised errors; see provenance.json")
 

@@ -15,10 +15,10 @@ def chart(cx, cy, s, col, w):
 # favicon / app mark
 fav=(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Fizzonomics"><title>Fizzonomics</title>'
      f'<path d="{cap(32,32,31,27)}" fill="{ORANGE}"/><circle cx="32" cy="32" r="22.5" fill="{LEMON}"/>{chart(32,33,36,BLUE,5.5)}</svg>')
-open("out/fizzonomics-mark.svg","w").write(fav)
+open("out/fizzonomics-mark.svg", "w", encoding="utf-8").write(fav)
 fav_mono=(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Fizzonomics"><title>Fizzonomics</title>'
      f'<path d="{cap(32,32,29.5,25.5)}" fill="none" stroke="{BLACK}" stroke-width="3" stroke-linejoin="round"/>{chart(32,33,36,BLACK,5.5)}</svg>')
-open("out/fizzonomics-mark-mono.svg","w").write(fav_mono)
+open("out/fizzonomics-mark-mono.svg", "w", encoding="utf-8").write(fav_mono)
 # crimp-edge divider: bottle-cap teeth in a repeating 3-colour run
 def crimp(width=1200, h=28, tooth=24):
     cols=[BLUE, ORANGE, LEMON]; parts=[]; n=width//tooth
@@ -27,7 +27,7 @@ def crimp(width=1200, h=28, tooth=24):
         parts.append(f'<path d="M{x},{h} L{x+tooth/2},0 L{x+tooth},{h} Z" fill="{cols[(i//4)%3]}"/>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {h}" preserveAspectRatio="none" aria-hidden="true">'
             + "".join(parts) + "</svg>")
-open("out/divider-crimp.svg","w").write(crimp())
+open("out/divider-crimp.svg", "w", encoding="utf-8").write(crimp())
 # original soda can illustration (no brand cues: no ribbon, no globe, no red-white wordmark)
 can=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 380" role="img" aria-label="Illustrated Fizzonomics soda can">
 <title>Fizzonomics can illustration</title>
@@ -54,5 +54,5 @@ can=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 380" role="img"
   <text x="0" y="9" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="10" fill="#FFFFFF">FIZZ</text>
 </g>
 </svg>'''
-open("out/can-classic.svg","w").write(can)
+open("out/can-classic.svg", "w", encoding="utf-8").write(can)
 print("assets ok")
