@@ -18,6 +18,7 @@ import duckdb
 import pandas as pd
 import yaml
 
+from .export_site import count_specifications
 from . import gold, schemas, silver
 from .coverage import monthly_coverage
 from .net import RAW, ROOT
@@ -114,7 +115,7 @@ def main() -> None:
         "companies_in_panel": int(latest["ticker"].nunique()) if not latest.empty else 0,
         "firm_quarters": int(latest["gross_margin"].notna().sum()) if not latest.empty else 0,
         "countries": 1,
-        "models_estimated": 0,
+        "models_estimated": count_specifications(),
     }
     (SITE / "datasets.json").write_text(json.dumps(datasets, indent=1))
     (SITE / "site-stats.json").write_text(json.dumps(stats, indent=1))

@@ -37,6 +37,18 @@ Writes `data/silver/`, `data/gold/` (Parquet, plus a local DuckDB file) and
 `website/public/data/` (counts and coverage for the website, no results).
 The build stops if any validation check fails.
 
+## Estimate and publish results (Phases 3 to 4)
+
+```bash
+cd pipelines
+python -m fizz.estimate.run            # pre-registered tests          -> research/outputs/
+python -m fizz.estimate.run_3b         # break tests, rolling windows  -> research/outputs/phase3b/
+python -m fizz.estimate.run_oil_check  # oil check after the break     -> research/outputs/oil_check/
+python -m fizz.export_site             # copies results to website/public/data/results/
+```
+
+The website reads only the JSON that `fizz.export_site` writes; it never recomputes or types in a result.
+
 ## Website
 
 React + TypeScript + Vite in `website/`. Deployed to GitHub Pages by

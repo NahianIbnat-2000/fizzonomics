@@ -22,7 +22,7 @@ const STAGES = [
 ];
 
 const CARDS = [
-  { title: "The Price of a Bubble", to: "/commodity-lab", status: "In progress" },
+  { title: "The Price of a Bubble", to: "/commodity-lab", status: "Results in" },
   { title: "When Sugar Gets Expensive", to: "/fizz-factory", status: "Freshly Bottled" },
   { title: "The Economics of the Cola Wars", to: "/labs", status: "Freshly Bottled" },
   { title: "From Factory to Shareholder", to: "/market-terminal", status: "In progress" },
@@ -42,7 +42,7 @@ function Stats() {
     ["Companies in the firm panel", d.companies_in_panel.toLocaleString()],
     ["Firm-quarters", d.firm_quarters.toLocaleString()],
     ["Price coverage", `${d.price_coverage[0]} to ${d.price_coverage[1]}`],
-    ["Models estimated", d.models_estimated.toLocaleString()],
+    ["Specifications estimated", d.models_estimated.toLocaleString()],
   ];
   return (
     <>
@@ -114,7 +114,7 @@ export default function Home() {
           {CARDS.map((c) => (
             <li key={c.title}>
               <Link className="card" to={c.to}>
-                <span className={c.status === "In progress" ? "tag progress" : "tag bottled"}>{c.status}</span>
+                <span className={c.status !== "Freshly Bottled" ? "tag progress" : "tag bottled"}>{c.status}</span>
                 <span className="card-title">{c.title}</span>
               </Link>
             </li>

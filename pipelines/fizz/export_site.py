@@ -1,0 +1,142 @@
+"""Copy estimation results into small JSON files for the website.
+
+Reads only files written by the estimation scripts in research/outputs/. Nothing is
+recomputed or rounded for display here except to 4 decimals; the website shows what
+the pipeline produced. Usage, from pipelines/:   python -m fizz.export_site
+"""
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+
+import pandas as pd
+
+from .net import ROOT
+
+OUT = ROOT / "research" / "outputs"
+SITE = ROOT / "website" / "public" / "data"
+RES = SITE / "results"
+
+# Specifications the site charts, with plain labels. Others stay in the CSVs on GitHub.
+IRF_SPECS = {
+    "S1_primary": "Full sample, 1995 to 2025 (pre-registered)",
+    "C1_S1_pre_break": "Before the 2020 break only",
+    "C2_S1_relative_to_food": "Relative to grocery prices",
+    "S2_primary": "Full sample, 1979 to 2025 (pre-registered)",
+}
+DRIVER_LABEL = {"c_hfcs42": "Corn syrup (HFCS-42)", "c_aluminium": "Aluminium", "c_oil": "Crude oil",
+                "y_ppi": "Producer prices"}
+TEST_LABEL = {
+    "P1_c_hfcs42": "Corn syrup rises pass to producer prices",
+    "P2_c_aluminium": "Aluminium rises pass to producer prices",
+    "P3_c_oil": "Oil rises pass to producer prices",
+    "A1_c_hfcs42": "Corn syrup: rises and falls pass through differently",
+    "A2_c_aluminium": "Aluminium: rises and falls pass through differently",
+    "A3_c_oil": "Oil: rises and falls pass through differently",
+    "S1_ppi_to_cpi": "Producer price rises pass to shelf prices",
+    "S2_ppi_to_cpi_asym": "Producer to shelf: rises and falls pass through differently",
+}
+
+
+def _r(x, d=4):
+    return None if pd.isna(x) else round(float(x), d)
+
+
+def count_specifications() -> int:
+    """Distinct specifications estimated: local-projection specs in every IRF file, plus the two NARDL models."""
+    names: set[str] = set()
+    for f in (OUT / "lp_irf.csv", OUT / "phase3b" / "headline_cpi_irf.csv", OUT / "oil_check" / "irf.csv"):
+        if f.exists():
+            names |= set(pd.read_csv(f, usecols=["spec"]).spec)
+    nardl = OUT / "nardl.json"
+    return len(names) + (len(json.loads(nardl.read_text())) if nardl.exists() else 0)
+
+
+def irf_json() -> dict:
+    frames = [pd.read_csv(f) for f in (OUT / "lp_irf.csv", OUT / "oil_check" / "irf.csv") if f.exists()]
+    d = pd.concat(frames)
+    out = {}
+    for spec, label in IRF_SPECS.items():
+        g = d[d.spec == spec]
+        if g.empty:
+            continue
+        drivers = {}
+        for c, gc in g.groupby("driver", sort=False):
+            gc = gc.sort_values("h")
+            drivers[c] = {"label": DRIVER_LABEL.get(c, c), "n_h12": int(gc[gc.h == 12].n.iloc[0]) if (gc.h == 12).any() else None,
+                          "points": [{"h": int(r.h), "b_pos": _r(r.b_pos), "se_pos": _r(r.se_pos),
+                                      "b_neg": _r(r.b_neg), "se_neg": _r(r.se_neg),
+                                      "theta": _r(r.theta), "se_theta": _r(r.se_theta)} for r in gc.itertuples()]}
+        out[spec] = {"label": label, "start": str(g.start_used.min()), "end": str(g.end_used.max()), "drivers": drivers}
+    return out
+
+
+def tests_json() -> list[dict]:
+    p = pd.read_csv(OUT / "primary_tests.csv")
+    return [{"id": r.test, "label": TEST_LABEL.get(r.test, r.test), "estimate": _r(r.estimate), "se": _r(r.se_hc1),
+             "p_raw": _r(r.p_raw, 3), "p_boot": _r(r.p_boot_single, 3), "p_holm": _r(r.p_holm, 3),
+             "p_rw": _r(r.p_romano_wolf, 3), "n": int(r.n)} for r in p.itertuples()]
+
+
+def rolling_json() -> dict:
+    f = OUT / "phase3b" / "rolling_h12.csv"
+    if not f.exists():
+        return {}
+    d = pd.read_csv(f)
+    keep = {("S1_only_oil_extra", "c_oil"): "Oil to producer prices (oil as the only input)",
+            ("S2_primary", "y_ppi"): "Producer to shelf prices"}
+    out = {}
+    for (s, c), label in keep.items():
+        g = d[(d.spec == s) & (d.driver == c)]
+        out[f"{s}:{c}"] = {"label": label, "k": int(g.k.iloc[0]),
+                           "points": [{"end": r.window_end[:7], "start": r.window_start[:7], "b": _r(r.b_pos),
+                                       "se": _r(r.se_pos)} for r in g.itertuples()]}
+    return out
+
+
+def breaks_json() -> list[dict]:
+    f = OUT / "phase3b" / "break_tests.csv"
+    if not f.exists():
+        return []
+    d = pd.read_csv(f)
+    return [{"test": r.test, "break_date": r.break_date_hc1[:7], "p_boot": _r(r.p_hc1_boot, 3),
+             "p_boot_holm": _r(r.p_hc1_boot_holm, 3), "p_nw_boot": _r(r.p_nw_boot, 3),
+             "min_changes": int(r.min_nonzero_side)} for r in d.itertuples()]
+
+
+def oil_check_json() -> dict:
+    f = OUT / "oil_check" / "tests_h12.csv"
+    if not f.exists():
+        return {}
+    d = pd.read_csv(f)
+    meta = json.loads((OUT / "oil_check" / "run_meta.json").read_text())
+    return {"verdict": meta["verdict"],
+            "rows": [{"spec": r.spec, "test": r.test, "estimate": _r(r.estimate), "se": _r(r.se_hc1),
+                      "p_boot": _r(r.p_boot_single, 3), "n": int(r.n)} for r in d.itertuples()]}
+
+
+def main() -> None:
+    RES.mkdir(parents=True, exist_ok=True)
+    runs = {}
+    for name, f in [("phase3", OUT / "run_meta.json"), ("phase3b", OUT / "phase3b" / "run_meta.json"),
+                    ("oil_check", OUT / "oil_check" / "run_meta.json")]:
+        if f.exists():
+            runs[name] = json.loads(f.read_text()).get("run_utc")
+    files = {"irf.json": irf_json(), "primary_tests.json": tests_json(), "rolling.json": rolling_json(),
+             "breaks.json": breaks_json(), "oil_check.json": oil_check_json(),
+             "diagnostics.json": json.loads((OUT / "diagnostics.json").read_text()) if (OUT / "diagnostics.json").exists() else {},
+             "meta.json": {"exported_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "runs": runs}}
+    files["meta.json"]["files"] = sorted(files)
+    for name, obj in files.items():
+        (RES / name).write_text(json.dumps(obj, separators=(",", ":")))
+    stats_f = SITE / "site-stats.json"
+    if stats_f.exists():
+        s = json.loads(stats_f.read_text())
+        s["models_estimated"] = count_specifications()
+        stats_f.write_text(json.dumps(s, indent=1))
+    print("Wrote", ", ".join(files), "to website/public/data/results/;",
+          f"specifications estimated: {count_specifications()}")
+
+
+if __name__ == "__main__":
+    main()

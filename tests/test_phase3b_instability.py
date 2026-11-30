@@ -112,3 +112,16 @@ def test_oil_check_reading_rule():
     assert verdict(R(0.04, 1.0, 0.4), None).startswith("no evidence")
     assert [s.name for s in specs(False)] == ["C1_S1_pre_break"]
     assert all(s.start for s in specs(True)) and len(specs(True)) == 3
+
+
+def test_export_site_reads_outputs_without_recomputing(tmp_path, monkeypatch):
+    from fizz import export_site as ex
+    if not (ex.OUT / "primary_tests.csv").exists():
+        import pytest
+        pytest.skip("no estimation outputs in this checkout")
+    tests = ex.tests_json()
+    raw = pd.read_csv(ex.OUT / "primary_tests.csv")
+    assert [t["id"] for t in tests] == list(raw.test)
+    assert all(abs(t["estimate"] - e) < 1e-4 for t, e in zip(tests, raw.estimate))
+    assert "S1_primary" in ex.irf_json()
+    assert ex.count_specifications() > 0

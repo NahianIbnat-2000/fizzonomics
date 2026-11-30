@@ -11,40 +11,6 @@ function StatusNote({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function CommodityLab() {
-  return (
-    <div className="wrap page analytical">
-      <p className="eyebrow">Flagship study</p>
-      <h1>The Price of a Bubble</h1>
-      <p className="lede">
-        How do corn syrup, aluminium and energy prices move through to the prices US soft drink makers charge, and then
-        to what shoppers pay? And do prices rise faster than they fall?
-      </p>
-      <StatusNote>
-        No results yet. The analysis plan was fixed and tagged before any estimation. Estimates appear here only once
-        they come out of the research pipeline.
-      </StatusNote>
-      <h2>The chain we measure</h2>
-      <table className="data-table">
-        <thead><tr><th>Stage</th><th>Outcome</th><th>Driven by</th><th>Primary sample</th></tr></thead>
-        <tbody>
-          <tr><td>1</td><td>Producer price index, soft drinks (BLS WPU0262)</td><td>Corn syrup (HFCS-42), aluminium, crude oil</td><td>1994 onward</td></tr>
-          <tr><td>2</td><td>Consumer price index, carbonated drinks (BLS CUUR0000SEFN01)</td><td>Producer price index, soft drinks</td><td>1978 onward</td></tr>
-        </tbody>
-      </table>
-      <p className="small">
-        Methods: local projections with separate effects for price rises and falls, cross-checked with a nonlinear ARDL.
-        Read the <a href={repoFile("docs/analysis-plan.md")}>analysis plan</a> and the{" "}
-        <a href={repoFile("docs/deviations.md")}>log of changes to it</a>.
-      </p>
-      <p className="small">
-        Global commodity prices are not the prices individual companies pay: firms hedge, sign long contracts and buy
-        locally. Results will be described as responses to observed price changes, not as causal shocks.
-      </p>
-    </div>
-  );
-}
-
 const FIRMS = [
   ["Coca-Cola", "KO", "Brand owner"],
   ["PepsiCo", "PEP", "Diversified food and beverage (company-wide figures)"],
@@ -90,6 +56,14 @@ export function FizzFactory() {
   );
 }
 
+const HYP: [string, string, string][] = [
+  ["Corn syrup, aluminium and energy price rises are followed by higher soft drink producer prices.", "Not supported",
+   "Oil showed a pattern in the full sample, but it comes from the 2020s price surge."],
+  ["Prices respond differently to cost rises than to cost falls.", "Not supported", "Same oil caveat."],
+  ["Producer price changes pass through to consumer prices.", "Not supported", "Positive but imprecise; may have weakened over time."],
+  ["Companies with different business models show different margin responses (relative effects only).", "Untested", "Firm layer is next."],
+];
+
 export function Research() {
   const links: [string, string, string][] = [
     ["Analysis plan (pre-registered, tag prereg-v1)", "docs/analysis-plan.md", "Hypotheses, models, tests, robustness checks"],
@@ -112,12 +86,17 @@ export function Research() {
       </ul>
       <h2>Hypotheses</h2>
       <ol className="hyp">
-        <li>Corn syrup, aluminium and energy price rises are followed by higher soft drink producer prices.</li>
-        <li>Prices respond differently to cost rises than to cost falls.</li>
-        <li>Producer price changes pass through to consumer prices.</li>
-        <li>Companies with different business models show different margin responses (relative effects only).</li>
+        {HYP.map(([text, status, note]) => (
+          <li key={text}>
+            <span className={`tag ${status === "Not supported" ? "deferred" : status === "Untested" ? "bottled" : "progress"}`}>{status}</span>{" "}
+            {text} <span className="small">{note}</span>
+          </li>
+        ))}
       </ol>
-      <p className="small">All hypotheses are untested. Failed and inconclusive results will be published here too.</p>
+      <p className="small">
+        "Not supported" means the pre-registered test did not survive the correction for multiple tests. The estimates and
+        charts are in the <Link to="/commodity-lab">Commodity Lab</Link>.
+      </p>
     </div>
   );
 }

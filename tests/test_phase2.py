@@ -136,7 +136,9 @@ def test_coco_listing_rule_and_tax_flag(built):
 
 def test_site_json_has_counts_not_results(built):
     s = json.loads((built / "site" / "site-stats.json").read_text())
-    assert s["models_estimated"] == 0 and s["companies_in_panel"] == 2
+    from fizz.export_site import count_specifications
+    # a count read from the estimation output files, never typed in
+    assert s["models_estimated"] == count_specifications() and s["companies_in_panel"] == 2
     d = json.loads((built / "site" / "datasets.json").read_text())
     cpi = next(x for x in d if x["id"] == "CUUR0000SEFN01")
     assert cpi["n_missing"] == 1 and cpi["download_allowed"] is True
