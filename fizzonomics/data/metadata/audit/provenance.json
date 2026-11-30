@@ -1,0 +1,208 @@
+{
+  "run_utc": "2026-11-30T12:00:12+00:00",
+  "bls": [
+    {
+      "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+      "file": "bls_1913_1932_a7c7e49c5126.json",
+      "sha256": "dcde80b4502be6a8c7c09f138e0c5557db4349e3707175989c0f477e7df585cb",
+      "retrieved_utc": "2026-11-30T11:31:26+00:00",
+      "years": [
+        1913,
+        1932
+      ],
+      "series": [
+        "WPU0262",
+        "PCU312111312111",
+        "WPU02621001",
+        "PCU3121113121112",
+        "CUUR0000SEFN01",
+        "CUUR0000SAF114",
+        "CUUR0000SA0L1E",
+        "APU0000FN1101",
+        "APU0000FN1102",
+        "PCU3324313324313",
+        "PCU3261603261600"
+      ]
+    },
+    {
+      "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+      "file": "bls_1933_1952_92d1131eb568.json",
+      "sha256": "5b48111a55c2a947054a077bfd0cd4147b02d7fe2d0c1e2ee9196c20b635a06b",
+      "retrieved_utc": "2026-11-30T11:31:26+00:00",
+      "years": [
+        1933,
+        1952
+      ],
+      "series": [
+        "WPU0262",
+        "PCU312111312111",
+        "WPU02621001",
+        "PCU3121113121112",
+        "CUUR0000SEFN01",
+        "CUUR0000SAF114",
+        "CUUR0000SA0L1E",
+        "APU0000FN1101",
+        "APU0000FN1102",
+        "PCU3324313324313",
+        "PCU3261603261600"
+      ]
+    },
+    {
+      "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+      "file": "bls_1953_1972_67e5f456f40e.json",
+      "sha256": "255f66166bc317ae97c607f0c8c8d43d3c8cc0b09579d71783cca094bc2e119f",
+      "retrieved_utc": "2026-11-30T11:31:27+00:00",
+      "years": [
+        1953,
+        1972
+      ],
+      "series": [
+        "WPU0262",
+        "PCU312111312111",
+        "WPU02621001",
+        "PCU3121113121112",
+        "CUUR0000SEFN01",
+        "CUUR0000SAF114",
+        "CUUR0000SA0L1E",
+        "APU0000FN1101",
+        "APU0000FN1102",
+        "PCU3324313324313",
+        "PCU3261603261600"
+      ]
+    },
+    {
+      "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+      "file": "bls_1973_1992_330a790c5571.json",
+      "sha256": "5ad2c3c0329a45122fdd0470c3bfa26e70b2d31734d7d8478aa44e250b28628b",
+      "retrieved_utc": "2026-11-30T11:31:27+00:00",
+      "years": [
+        1973,
+        1992
+      ],
+      "series": [
+        "WPU0262",
+        "PCU312111312111",
+        "WPU02621001",
+        "PCU3121113121112",
+        "CUUR0000SEFN01",
+        "CUUR0000SAF114",
+        "CUUR0000SA0L1E",
+        "APU0000FN1101",
+        "APU0000FN1102",
+        "PCU3324313324313",
+        "PCU3261603261600"
+      ]
+    },
+    {
+      "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+      "file": "bls_1993_2012_f35f75ce5018.json",
+      "sha256": "e32300c8270a8b9a134bcb93000344e316103301b336a449cab5f421798bec37",
+      "retrieved_utc": "2026-11-30T11:31:28+00:00",
+      "years": [
+        1993,
+        2012
+      ],
+      "series": [
+        "WPU0262",
+        "PCU312111312111",
+        "WPU02621001",
+        "PCU3121113121112",
+        "CUUR0000SEFN01",
+        "CUUR0000SAF114",
+        "CUUR0000SA0L1E",
+        "APU0000FN1101",
+        "APU0000FN1102",
+        "PCU3324313324313",
+        "PCU3261603261600"
+      ]
+    },
+    {
+      "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+      "file": "bls_2013_2026_93b386c07ae7.json",
+      "sha256": "31b287bedb1a486975e3726e9227c117ed6d95a36089cb86b2aa6413284f9f1a",
+      "retrieved_utc": "2026-11-30T11:31:29+00:00",
+      "years": [
+        2013,
+        2026
+      ],
+      "series": [
+        "WPU0262",
+        "PCU312111312111",
+        "WPU02621001",
+        "PCU3121113121112",
+        "CUUR0000SEFN01",
+        "CUUR0000SAF114",
+        "CUUR0000SA0L1E",
+        "APU0000FN1101",
+        "APU0000FN1102",
+        "PCU3324313324313",
+        "PCU3261603261600"
+      ]
+    }
+  ],
+  "pinksheet": [
+    {
+      "url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx",
+      "file": "CMO-Historical-Data-Monthly.xlsx",
+      "sha256": "3c8d9d8dbb48342fdbf24777c39a8ce8964cc2fd0958f72f6779e6e4ad99cde2",
+      "retrieved_utc": "2026-11-30T11:31:29+00:00"
+    }
+  ],
+  "sec": [
+    {
+      "ticker": "KO",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000021344.json",
+      "sha256": "87a4173fcd3d662d18d19e0e885095aa5e3812b74c54d1ee55808ff1540a8081",
+      "retrieved_utc": "2026-11-30T11:31:31+00:00"
+    },
+    {
+      "ticker": "PEP",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000077476.json",
+      "sha256": "a764921d09591614e55f734fd3e5f3532319c68fab9d691c61c17fc03b8a396b",
+      "retrieved_utc": "2026-11-30T11:31:31+00:00"
+    },
+    {
+      "ticker": "MNST",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000865752.json",
+      "sha256": "8c146f270b02f9524d76c29ff719339cf38c134ee9b1ed5b36c9a047a9942382",
+      "retrieved_utc": "2026-11-30T11:31:32+00:00"
+    },
+    {
+      "ticker": "KDP",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001418135.json",
+      "sha256": "8508d47fed5d73c411d926c851c29d677244a5d13f3f51b2ea12da02e13a6e30",
+      "retrieved_utc": "2026-11-30T11:31:32+00:00"
+    },
+    {
+      "ticker": "COKE",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000317540.json",
+      "sha256": "f62ddf55a86fbc9f5512e7e5204570236628b74706062621cdcd512ce17e528c",
+      "retrieved_utc": "2026-11-30T11:31:33+00:00"
+    },
+    {
+      "ticker": "FIZZ",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000069891.json",
+      "sha256": "1885b23292c96abdd8d8719ffa075dffddff627eaf59ab70d431d04c80a924be",
+      "retrieved_utc": "2026-11-30T11:31:33+00:00"
+    },
+    {
+      "ticker": "CELH",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001341766.json",
+      "sha256": "0476ab084005c26525408d0e23a1274b6858f9aed3abae19b320813e10a276fd",
+      "retrieved_utc": "2026-11-30T11:31:33+00:00"
+    },
+    {
+      "ticker": "COCO",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001482981.json",
+      "sha256": "8c019c3b08595e21f95e7beba073011b897543b65cfc4db25f5847a0a669fc8c",
+      "retrieved_utc": "2026-11-30T11:31:34+00:00"
+    },
+    {
+      "ticker": "CCEP",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001650107.json",
+      "sha256": "37e2010c89b66980e2da585b5329220607a431d1584d7dc945a05e94de309f43",
+      "retrieved_utc": "2026-11-30T11:31:34+00:00"
+    }
+  ],
+  "errors": []
+}
