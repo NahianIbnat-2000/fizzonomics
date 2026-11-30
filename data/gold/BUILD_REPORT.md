@@ -1,6 +1,6 @@
 # Fizzonomics build report
 
-Built 2026-11-30T15:40:00+00:00 by `python -m fizz.build` from files in data/raw/. No model was estimated.
+Built 2026-11-30T20:01:55+00:00 by `python -m fizz.build` from files in data/raw/. No model was estimated.
 
 ## Notes
 
@@ -44,11 +44,11 @@ Built 2026-11-30T15:40:00+00:00 by `python -m fizz.build` from files in data/raw
 
 ```json
 {
- "built_utc": "2026-11-30T15:40:00+00:00",
+ "built_utc": "2026-11-30T20:01:55+00:00",
  "data_as_of": "2026-10-01",
  "update_note": "Updated when the pipeline is re-run; not live data.",
- "price_series": 24,
- "price_observations": 14851,
+ "price_series": 30,
+ "price_observations": 17429,
  "price_coverage": [
   "1913-01",
   "2026-10"
@@ -56,6 +56,6 @@ Built 2026-11-30T15:40:00+00:00 by `python -m fizz.build` from files in data/raw
  "companies_in_panel": 8,
  "firm_quarters": 482,
  "countries": 1,
- "models_estimated": 0
+ "models_estimated": 55
 }
 ```

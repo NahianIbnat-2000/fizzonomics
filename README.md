@@ -5,7 +5,7 @@
 <!-- version:title -->
 Research platform for *From Sugar to Shareholders: Commodity Price Transmission, Asymmetric Pricing and Corporate Performance in the US Soft Drink Industry* (Nahian Ibnat).
 
-Platform release **1.3.0** (2026-12-01); research report version **1.2.1**.
+Platform release **1.3.1** (2026-12-01); research report version **1.2.1**.
 <!-- /version:title -->
 
 - Website: https://nahianibnat-2000.github.io/fizzonomics/
@@ -127,8 +127,8 @@ The site is served from the `master` branch. One-time setting: *Settings > Pages
 
 <!-- version:release -->
 ```bash
-git tag -a v1.3.0 -m "Fizzonomics 1.3.0"
-git push origin v1.3.0
+git tag -a v1.3.1 -m "Fizzonomics 1.3.1"
+git push origin v1.3.1
 ```
 <!-- /version:release -->
 

@@ -3,6 +3,11 @@
 All notable changes, generated from `research/versions.yaml` by `python -m fizz.versions sync`. Platform releases follow
 [Semantic Versioning](https://semver.org/); the research report has its own version, given for each release. Dates are commit dates.
 
+## [1.3.1] - 2026-12-01: Price Tag earnings data and a stable data snapshot (report 1.2.1)
+
+- **Bug fix:** `fizz.build` rewrote unchanged Parquet files, and a Parquet file records the pandas version that wrote it, so a library upgrade changed the data snapshot hash without any change in the data. The build now keeps a file whose content is unchanged.
+- Earnings, historical cola and CPI category series for The Price Tag and The Supermarket Shelf downloaded from BLS.
+
 ## [1.3.0] - 2026-12-01: Publication corrections, Ingredient Intelligence and frozen-data replication (report 1.2.1)
 
 - One source for version numbers, report title and PDF name (`research/versions.yaml`, `research/paper/VERSION`, `research/release.yaml`); `python -m fizz.versions sync` writes every copy and a test fails on any disagreement. The website and the report now carry separate versions.

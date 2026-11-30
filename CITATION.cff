@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Ibnat
     given-names: Nahian
-version: 1.3.0
+version: 1.3.1
 date-released: "2026-12-01"
 license: MIT
 repository-code: "https://github.com/NahianIbnat-2000/fizzonomics"

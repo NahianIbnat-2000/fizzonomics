@@ -59,6 +59,21 @@ def dictionary() -> dict:
     return d
 
 
+def write_parquet(df: pd.DataFrame, path: Path) -> bool:
+    """Write only if the content changed. A Parquet file records the pandas and pyarrow versions that wrote it, so
+    rewriting identical data after a library upgrade would change its hash, and with it the data snapshot of a
+    published release. Returns True if the file was written."""
+    if path.exists():
+        try:
+            old = pd.read_parquet(path)
+            if list(old.columns) == list(df.columns) and old.dtypes.equals(df.dtypes) and old.equals(df.reset_index(drop=True)):
+                return False
+        except Exception:  # noqa: BLE001  unreadable old file: rewrite it
+            pass
+    df.to_parquet(path, index=False)
+    return True
+
+
 def main() -> None:
     reg = yaml.safe_load((META / "registry.yaml").read_text(encoding="utf-8"))
     stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -70,21 +85,22 @@ def main() -> None:
     if prices.empty:
         raise SystemExit("No raw price files found. Run `python -m fizz.audit` first.")
     schemas.prices_long.validate(prices)
-    prices.to_parquet(SILVER / "prices_monthly_long.parquet", index=False)
+    write_parquet(prices, SILVER / "prices_monthly_long.parquet")
 
     firms, fnotes = silver.firm_quarters(RAW, reg, _ciks())
     notes += fnotes
     if not firms.empty:
         schemas.firm_quarters.validate(firms)
-    firms.to_parquet(SILVER / "firm_quarters.parquet", index=False)
+    write_parquet(firms, SILVER / "firm_quarters.parquet")
 
     # ---- Gold
     chain, info = gold.price_chain(prices)
-    chain.to_parquet(GOLD / "price_chain_monthly.parquet", index=False)
+    if not write_parquet(chain, GOLD / "price_chain_monthly.parquet"):
+        notes.append("Gold price chain unchanged; existing file kept (same data snapshot)")
     panel = gold.firm_panel(firms) if not firms.empty else firms
     if not panel.empty:
         schemas.firm_panel.validate(panel)
-    panel.to_parquet(GOLD / "firm_panel_quarterly.parquet", index=False)
+    write_parquet(panel, GOLD / "firm_panel_quarterly.parquet")
     (GOLD / "data_dictionary.json").write_text(json.dumps(dictionary(), indent=1), encoding="utf-8")
 
     con = duckdb.connect(str(GOLD / "fizzonomics.duckdb"))
