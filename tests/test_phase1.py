@@ -117,6 +117,33 @@ def test_sec_coverage_uses_tag_fallbacks_and_derives_q4():
     assert cov["last_quarter_end"] == "2024-12-31"
 
 
+def test_sec_coverage_combines_tags_across_a_tag_switch():
+    # 2016 filed under old tags, 2024 under new ones: both years must count.
+    old_rev = [_fact("2016-01-01", "2016-03-31", 9), _fact("2016-04-01", "2016-06-30", 9)]
+    old_cost = [_fact("2016-01-01", "2016-03-31", 4), _fact("2016-04-01", "2016-06-30", 4)]
+    facts = {"facts": {"us-gaap": {
+        "Revenues": {"units": {"USD": SEC_FIXTURE["facts"]["us-gaap"][
+            "RevenueFromContractWithCustomerExcludingAssessedTax"]["units"]["USD"]}},
+        "SalesRevenueNet": {"units": {"USD": old_rev}},
+        "CostOfGoodsAndServicesSold": SEC_FIXTURE["facts"]["us-gaap"]["CostOfGoodsAndServicesSold"],
+        "CostOfGoodsSold": {"units": {"USD": old_cost}},
+    }}}
+    cov = sec.firm_coverage(facts)
+    assert cov["revenue_tag"] == "Revenues+SalesRevenueNet"
+    assert cov["cost_tag"] == "CostOfGoodsAndServicesSold+CostOfGoodsSold"
+    assert cov["quarters_usable"] == 6          # 2 from 2016 + 4 from 2024
+    assert cov["first_quarter_end"] == "2016-03-31"
+
+
+def test_sec_preferred_tag_wins_for_same_period():
+    a = [_fact("2024-01-01", "2024-03-31", 10)]
+    b = [_fact("2024-01-01", "2024-03-31", 999)]
+    facts = {"facts": {"us-gaap": {"Revenues": {"units": {"USD": a}},
+                                   "SalesRevenueNet": {"units": {"USD": b}}}}}
+    _, rows = sec.duration_facts(facts, "us-gaap", sec.REVENUE_TAGS)
+    assert len(rows) == 1 and rows[0]["val"] == 10
+
+
 def test_sec_coverage_handles_missing_cost_tags():
     facts = {"facts": {"us-gaap": {"Revenues": SEC_FIXTURE["facts"]["us-gaap"][
         "RevenueFromContractWithCustomerExcludingAssessedTax"]}}}

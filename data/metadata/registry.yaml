@@ -73,16 +73,17 @@ price_series:
     source: bls
     role: consumer_price_primary
     title: "CPI-U: Carbonated drinks, U.S. city average"
-    units: to_confirm
+    units: "Index (base period to record from BLS series catalog)"
     frequency: monthly
     seasonal: NSA
-    listed_range: null
+    listed_range: ["1978-01", "2026-10"]
     official_url: https://www.bls.gov/cpi/
     concordance: https://www.bls.gov/cpi/additional-resources/revision-1998-item-concordance.htm
     licence: "US government work, public domain; cite BLS"
     redistribute_raw: true
-    status: to_confirm
-    note: "Item code SEFN01 confirmed in the BLS 1998 concordance; base and start date unconfirmed."
+    status: confirmed
+    verified_on: 2026-11-30
+    note: "Confirmed by Phase 1 audit download: 585 obs, 1978-01 to 2026-10, 2025-10 missing (2025 lapse in appropriations)."
 
   - id: CUUR0000SAF114
     source: bls

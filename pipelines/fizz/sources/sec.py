@@ -38,18 +38,30 @@ def _days(a: str, b: str) -> int:
 
 
 def duration_facts(facts: dict, taxonomy: str, tags: list[str]) -> tuple[str | None, list[dict]]:
-    """First tag (in preference order) that has duration facts in any currency unit."""
+    """Duration facts combined across ALL tags in `tags`.
+
+    Firms switch tags over time (e.g. SalesRevenueNet -> Revenues around the
+    2018 revenue-recognition change), so using only the first tag found would
+    silently drop whole years. For each (start, end) period, the fact from the
+    earliest tag in preference order wins. Returns ("tagA+tagB", rows), with
+    tags listed in preference order, or (None, []).
+    """
     tax = facts.get("facts", {}).get(taxonomy, {})
+    chosen: dict[tuple[str, str], dict] = {}
+    used: list[str] = []
     for tag in tags:
         units = tax.get(tag, {}).get("units", {})
-        rows = []
+        added = False
         for unit, obs in units.items():
             for o in obs:
                 if "start" in o and o.get("form", "").split("/")[0] in {"10-Q", "10-K", "20-F", "6-K", "40-F"}:
-                    rows.append({**o, "unit": unit})
-        if rows:
-            return tag, rows
-    return None, []
+                    key = (o["start"], o["end"])
+                    if key not in chosen:
+                        chosen[key] = {**o, "unit": unit, "tag": tag}
+                        added = True
+        if added:
+            used.append(tag)
+    return ("+".join(used) if used else None), list(chosen.values())
 
 
 def quarter_set(rows: list[dict]) -> tuple[set[str], set[str]]:

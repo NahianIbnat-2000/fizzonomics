@@ -1,10 +1,10 @@
 ticker,class,cik,cik_matches_expected,revenue_tag,cost_tag,gross_profit_tag,quarters_direct,quarters_usable,first_quarter_end,last_quarter_end,annual_revenue_facts,currencies,status,eligible_core_panel,rule
-KO,brand_owner,21344,True,Revenues,CostOfGoodsAndServicesSold,GrossProfit,28,36,2017-09-29,2026-10-02,10,['USD'],downloaded,True,>= 20 usable quarters
-PEP,diversified_food_beverage,77476,True,Revenues,CostOfGoodsAndServicesSold,GrossProfit,29,37,2017-06-17,2026-09-05,10,['USD'],downloaded,True,>= 20 usable quarters
-MNST,energy_specialist,865752,True,RevenueFromContractWithCustomerExcludingAssessedTax,CostOfGoodsAndServicesSold,GrossProfit,34,39,2017-03-31,2026-09-30,10,['USD'],downloaded,True,>= 20 usable quarters
-KDP,diversified_beverage,1418135,True,RevenueFromContractWithCustomerExcludingAssessedTax,CostOfGoodsAndServicesSold,GrossProfit,35,40,2016-12-31,2026-09-30,9,['USD'],downloaded,True,>= 20 usable quarters
-COKE,bottler,317540,True,RevenueFromContractWithCustomerExcludingAssessedTax,CostOfGoodsAndServicesSold,GrossProfit,34,39,2017-04-02,2026-10-02,10,['USD'],downloaded,True,>= 20 usable quarters
-FIZZ,other_nonalcoholic,69891,True,Revenues,CostOfRevenue,GrossProfit,36,41,2016-07-30,2026-08-01,11,['USD'],downloaded,True,>= 20 usable quarters
-CELH,energy_specialist,1341766,True,Revenues,CostOfRevenue,GrossProfit,21,28,2017-03-31,2023-12-31,7,['USD'],downloaded,True,>= 20 usable quarters
+KO,brand_owner,21344,True,Revenues+SalesRevenueGoodsNet,CostOfGoodsAndServicesSold+CostOfGoodsSold,GrossProfit,56,73,2008-06-27,2026-10-02,19,['USD'],downloaded,True,>= 20 usable quarters
+PEP,diversified_food_beverage,77476,True,Revenues+SalesRevenueNet,CostOfGoodsAndServicesSold,GrossProfit,55,72,2008-09-06,2026-09-05,19,['USD'],downloaded,True,>= 20 usable quarters
+MNST,energy_specialist,865752,True,RevenueFromContractWithCustomerExcludingAssessedTax+SalesRevenueGoodsNet,CostOfGoodsAndServicesSold+CostOfGoodsSold,GrossProfit,64,69,2009-06-30,2026-09-30,18,['USD'],downloaded,True,>= 20 usable quarters
+KDP,diversified_beverage,1418135,True,RevenueFromContractWithCustomerExcludingAssessedTax+SalesRevenueNet,CostOfGoodsAndServicesSold+CostOfGoodsSold,GrossProfit,67,72,2009-03-31,2026-09-30,19,['USD'],downloaded,True,>= 20 usable quarters
+COKE,bottler,317540,True,RevenueFromContractWithCustomerExcludingAssessedTax+SalesRevenueNet,CostOfGoodsAndServicesSold+CostOfGoodsSold,GrossProfit,58,65,2010-07-04,2026-10-02,17,['USD'],downloaded,True,>= 20 usable quarters
+FIZZ,other_nonalcoholic,69891,True,Revenues+SalesRevenueNet,CostOfRevenue+CostOfGoodsSold,GrossProfit,61,67,2010-07-31,2026-08-01,17,['USD'],downloaded,True,>= 20 usable quarters
+CELH,energy_specialist,1341766,True,Revenues+RevenueFromContractWithCustomerExcludingAssessedTax+SalesRevenueGoodsNet,CostOfRevenue+CostOfGoodsAndServicesSold+CostOfGoodsSold,GrossProfit,34,44,2015-09-30,2026-09-30,11,['USD'],downloaded,True,>= 20 usable quarters
 COCO,other_nonalcoholic,1482981,True,Revenues,CostOfGoodsAndServicesSold,GrossProfit,2,2,2020-09-30,2021-09-30,0,['USD'],downloaded,False,>= 20 usable quarters
 CCEP,bottler,1650107,True,Revenue,CostOfSales,GrossProfit,2,2,2017-06-30,2018-06-29,11,['EUR'],downloaded,False,>= 20 usable quarters

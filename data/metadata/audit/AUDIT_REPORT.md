@@ -1,6 +1,6 @@
 # Fizzonomics Phase 1 data audit
 
-Generated 2026-11-30T11:31:23+00:00 by `python -m fizz.audit`. Every number below was computed from files downloaded in this run; nothing is estimated.
+Generated 2026-11-30T11:44:17+00:00 by `python -m fizz.audit`. Every number below was computed from files downloaded in this run; nothing is estimated.
 
 Price series downloaded: 17 of 17.
 
@@ -33,13 +33,13 @@ Missing months listed individually in `gaps.csv` (83 rows).
 
 | ticker | cik | cik_matches_expected | status | quarters_usable | quarters_direct | first_quarter_end | last_quarter_end | eligible_core_panel | revenue_tag | cost_tag | currencies | error |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| KO | 21344 | True | downloaded | 36 | 28 | 2017-09-29 | 2026-10-02 | True | Revenues | CostOfGoodsAndServicesSold | ['USD'] |  |
-| PEP | 77476 | True | downloaded | 37 | 29 | 2017-06-17 | 2026-09-05 | True | Revenues | CostOfGoodsAndServicesSold | ['USD'] |  |
-| MNST | 865752 | True | downloaded | 39 | 34 | 2017-03-31 | 2026-09-30 | True | RevenueFromContractWithCustomerExcludingAssessedTax | CostOfGoodsAndServicesSold | ['USD'] |  |
-| KDP | 1418135 | True | downloaded | 40 | 35 | 2016-12-31 | 2026-09-30 | True | RevenueFromContractWithCustomerExcludingAssessedTax | CostOfGoodsAndServicesSold | ['USD'] |  |
-| COKE | 317540 | True | downloaded | 39 | 34 | 2017-04-02 | 2026-10-02 | True | RevenueFromContractWithCustomerExcludingAssessedTax | CostOfGoodsAndServicesSold | ['USD'] |  |
-| FIZZ | 69891 | True | downloaded | 41 | 36 | 2016-07-30 | 2026-08-01 | True | Revenues | CostOfRevenue | ['USD'] |  |
-| CELH | 1341766 | True | downloaded | 28 | 21 | 2017-03-31 | 2023-12-31 | True | Revenues | CostOfRevenue | ['USD'] |  |
+| KO | 21344 | True | downloaded | 73 | 56 | 2008-06-27 | 2026-10-02 | True | Revenues+SalesRevenueGoodsNet | CostOfGoodsAndServicesSold+CostOfGoodsSold | ['USD'] |  |
+| PEP | 77476 | True | downloaded | 72 | 55 | 2008-09-06 | 2026-09-05 | True | Revenues+SalesRevenueNet | CostOfGoodsAndServicesSold | ['USD'] |  |
+| MNST | 865752 | True | downloaded | 69 | 64 | 2009-06-30 | 2026-09-30 | True | RevenueFromContractWithCustomerExcludingAssessedTax+SalesRevenueGoodsNet | CostOfGoodsAndServicesSold+CostOfGoodsSold | ['USD'] |  |
+| KDP | 1418135 | True | downloaded | 72 | 67 | 2009-03-31 | 2026-09-30 | True | RevenueFromContractWithCustomerExcludingAssessedTax+SalesRevenueNet | CostOfGoodsAndServicesSold+CostOfGoodsSold | ['USD'] |  |
+| COKE | 317540 | True | downloaded | 65 | 58 | 2010-07-04 | 2026-10-02 | True | RevenueFromContractWithCustomerExcludingAssessedTax+SalesRevenueNet | CostOfGoodsAndServicesSold+CostOfGoodsSold | ['USD'] |  |
+| FIZZ | 69891 | True | downloaded | 67 | 61 | 2010-07-31 | 2026-08-01 | True | Revenues+SalesRevenueNet | CostOfRevenue+CostOfGoodsSold | ['USD'] |  |
+| CELH | 1341766 | True | downloaded | 44 | 34 | 2015-09-30 | 2026-09-30 | True | Revenues+RevenueFromContractWithCustomerExcludingAssessedTax+SalesRevenueGoodsNet | CostOfRevenue+CostOfGoodsAndServicesSold+CostOfGoodsSold | ['USD'] |  |
 | COCO | 1482981 | True | downloaded | 2 | 2 | 2020-09-30 | 2021-09-30 | False | Revenues | CostOfGoodsAndServicesSold | ['USD'] |  |
 | CCEP | 1650107 | True | downloaded | 2 | 2 | 2017-06-30 | 2018-06-29 | False | Revenue | CostOfSales | ['EUR'] |  |
 
