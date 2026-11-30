@@ -176,7 +176,7 @@ commodities:
   verified_on: 2026-11-28
   note: "The URL changes each year; the audit records the exact URL and SHA-256 it used."
   columns:   # matched case-insensitively against the workbook header row
-    sugar_us: "Sugar, US"
+    sugar_us: "Sugar, US"          # robustness (original pre-registered primary)
     sugar_world: "Sugar, world"
     aluminium: "Aluminum"
     crude_oil_avg: "Crude oil, average"
@@ -218,8 +218,8 @@ inspect_files:   # downloaded, hashed and described (columns, rows) so their con
     verified_on: 2026-11-30
     note: "Long-format file, 30,418 rows, 18 tables. Table 9 = US bulk HFCS price, Midwest, monthly since 1994 (HFCS-42 and HFCS-55); Table 10 = PPI for corn sweeteners and sugar since 1967."
     series:   # counted by the audit like other price series
-      - {id: "ers:hfcs55", table: "9", commodity: "HFCS)-55", role: sweetener_primary_candidate}
-      - {id: "ers:hfcs42", table: "9", commodity: "HFCS)-42", role: sweetener_robustness}
+      - {id: "ers:hfcs55", table: "9", commodity: "HFCS)-55", role: sweetener_robustness_spliced}
+      - {id: "ers:hfcs42", table: "9", commodity: "HFCS)-42", role: sweetener_primary, use: "Spot price (delivered)"}
       - {id: "ers:corn_sweetener_ppi", table: "10", commodity: "Corn sweetener", role: sweetener_long_fallback}
       - {id: "ers:beet_sugar_midwest", table: "5", commodity: "Refined beet sugar (bulk)", role: sweetener_robustness}
 
