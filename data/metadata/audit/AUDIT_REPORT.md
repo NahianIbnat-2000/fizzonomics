@@ -1,6 +1,6 @@
 # Fizzonomics Phase 1 data audit
 
-Generated 2026-11-30T11:44:17+00:00 by `python -m fizz.audit`. Every number below was computed from files downloaded in this run; nothing is estimated.
+Generated 2026-11-30T11:50:21+00:00 by `python -m fizz.audit`. Every number below was computed from files downloaded in this run; nothing is estimated.
 
 Price series downloaded: 17 of 17.
 
@@ -42,6 +42,21 @@ Missing months listed individually in `gaps.csv` (83 rows).
 | CELH | 1341766 | True | downloaded | 44 | 34 | 2015-09-30 | 2026-09-30 | True | Revenues+RevenueFromContractWithCustomerExcludingAssessedTax+SalesRevenueGoodsNet | CostOfRevenue+CostOfGoodsAndServicesSold+CostOfGoodsSold | ['USD'] |  |
 | COCO | 1482981 | True | downloaded | 2 | 2 | 2020-09-30 | 2021-09-30 | False | Revenues | CostOfGoodsAndServicesSold | ['USD'] |  |
 | CCEP | 1650107 | True | downloaded | 2 | 2 | 2017-06-30 | 2018-06-29 | False | Revenue | CostOfSales | ['EUR'] |  |
+
+
+### Tags found for firms that fail the rule (diagnostic)
+
+| ticker | candidate_tags |
+|---|---|
+| COCO | us-gaap:CostOfGoodsAndServicesSold (69); us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax (65); us-gaap:Revenues (4); us-gaap:SalesAndExciseTaxPayableCurrent (0) |
+| CCEP | ifrs-full:CostOfInventoriesRecognisedAsExpenseDuringPeriod (15); ifrs-full:CostOfSales (63); ifrs-full:OtherCashReceiptsFromSalesOfEquityOrDebtInstrumentsOfOtherEntitiesClassifiedAsInvestingActivities (3); ifrs-full:ProceedsFromSalesOfIntangibleAssetsClassifiedAsInvestingActivities (24); ifrs-full:ProceedsFromSalesOfInterestsInAssociates (17); ifrs-full:ProceedsFromSalesOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities (59); ifrs-full:Revenue (63); ifrs-full:RevenueFromContractsWithCustomers (32); ifrs-full:RevenueFromInterest (27); ifrs-full:RevenueFromRoyalties (5); ifrs-full:ReversalOfProvisionsForCostOfRestructuring (27) |
+
+
+## Files inspected (content not yet interpreted)
+
+| id | status | rows | mentions_hfcs | columns | error |
+|---|---|---|---|---|---|
+| ers_sugar_corn_sweetener_prices | download_or_read_failed |  |  |  | TypeError: sequence item 20: expected str instance, float found |
 
 
 ## Blocked datasets

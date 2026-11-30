@@ -98,6 +98,15 @@ def audit_sec(client, reg) -> tuple[list[dict], list[dict]]:
             facts = json.loads(f.path.read_text())
             cov = sec.firm_coverage(facts, ifrs="20-F" in u.get("filer", ""))
             eligible = cov["quarters_usable"] >= rule["min_quarters"]
+            if not eligible:
+                # Diagnostic only: which revenue/cost-like tags does this firm use, in any namespace?
+                found = []
+                for ns, tags in facts.get("facts", {}).items():
+                    for tag, body in tags.items():
+                        if any(w in tag.lower() for w in ("revenue", "sales", "costof")):
+                            n = sum(1 for obs in body.get("units", {}).values() for o in obs if "start" in o)
+                            found.append(f"{ns}:{tag} ({n})")
+                cov["candidate_tags"] = "; ".join(sorted(found)[:25])
             rows.append(row | cov | {"status": "downloaded", "eligible_core_panel": eligible,
                                      "rule": f">= {rule['min_quarters']} usable quarters"})
             prov.append({"ticker": t, "url": f.url, "sha256": f.sha256, "retrieved_utc": f.retrieved_utc})
@@ -106,7 +115,36 @@ def audit_sec(client, reg) -> tuple[list[dict], list[dict]]:
     return rows, prov
 
 
-def write_report(stamp, price_rows, gaps, firm_rows, reg) -> str:
+def audit_inspect(client, reg) -> list[dict]:
+    """Download each file in `inspect_files` and describe it, without interpreting it."""
+    out = []
+    for item in reg.get("inspect_files", []):
+        row = {"id": item["id"], "url": item["url"]}
+        try:
+            name = item["id"] + (".csv" if ".csv" in item["url"] else ".xlsx")
+            f = client.fetch(item["url"], "inspect", name)
+            if name.endswith(".csv"):
+                df = pd.read_csv(f.path, dtype=str, encoding_errors="replace")
+            else:
+                df = pd.read_excel(f.path, dtype=str)
+            cols = [str(c) for c in df.columns]
+            text = " ".join(cols + df.astype(str).head(200).stack().tolist()).lower()
+            row |= {"status": "downloaded", "rows": len(df), "columns": cols[:40],
+                    "mentions_hfcs": ("hfcs" in text) or ("high fructose" in text) or ("high-fructose" in text),
+                    "sha256": f.sha256, "retrieved_utc": f.retrieved_utc}
+            # Write a readable sample so the content can be checked by eye
+            df.head(60).to_csv(OUT / f"{item['id']}_sample.csv", index=False)
+            # Distinct values of each text column with few levels (e.g. series names)
+            levels = {c: sorted(df[c].dropna().unique().tolist())[:60]
+                      for c in df.columns if df[c].nunique() <= 60}
+            (OUT / f"{item['id']}_levels.json").write_text(json.dumps(levels, indent=1, default=str))
+        except Exception as e:  # noqa: BLE001
+            row |= {"status": "download_or_read_failed", "error": _err(e)}
+        out.append(row)
+    return out
+
+
+def write_report(stamp, price_rows, gaps, firm_rows, reg, inspect_rows=()) -> str:
     def table(rows, cols):
         if not rows:
             return "_none_\n"
@@ -127,6 +165,10 @@ def write_report(stamp, price_rows, gaps, firm_rows, reg) -> str:
           table(firm_rows, ["ticker", "cik", "cik_matches_expected", "status", "quarters_usable",
                             "quarters_direct", "first_quarter_end", "last_quarter_end",
                             "eligible_core_panel", "revenue_tag", "cost_tag", "currencies", "error"]),
+          "\n### Tags found for firms that fail the rule (diagnostic)\n",
+          table([r for r in firm_rows if r.get("candidate_tags")], ["ticker", "candidate_tags"]),
+          "\n## Files inspected (content not yet interpreted)\n",
+          table(list(inspect_rows), ["id", "status", "rows", "mentions_hfcs", "columns", "error"]),
           "\n## Blocked datasets\n",
           table(blocked, ["id", "title", "note"])]
     return "\n".join(md)
@@ -149,6 +191,7 @@ def main() -> None:
     b = step("bls", lambda: audit_bls(client, reg)) or ([], [], [])
     p = step("pinksheet", lambda: audit_pinksheet(client, reg)) or ([], [], [])
     s = step("sec", lambda: audit_sec(client, reg)) or ([], [])
+    ins = step("inspect", lambda: audit_inspect(client, reg)) or []
 
     price_rows, gaps = b[0] + p[0], b[1] + p[1]
     pd.DataFrame(price_rows).to_csv(OUT / "price_series.csv", index=False)
@@ -156,7 +199,7 @@ def main() -> None:
     pd.DataFrame(s[0]).to_csv(OUT / "companies.csv", index=False)
     (OUT / "provenance.json").write_text(json.dumps(
         {"run_utc": stamp, "bls": b[2], "pinksheet": p[2], "sec": s[1], "errors": log}, indent=2))
-    (OUT / "AUDIT_REPORT.md").write_text(write_report(stamp, price_rows, gaps, s[0], reg))
+    (OUT / "AUDIT_REPORT.md").write_text(write_report(stamp, price_rows, gaps, s[0], reg, ins))
     print((OUT / "AUDIT_REPORT.md").read_text())
     if log:
         print(f"\n{len(log)} step(s) raised errors; see provenance.json")

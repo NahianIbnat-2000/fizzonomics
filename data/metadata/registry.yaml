@@ -207,6 +207,16 @@ companies:
     - {name: "Coca-Cola HBC", reason: "Not an SEC filer; annual reports only (manual layer)"}
     - {name: "Refresco", reason: "Delisted from Euronext in 2018; private"}
 
+inspect_files:   # downloaded, hashed and described (columns, rows) so their content can be checked
+  - id: ers_sugar_corn_sweetener_prices
+    title: "USDA ERS: World, U.S., and Mexican sugar and corn sweetener prices"
+    url: https://www.ers.usda.gov/media/5170/world-us-and-mexican-sugar-and-corn-sweetener-prices.csv?v=98934
+    landing_page: https://www.ers.usda.gov/data-products/sugar-and-sweeteners-yearbook-tables
+    licence: "US government work (USDA ERS), public domain; cite ERS"
+    redistribute_raw: true
+    status: to_confirm
+    note: "Checking whether it holds a monthly US HFCS price (main US soft drink sweetener). Listed as updated 2026-11-03."
+
 other:
   - id: ssb_tax_database
     title: "World Bank Global SSB Tax Database"
