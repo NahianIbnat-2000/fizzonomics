@@ -16,7 +16,10 @@ from ..net import PoliteClient
 
 # Tag fallbacks, in order of preference. Recorded per firm in the audit output.
 REVENUE_TAGS = ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax",
-                "SalesRevenueNet", "SalesRevenueGoodsNet"]
+                "SalesRevenueNet", "SalesRevenueGoodsNet",
+                # Includes excise-type taxes collected from customers (used by COCO). Lowest
+                # priority, and flagged in the audit because the definition differs slightly.
+                "RevenueFromContractWithCustomerIncludingAssessedTax"]
 COST_TAGS = ["CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold"]
 GROSS_TAGS = ["GrossProfit"]
 IFRS_REVENUE = ["Revenue"]

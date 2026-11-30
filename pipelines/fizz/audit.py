@@ -128,14 +128,15 @@ def audit_inspect(client, reg) -> list[dict]:
             else:
                 df = pd.read_excel(f.path, dtype=str)
             cols = [str(c) for c in df.columns]
-            text = " ".join(cols + df.astype(str).head(200).stack().tolist()).lower()
+            cells = [str(v) for v in df.head(200).to_numpy().ravel() if v is not None and v == v]
+            text = " ".join(cols + cells).lower()
             row |= {"status": "downloaded", "rows": len(df), "columns": cols[:40],
                     "mentions_hfcs": ("hfcs" in text) or ("high fructose" in text) or ("high-fructose" in text),
                     "sha256": f.sha256, "retrieved_utc": f.retrieved_utc}
             # Write a readable sample so the content can be checked by eye
             df.head(60).to_csv(OUT / f"{item['id']}_sample.csv", index=False)
             # Distinct values of each text column with few levels (e.g. series names)
-            levels = {c: sorted(df[c].dropna().unique().tolist())[:60]
+            levels = {str(c): sorted(str(v) for v in df[c].dropna().unique())[:60]
                       for c in df.columns if df[c].nunique() <= 60}
             (OUT / f"{item['id']}_levels.json").write_text(json.dumps(levels, indent=1, default=str))
         except Exception as e:  # noqa: BLE001

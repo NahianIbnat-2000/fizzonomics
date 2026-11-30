@@ -149,3 +149,34 @@ def test_sec_coverage_handles_missing_cost_tags():
         "RevenueFromContractWithCustomerExcludingAssessedTax"]}}}
     cov = sec.firm_coverage(facts)
     assert cov["quarters_usable"] == 0 and cov["cost_tag"] is None
+
+
+def test_sec_reads_including_assessed_tax_tag():
+    rows = [_fact("2023-01-01", "2023-03-31", 100)]
+    cost = [_fact("2023-01-01", "2023-03-31", 60)]
+    facts = {"facts": {"us-gaap": {
+        "RevenueFromContractWithCustomerIncludingAssessedTax": {"units": {"USD": rows}},
+        "CostOfGoodsAndServicesSold": {"units": {"USD": cost}}}}}
+    cov = sec.firm_coverage(facts)
+    assert cov["revenue_tag"] == "RevenueFromContractWithCustomerIncludingAssessedTax"
+    assert cov["quarters_usable"] == 1
+
+
+def test_inspect_handles_empty_cells_and_numeric_values(tmp_path):
+    import json
+    import fizz.audit as A
+    A.OUT = tmp_path
+    f = tmp_path / "ers.csv"
+    f.write_text("Series,Period,Value,\nHFCS-55 Midwest,2020-01,30.1,\n,2020-02,,\nRefined beet sugar,2020-01,40,\n")
+
+    class Got:
+        path, sha256, retrieved_utc = f, "x", "t"
+
+    class Client:
+        def fetch(self, *a, **k):
+            return Got()
+
+    rows = A.audit_inspect(Client(), {"inspect_files": [{"id": "ers", "url": "http://h/ers.csv"}]})
+    assert rows[0]["status"] == "downloaded", rows[0].get("error")
+    assert rows[0]["mentions_hfcs"] is True
+    assert json.loads((tmp_path / "ers_levels.json").read_text())["Series"][0] == "HFCS-55 Midwest"
