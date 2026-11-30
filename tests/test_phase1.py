@@ -180,3 +180,27 @@ def test_inspect_handles_empty_cells_and_numeric_values(tmp_path):
     assert rows[0]["status"] == "downloaded", rows[0].get("error")
     assert rows[0]["mentions_hfcs"] is True
     assert json.loads((tmp_path / "ers_levels.json").read_text())["Series"][0] == "HFCS-55 Midwest"
+
+
+def test_ers_monthly_series_counts_and_gaps():
+    import fizz.sources.ers as ers
+    rows = []
+    for y, m, v in [(1994, 1, "20.1"), (1994, 2, ""), (1994, 4, "21.0")]:
+        rows.append({"Table_number": "9", "Commodity_desc2": "High-fructose corn syrup (HFCS)-55 (bulk)",
+                     "Attribute_desc": "Spot price", "Unit": "U.S. cents per pound (dry weight)",
+                     "Year": str(y), "Year_cat": "Calendar", "Period": str(m), "Period_cat": "Month", "Value": v})
+    rows.append({**rows[0], "Period_cat": "Calendar year", "Period": "1"})       # annual row ignored
+    rows.append({**rows[0], "Commodity_desc2": "High-fructose corn syrup (HFCS)-42 (bulk)"})
+    df = pd.DataFrame(rows)
+    found = ers.monthly_series(df, "9", "HFCS)-55")
+    assert len(found) == 1
+    cov = monthly_coverage(next(iter(found.values())))
+    assert cov["n_obs"] == 2 and cov["missing_months"] == ["1994-02", "1994-03"]
+
+
+def test_ers_repeated_month_raises():
+    import fizz.sources.ers as ers
+    r = {"Table_number": "9", "Commodity_desc2": "HFCS)-55", "Attribute_desc": "p", "Unit": "c",
+         "Year": "2000", "Year_cat": "Calendar", "Period": "1", "Period_cat": "Month", "Value": "1"}
+    with pytest.raises(ValueError):
+        ers.monthly_series(pd.DataFrame([r, r]), "9", "HFCS)-55")

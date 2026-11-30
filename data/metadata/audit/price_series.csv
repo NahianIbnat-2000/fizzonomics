@@ -16,3 +16,9 @@ pinksheet:aluminium,commodity,downloaded,802,1960-01,2026-10,0,0,,,Aluminum,($/m
 pinksheet:crude_oil_avg,commodity,downloaded,802,1960-01,2026-10,0,0,,,"Crude oil, average",($/bbl)
 pinksheet:natural_gas_us,commodity,downloaded,802,1960-01,2026-10,0,0,,,"Natural gas, US",($/mmbtu)
 pinksheet:maize,commodity,downloaded,802,1960-01,2026-10,0,0,,,Maize,($/mt)
+ers:hfcs55 [List price],sweetener_primary_candidate,downloaded,216,2000-01,2017-12,0,0,,,High-fructose corn syrup (HFCS)-55 (bulk) | List price | U.S. cents per pound (dry weight),U.S. cents per pound (dry weight)
+ers:hfcs55 [Spot price (delivered)],sweetener_primary_candidate,downloaded,118,2017-01,2026-10,0,0,,,High-fructose corn syrup (HFCS)-55 (bulk) | Spot price (delivered) | U.S. cents per pound (dry weight),U.S. cents per pound (dry weight)
+ers:hfcs42 [List price],sweetener_robustness,downloaded,216,2000-01,2017-12,0,0,,,High-fructose corn syrup (HFCS)-42 (bulk) | List price | U.S. cents per pound (dry weight),U.S. cents per pound (dry weight)
+ers:hfcs42 [Spot price (delivered)],sweetener_robustness,downloaded,394,1994-01,2026-10,0,0,,,High-fructose corn syrup (HFCS)-42 (bulk) | Spot price (delivered) | U.S. cents per pound (dry weight),U.S. cents per pound (dry weight)
+ers:corn_sweetener_ppi,sweetener_long_fallback,downloaded,495,1985-06,2026-09,1,1,,,"Corn sweeteners (liquids and solids), including glucose, dextrose, and high-fructose corn syrup | Producer Price Index | U.S. Producer Price Index: June 1985=100",U.S. Producer Price Index: June 1985=100
+ers:beet_sugar_midwest,sweetener_robustness,downloaded,797,1960-01,2026-09,4,2,,,Refined beet sugar (bulk) | Spot price (free on board plant) | U.S. cents per pound,U.S. cents per pound

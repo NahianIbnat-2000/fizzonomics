@@ -214,8 +214,14 @@ inspect_files:   # downloaded, hashed and described (columns, rows) so their con
     landing_page: https://www.ers.usda.gov/data-products/sugar-and-sweeteners-yearbook-tables
     licence: "US government work (USDA ERS), public domain; cite ERS"
     redistribute_raw: true
-    status: to_confirm
-    note: "Checking whether it holds a monthly US HFCS price (main US soft drink sweetener). Listed as updated 2026-11-03."
+    status: confirmed
+    verified_on: 2026-11-30
+    note: "Long-format file, 30,418 rows, 18 tables. Table 9 = US bulk HFCS price, Midwest, monthly since 1994 (HFCS-42 and HFCS-55); Table 10 = PPI for corn sweeteners and sugar since 1967."
+    series:   # counted by the audit like other price series
+      - {id: "ers:hfcs55", table: "9", commodity: "HFCS)-55", role: sweetener_primary_candidate}
+      - {id: "ers:hfcs42", table: "9", commodity: "HFCS)-42", role: sweetener_robustness}
+      - {id: "ers:corn_sweetener_ppi", table: "10", commodity: "Corn sweetener", role: sweetener_long_fallback}
+      - {id: "ers:beet_sugar_midwest", table: "5", commodity: "Refined beet sugar (bulk)", role: sweetener_robustness}
 
 other:
   - id: ssb_tax_database

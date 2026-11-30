@@ -20,7 +20,7 @@ import yaml
 
 from .coverage import monthly_coverage
 from .net import ROOT, PoliteClient
-from .sources import bls, pinksheet, sec
+from .sources import bls, ers, pinksheet, sec
 
 META = ROOT / "data" / "metadata"
 OUT = META / "audit"
@@ -133,6 +133,25 @@ def audit_inspect(client, reg) -> list[dict]:
             row |= {"status": "downloaded", "rows": len(df), "columns": cols[:40],
                     "mentions_hfcs": ("hfcs" in text) or ("high fructose" in text) or ("high-fructose" in text),
                     "sha256": f.sha256, "retrieved_utc": f.retrieved_utc}
+            # Count any registered series inside this file, exactly like the price series
+            series_rows, gap_rows = [], []
+            for spec in item.get("series", []):
+                try:
+                    found = ers.monthly_series(df, spec["table"], spec["commodity"])
+                except Exception as e:  # noqa: BLE001
+                    series_rows.append({"id": spec["id"], "status": "parse_failed", "error": _err(e)})
+                    continue
+                if not found:
+                    series_rows.append({"id": spec["id"], "status": "not_found_in_file"})
+                for label, s in found.items():
+                    cov = monthly_coverage(s)
+                    sid = spec["id"] if len(found) == 1 else f"{spec['id']} [{label.split(' | ')[1]}]"
+                    series_rows.append({"id": sid, "role": spec["role"], "status": "downloaded",
+                                        "label": label, "units": label.split(" | ")[-1],
+                                        "n_obs": cov["n_obs"], "first": cov["first"], "last": cov["last"],
+                                        "n_missing": cov["n_missing"], "longest_gap": cov["longest_gap"]})
+                    gap_rows += [{"dataset": sid, "missing_month": m} for m in cov["missing_months"]]
+            row["_series"], row["_gaps"] = series_rows, gap_rows
             # Write a readable sample so the content can be checked by eye
             df.head(60).to_csv(OUT / f"{item['id']}_sample.csv", index=False)
             # Distinct values of each text column with few levels (e.g. series names)
@@ -195,6 +214,9 @@ def main() -> None:
     ins = step("inspect", lambda: audit_inspect(client, reg)) or []
 
     price_rows, gaps = b[0] + p[0], b[1] + p[1]
+    for r in ins:  # series counted inside inspected files join the price table
+        price_rows += r.pop("_series", [])
+        gaps += r.pop("_gaps", [])
     pd.DataFrame(price_rows).to_csv(OUT / "price_series.csv", index=False)
     pd.DataFrame(gaps, columns=["dataset", "missing_month"]).to_csv(OUT / "gaps.csv", index=False)
     pd.DataFrame(s[0]).to_csv(OUT / "companies.csv", index=False)

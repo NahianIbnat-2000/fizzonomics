@@ -1,8 +1,8 @@
 # Fizzonomics Phase 1 data audit
 
-Generated 2026-11-30T11:55:36+00:00 by `python -m fizz.audit`. Every number below was computed from files downloaded in this run; nothing is estimated.
+Generated 2026-11-30T12:00:12+00:00 by `python -m fizz.audit`. Every number below was computed from files downloaded in this run; nothing is estimated.
 
-Price series downloaded: 17 of 17.
+Price series downloaded: 23 of 23.
 
 ## Price and commodity series
 
@@ -25,9 +25,15 @@ Price series downloaded: 17 of 17.
 | pinksheet:crude_oil_avg | downloaded | 802 | 1960-01 | 2026-10 | 0 | 0 | ($/bbl) |  |
 | pinksheet:natural_gas_us | downloaded | 802 | 1960-01 | 2026-10 | 0 | 0 | ($/mmbtu) |  |
 | pinksheet:maize | downloaded | 802 | 1960-01 | 2026-10 | 0 | 0 | ($/mt) |  |
+| ers:hfcs55 [List price] | downloaded | 216 | 2000-01 | 2017-12 | 0 | 0 | U.S. cents per pound (dry weight) |  |
+| ers:hfcs55 [Spot price (delivered)] | downloaded | 118 | 2017-01 | 2026-10 | 0 | 0 | U.S. cents per pound (dry weight) |  |
+| ers:hfcs42 [List price] | downloaded | 216 | 2000-01 | 2017-12 | 0 | 0 | U.S. cents per pound (dry weight) |  |
+| ers:hfcs42 [Spot price (delivered)] | downloaded | 394 | 1994-01 | 2026-10 | 0 | 0 | U.S. cents per pound (dry weight) |  |
+| ers:corn_sweetener_ppi | downloaded | 495 | 1985-06 | 2026-09 | 1 | 1 | U.S. Producer Price Index: June 1985=100 |  |
+| ers:beet_sugar_midwest | downloaded | 797 | 1960-01 | 2026-09 | 4 | 2 | U.S. cents per pound |  |
 
 
-Missing months listed individually in `gaps.csv` (83 rows).
+Missing months listed individually in `gaps.csv` (88 rows).
 
 ## Companies (SEC XBRL)
 
