@@ -75,8 +75,8 @@ function Findings({ irf, tests, oil, diag, breaks }: { irf?: Irf; tests?: Test[]
         <li>
           <span className="tag">Data limit</span>
           <h3>Corn syrup prices barely move month to month</h3>
-          <p>The USDA corn syrup price is unchanged in <span className="mono">{pct(still)}</span> of months since 1994, mostly
-            changing in January, like an annual contract. Monthly data can't show pass-through that happens once a year.</p>
+          <p>The USDA corn syrup price is unchanged in <span className="mono">{pct(still)}</span> of months since 1994, and
+            changes often fall in January, consistent with annual contracts. Monthly data can't show pass-through that happens once a year.</p>
         </li>
       )}
       {s2 && (

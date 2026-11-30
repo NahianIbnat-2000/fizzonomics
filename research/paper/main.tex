@@ -1,0 +1,472 @@
+\documentclass[12pt]{article}
+\input{preamble}
+\input{tables/numbers}
+
+\begin{document}
+
+% ================================================================ title page
+\begin{titlepage}
+\centering
+\vspace*{0.6cm}
+{\Large\bfseries From Sugar to Shareholders:\\[4pt] Commodity Price Transmission, Asymmetric Pricing and Corporate Performance in the US Soft Drink Industry\par}
+\vspace{0.9cm}
+{\large A Research Report\par}
+\vspace{1.2cm}
+{\large Nahian Ibnat\par}
+\vspace{0.2cm}
+{Independent Researcher, Fizzonomics project\par}
+\vspace{0.8cm}
+{December 2026\par}
+\vspace{0.9cm}
+\begin{minipage}{0.88\linewidth}
+\setstretch{1.15}
+\noindent\textbf{Abstract.} This report asks whether changes in the prices of corn syrup, aluminium and crude oil are followed by changes in the prices US soft drink producers charge, whether producer prices then reach shelf prices, whether prices rise faster than they fall, and whether firms that spend more on inputs see their margins squeezed more. I use monthly public data from 1979 to 2026, local projections that allow price rises and price falls to have different effects, and a pre-registered testing plan that corrects for running eight tests at once. None of the eight pre-registered tests survives that correction; the smallest corrected p-value is \NMinRW. The one pattern that looked like asymmetric pass-through, from crude oil, is concentrated after \NBrkDate{} and disappears when soft drink prices are measured relative to grocery prices. A firm-level test finds no sign that cost-heavy firms' gross margins react more to commodity prices. Since 2019 the soft drink producer price index has risen \NRisePPI\% against \NRiseCore\% for core consumer prices, while most firms' gross margins stayed flat or fell. All estimates are associations with observed price changes, not causal effects.
+
+\medskip
+\noindent\textbf{Keywords:} pass-through; asymmetric price transmission; local projections; soft drinks; commodity prices; gross margins
+
+\noindent\textbf{JEL codes:} L66, E31, Q02, C22, L25
+
+\medskip
+\noindent{\small Replication code, data registry, pre-registered analysis plan and deviations log: \textcite{fizzonomics}.\par}
+\end{minipage}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+% ================================================================ 1
+\section{Introduction}\label{sec:intro}
+
+A soft drink's costs include a sweetener, a container and the energy needed to make and move it. In the United States a common sweetener is high fructose corn syrup (HFCS), a corn-derived syrup sold mainly in blends of 42\% and 55\% fructose \parencite{fda_hfcs}, of which the 55\% blend is used mainly in soft drinks \parencite{mcconnell2017}. This report studies three such inputs: HFCS, aluminium as the material of cans, and crude oil as a measure of energy and freight costs. Because these inputs trade on markets with volatile prices (\cref{fig:commodities}), a natural question is how much of a change in their cost reaches the price of a drink, how quickly, and whether rises and falls are passed on alike.
+
+The question has gained weight since 2020. \Cref{fig:levels} shows that between the 2019 average and \NLastMonth{} the producer price index (PPI) for soft drinks rose by \NRisePPI\% and the consumer price index (CPI) for carbonated drinks by \NRiseCPI\%, while the CPI for all items less food and energy rose by \NRiseCore\% \parencite{bls_ppi,bls_cpi}. A gap of that size invites two readings. One is that input costs rose faster for soft drinks than for the economy in general and producers passed them on. The other is that producers widened their margins, a reading consistent with evidence that rising markups accounted for a large share of US inflation in 2021 \parencite{glover2023}. This report does not try to settle that debate for the whole economy. It asks a narrower question that public data can address: what the price chain from commodities to shelf prices looks like in one industry, and whether firm margins moved with it.
+
+I study the chain in three links. The first runs from commodity prices to the PPI for soft drinks, the second from that PPI to the CPI for carbonated drinks, and the third from commodity prices to the gross margins of eight listed beverage companies, observed as nine reporting units. For the first two links I estimate local projections \parencite{jorda2005} with separate coefficients for price rises and price falls, following the asymmetric price transmission literature \parencite{meyer2004,peltzman2000}. All primary hypotheses, models and corrections for multiple testing were fixed in a public analysis plan before estimation \parencite{fizzonomics}, an approach intended to keep confirmatory tests apart from exploratory ones \parencite{nosek2018}. Every later change is recorded in a dated deviations log, and every exploratory result in this report is labelled as such.
+
+The findings are mostly null, and the report treats them as findings. None of the eight pre-registered tests at the 12-month horizon survives a Romano--Wolf correction for multiple testing \parencite{romano2005}. The clearest pattern, a rise-only response of producer prices to crude oil, is not stable over time: it is concentrated after \NBrkDate, and it disappears when soft drink prices are measured relative to grocery prices. Corn syrup shows no response, which I read mainly as a measurement limit, because the available HFCS-42 price is unchanged in \NHfcsZeroShare\% of months. Producer price changes are positively associated with shelf prices over the full sample, but the estimate is imprecise and rolling-window estimates suggest the link was stronger before the 2000s. At the firm level, there is no evidence that firms with higher cost shares see their margins react more to commodity prices, and most firms' gross margins in 2022--2025 were close to or below their 2019 levels.
+
+The report contributes in three ways. First, it applies recent local projection inference \parencite{montiel2021,montiel2019} with formal multiple-testing control to an industry where price transmission has mostly been studied through the lens of taxes \parencite{bonnet2013,dubois2020}. Second, it shows how a full-sample asymmetry can be the product of one episode, and documents a pre-specified check that tells the two apart. Third, it links the price chain to firm accounts, in the spirit of work that measures market power from cost of goods sold \parencite{deloecker2020}, while being explicit about what company-wide margins can and cannot show.
+
+\Cref{sec:lit} reviews the literature and defines the concepts used. \Cref{sec:data} describes the data, \cref{sec:method} the models and inference, and \cref{sec:results} the results. \Cref{sec:discussion} discusses what the results mean, \cref{sec:limits} sets out the limitations and \cref{sec:conclusion} concludes.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/f1_levels.pdf}
+\caption{Soft drink prices and core consumer prices since 2015 (index, 2019 average = 100)}\label{fig:levels}
+\tablenote{\textit{Note.} PPI for soft drinks (BLS series WPU0262), CPI-U for carbonated drinks (CUUR0000SEFN01) and CPI-U for all items less food and energy (CUUR0000SA0L1E), not seasonally adjusted. October 2025 is missing in the CPI series because the BLS did not collect data that month \parencite{bls_shutdown_cpi}. Sources: \textcite{bls_ppi,bls_cpi}.
+
+\textit{Interpretation.} Until 2020 soft drink prices moved roughly in line with core inflation. From 2021 they pulled away: by \NLastMonth{} producer prices for soft drinks were \NRisePPI\% above their 2019 level against \NRiseCore\% for core consumer prices. In economic terms, a drink that cost the same as a typical basket of goods and services in 2019 had become about 13\% dearer relative to that basket. The figure shows the gap; it does not say what caused it, which is the question the rest of the report takes up.}
+\end{figure}
+
+% ================================================================ 2
+\section{Literature review}\label{sec:lit}
+
+\subsection{Pass-through of costs to prices}
+
+The \emph{pass-through rate} is the change in a product's price associated with a one-unit change in the seller's marginal cost or in a tax \parencite{weyl2013}. \textcite{weyl2013} show that, under imperfect competition, the pass-through rate is a sufficient statistic for many questions about who bears a cost increase, and that it can exceed one: a firm with market power may raise its price by more than its cost went up. In empirical work with prices measured in logarithms, the analogous object is a pass-through \emph{elasticity}, the percentage change in price associated with a 1\% change in an input price; this is the measure used throughout this report. Because an input is only part of total cost, an elasticity of output price with respect to one input price is expected to be well below one even when that input's cost is fully passed on.
+
+Evidence from commodity-intensive consumer goods suggests that pass-through is often incomplete and slow. Studying coffee, an industry where a traded commodity is the main ingredient, \textcite{nakamura2010} find that retail and wholesale prices respond to changes in the commodity price with a delay and by less than one for one, and attribute much of the shortfall to local costs that do not move with the commodity and to adjustments in markups. For soft drinks specifically, the pass-through literature has focused on taxes rather than input costs. \textcite{bonnet2013} model manufacturers and retailers in the French soft drink market as setting prices strategically and show that a tax on soft drinks can be passed on to consumers by more than its amount. \textcite{dubois2020} estimate demand for soft drinks bought on the go in Great Britain and show that a soda tax targets the sugar intake of young consumers relatively well. These studies establish that soft drink prices respond to cost shifters that are observed precisely; this report asks whether the same is visible for commodity costs, which are observed with much more noise at the firm level.
+
+\subsection{Asymmetric price transmission}
+
+Price transmission is \emph{asymmetric} when the response of an output price to an input price differs depending on whether the input price rises or falls, in size, speed or both \parencite{meyer2004}. \textcite{bacon1991} described retail gasoline prices in the United Kingdom that rose quickly after cost increases and fell slowly after cost decreases, a pattern since known as ``rockets and feathers''. \textcite{borenstein1997} found the same pattern for US gasoline prices responding to crude oil, and \textcite{peltzman2000} showed, across a large sample of producer and consumer markets, that prices rising faster than they fall is common rather than a feature of fuel markets alone. Proposed explanations include market power, search costs for consumers, inventory management and the costs of changing prices \parencite{meyer2004}.
+
+The econometric literature offers several ways to test for asymmetry \parencite{frey2007}. Most split the input price change into its positive and negative parts and compare their coefficients. Error-correction versions add a long-run relationship between price levels. The nonlinear autoregressive distributed lag (NARDL) model of \textcite{shin2014} decomposes the input price into cumulative sums of its rises and its falls, so that both short-run and long-run asymmetries can be tested in one equation. Whether a long-run relationship exists can be checked with the bounds test of \textcite{pesaran2001}, which provides critical values that are valid whether the variables are stationary or contain a unit root. This report uses the sign-split idea inside local projections as its primary design and NARDL as a cross-check.
+
+\subsection{Soft drink markets, market power and margins}
+
+The US soft drink market has long been concentrated. Using data on Coca-Cola and Pepsi-Cola from 1968 to 1986, \textcite{gasmi1992} estimated cost and demand functions jointly and could not reject collusive behaviour in prices and advertising, which implies substantial market power in the sense of prices well above marginal cost. A firm's \emph{markup} is the ratio of its price to its marginal cost \parencite{deloecker2020}. \textcite{deloecker2020} estimate markups for US listed firms from their accounts, using cost of goods sold as the measure of variable input costs, and document a broad rise in markups since 1980. The \emph{gross margin} used in this report, revenue minus cost of revenue as a share of revenue, is built from the same accounting items, but it is an average rather than a marginal concept, so it measures price relative to average variable cost, not markups.
+
+The 2021--2023 inflation episode renewed interest in the role of margins. \textcite{glover2023} decompose US price inflation into growth in marginal costs and growth in markups and find that markup growth could account for more than half of inflation in 2021, after contributing almost nothing in the preceding decade. Their analysis is economy-wide. Whether a similar pattern holds within the soft drink industry, and whether it shows up in reported margins, is an open question that \cref{sec:firm} addresses with the limited data available.
+
+\subsection{Methods: local projections, multiple testing and few clusters}
+
+A \emph{local projection} estimates the response of a variable $h$ periods after an observed change by regressing the outcome at $t+h$ directly on that change and on controls, with one regression per horizon \parencite{jorda2005}. The collection of horizon-by-horizon coefficients is an \emph{impulse response}. In population, local projections and vector autoregressions estimate the same impulse responses \parencite{plagborg2021}, but local projections impose fewer restrictions on how responses evolve and adapt easily to nonlinear terms such as separate rises and falls. \textcite{montiel2021} show that when the regression includes lags of the outcome and the regressors (``lag augmentation''), standard errors robust to heteroskedasticity alone give valid inference, even with highly persistent data. Joint statements across horizons require \emph{simultaneous confidence bands}, which cover the whole response path with a chosen probability rather than each horizon separately \parencite{montiel2019}.
+
+Testing several hypotheses at once raises the chance of at least one false rejection. The \emph{familywise error rate} is the probability of rejecting at least one true null hypothesis in a family of tests. \textcite{holm1979} provides a step-down procedure that controls it under any dependence between tests, and \textcite{romano2005} provide a bootstrap step-down procedure that uses the dependence between test statistics and so has more power. Bootstrap methods for time series need to preserve serial dependence; the \emph{moving-block bootstrap} does this by resampling blocks of consecutive observations rather than single observations \parencite{kunsch1989}.
+
+A \emph{structural break} is a change in model parameters at some date. When the date is unknown, \textcite{andrews1993} shows that the largest Wald statistic over a range of candidate dates (the sup-Wald statistic) has a nonstandard limiting distribution and provides tests for both full and partial structural change. Finally, firm-level panels with few firms raise their own inference problem. Standard errors clustered by firm are unreliable with few clusters, and the \emph{wild cluster bootstrap}, which perturbs residuals by firm-level random weights, gives better-sized tests \parencite{cameron2008,mackinnon2023}. With very few clusters, the six-point weight distribution of \textcite{webb2023} avoids the small number of distinct bootstrap samples that two-point weights produce. \textcite{driscoll1998} standard errors provide an alternative that is robust to correlation across firms within a period.
+
+\subsection{Gap}
+
+To my knowledge, no published study applies pre-registered local projections with sign-split responses and formal multiple-testing control to the US soft drink price chain from commodities to producer prices, shelf prices and firm margins. The tax literature shows that soft drink prices respond to precisely measured cost shifters \parencite{bonnet2013,dubois2020}; the asymmetry literature shows that rockets and feathers are common \parencite{peltzman2000}; and the recent markup literature raises the question of margins \parencite{deloecker2020,glover2023}. This report brings these strands to one industry with public data and reports what does and does not survive.
+
+% ================================================================ 3
+\section{Data}\label{sec:data}
+
+\subsection{Price chain}
+
+The outcome of the first link is the PPI for soft drinks (BLS series WPU0262). A PPI measures the average change over time in the selling prices received by domestic producers \parencite{bls_ppi_overview}. The outcome of the second link is the CPI-U for carbonated drinks (CUUR0000SEFN01). The CPI represents changes in the prices of goods and services purchased for consumption by urban households, including sales taxes paid by the consumer \parencite{bls_cpi_overview}. Core inflation is measured by the CPI-U for all items less food and energy (CUUR0000SA0L1E), which serves as the control for general price movements. All BLS series are monthly and not seasonally adjusted, and were downloaded directly from the BLS \parencite{bls_ppi,bls_cpi}.
+
+Commodity prices for aluminium and crude oil (the average of Brent, Dubai and West Texas Intermediate) come from the World Bank's monthly commodity price data \parencite{worldbank_pink}. The sweetener is the HFCS-42 price for Midwest markets from the USDA Sugar and Sweeteners Yearbook \parencite{ers_yearbook}, available from January 1994. HFCS-42 is not the blend most used in soft drinks: that is HFCS-55, while HFCS-42 is used more widely in other foods and beverages \parencite{mcconnell2017}. I use HFCS-42 as the primary sweetener because it is the longest consistent monthly HFCS series; a spliced HFCS-55 series, US and world sugar prices and the BLS corn sweetener PPI are robustness checks. Much of the HFCS trade is done under annual contracts \parencite{fbn_cornsweetener}, and the data reflect this: the HFCS-42 price is unchanged in \NHfcsZeroShare\% of months in the estimation sample and changes only \NHfcsChanges{} times between 1995 and 2025, \NHfcsJanShare\% of them in January (\cref{tab:descriptive}).
+
+Every series enters as 100 times its natural logarithm, so a one-unit change is approximately a 1\% change. The primary stage 1 sample uses regressor months from February 1995 to October 2025 (369 months); the primary stage 2 sample uses February 1979 to October 2025 (560 months). Both start once 12 lags of every variable are available. October 2025 is missing in the CPI series because the BLS could not collect survey data that month during the 2025 lapse in appropriations \parencite{bls_shutdown_cpi}, and the BLS issued no October 2025 PPI news release \parencite{bls_lapse_dates}. Missing months are never filled; any regression that needs them drops the affected observation.
+
+\begin{table}[!htbp]
+\centering
+\caption{Monthly changes in the price chain series (100 $\times$ log points)}\label{tab:descriptive}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\adjustbox{max width=\linewidth}{\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Series & First & Months & Mean & SD & Min & Max & \% zero \\
+\midrule
+\tabinput{tables/t_descriptive.tex}
+\bottomrule
+\end{tabular}}
+\tablenote{\textit{Note.} Monthly changes from the first month shown to October 2025. ``\% zero'' is the share of months with no change. Sources: \textcite{bls_ppi,bls_cpi,worldbank_pink,ers_yearbook}.
+
+\textit{Interpretation.} Commodity prices are far more volatile than the prices they might feed into: the standard deviation of monthly changes is about 9\% for crude oil and 5\% for aluminium against under 1\% for the soft drink PPI. A month in which oil moves by one standard deviation would, at the full-sample elasticity reported in \cref{sec:results}, be associated with a producer price change of about 1\%. The corn syrup series is a different kind of price: it changes in only about one month in six, which means that a monthly model has few events from which to learn about sweetener pass-through.}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/f2_commodities.pdf}
+\caption{Commodity prices, 1994--2026 (index, January 1994 = 100, log scale)}\label{fig:commodities}
+\tablenote{\textit{Note.} HFCS-42, Midwest markets \parencite{ers_yearbook}; aluminium and crude oil average \parencite{worldbank_pink}. Monthly, nominal US dollars.
+
+\textit{Interpretation.} The three inputs follow different paths. Crude oil moved through several large cycles, including the 2008 peak and collapse and the 2020 fall, so the oil series contains many large rises and falls, which is what an asymmetry test needs. The corn syrup series moves in steps, consistent with contract pricing, which gives a monthly model far less variation to work with.}
+\end{figure}
+
+\subsection{Firm accounts}
+
+Quarterly revenue and cost of revenue for nine reporting units come from the XBRL financial data that the SEC publishes for 10-Q and 10-K filings through its public application programming interfaces \parencite{sec_api}. The units are Coca-Cola, PepsiCo, Keurig Dr Pepper (split at its 2018 merger into a Dr Pepper Snapple unit and a Keurig Dr Pepper unit), Monster Beverage, Celsius, Coca-Cola Consolidated, National Beverage and Vita Coco. A tenth unit, Keurig Dr Pepper after its acquisition of the coffee company JDE Peet's on 1 April 2026 \parencite{kdp2026}, has only two quarters and is dropped. Gross margin is $100 \times (\text{revenue} - \text{cost of revenue}) / \text{revenue}$. PepsiCo and Keurig Dr Pepper report company-wide figures that include non-soft-drink products, and all firms include sales outside the United States, so the margins are those of the companies, not of their US soft drink business. The panel contains \NFirmN{} unit-quarters after the first four quarters of each unit are set aside to measure exposure (\cref{sec:firm}).
+
+% ================================================================ 4
+\section{Methodology}\label{sec:method}
+
+\subsection{Local projections with separate responses to rises and falls}
+
+Let $y_t$ be 100 times the log of the outcome price and $c_{k,t}$ 100 times the log of commodity $k$. The monthly change $x_{k,t} = c_{k,t} - c_{k,t-1}$ is split into its positive and negative parts,
+\begin{equation}
+x^{+}_{k,t} = \max(x_{k,t}, 0), \qquad x^{-}_{k,t} = \min(x_{k,t}, 0), \qquad x_{k,t} = x^{+}_{k,t} + x^{-}_{k,t}. \label{eq:split}
+\end{equation}
+For each horizon $h = 0, 1, \dots, 24$ months I estimate
+\begin{equation}
+\begin{split}
+y_{t+h} - y_{t-1} = \alpha_h &+ \sum_{k} \left(\bp_{k,h}\, x^{+}_{k,t} + \bm_{k,h}\, x^{-}_{k,t}\right) \\
+&+ \sum_{l=1}^{L} \Big[ \rho_{h,l}\, \Delta y_{t-l} + \sum_{k} \left(\pi^{+}_{k,h,l}\, x^{+}_{k,t-l} + \pi^{-}_{k,h,l}\, x^{-}_{k,t-l}\right) + \delta_{h,l}\, \Delta z_{t-l} \Big] \\
+&+ \sum_{m=2}^{12} \gamma_{h,m}\, M_{m,t} + \varepsilon_{t+h},
+\end{split}\label{eq:lp}
+\end{equation}
+where $z_t$ is 100 times the log of core CPI, $M_{m,t}$ are calendar-month indicators that absorb seasonality in the unadjusted series, and $L = 12$. In stage 1 the outcome is the soft drink PPI and the drivers are HFCS-42, aluminium and crude oil, entered jointly; in stage 2 the outcome is the carbonated drinks CPI and the driver is the soft drink PPI.
+
+The coefficient $\bp_{k,h}$ is the cumulative percentage change in the outcome from month $t-1$ to $t+h$ associated with a 1\% rise in commodity $k$ in month $t$, holding the other regressors fixed. Because $x^{-}$ is negative, a 1\% fall corresponds to $x^{-}=-1$, and the outcome then changes by $-\bm_{k,h}$; a positive $\bm_{k,h}$ therefore means that prices fall after the input falls. Symmetric transmission means $\bp_{k,h} = \bm_{k,h}$, and the asymmetry at horizon $h$ is
+\begin{equation}
+\theta_{k,h} = \bp_{k,h} - \bm_{k,h}. \label{eq:theta}
+\end{equation}
+A positive $\theta$ is the rockets-and-feathers pattern: prices rise by more after input rises than they fall after input falls. The coefficients describe responses to \emph{observed} commodity price changes, which also carry information about demand, exchange rates and general inflation; they are associations, not effects of exogenous shocks.
+
+\subsection{Inference at each horizon and across horizons}
+
+Following \textcite{montiel2021}, pointwise standard errors are heteroskedasticity-robust of the HC1 type \parencite{mackinnon1985}; the lag augmentation in \cref{eq:lp} is what makes them valid. Newey--West standard errors with bandwidth $h+1$ \parencite{newey1987} are a robustness check. For statements about the whole response path, I compute simultaneous bands of the sup-$t$ form \parencite{montiel2019},
+\begin{equation}
+\hat\beta_h \pm \hat c\, \widehat{\mathrm{se}}_h, \quad h = 0,\dots,24, \qquad \hat c = \text{95th percentile of } \max_{h} |Z_h|,\; Z \sim \mathcal{N}(0, \hat\Omega), \label{eq:supt}
+\end{equation}
+where $\hat\Omega$ is the correlation matrix of the estimates across horizons, obtained from horizon-stacked influence functions with a Newey--West long-run variance (bandwidth 25).
+
+\subsection{Pre-registered tests and multiple-testing control}
+
+The plan fixes eight tests at $h = 12$: whether rises in each of the three commodities are followed by higher producer prices ($\bp_{k,12} > 0$, tests P1--P3), whether each commodity shows asymmetry ($\theta_{k,12} \neq 0$, A1--A3), whether producer price rises reach shelf prices (S1) and whether that link is asymmetric (S2). The familywise error rate across the eight is controlled with the Romano--Wolf step-down procedure \parencite{romano2005}, using a moving-block bootstrap \parencite{kunsch1989} with blocks of 24 months and 2,000 draws. The same month blocks are used for stage 1 and stage 2 in each draw, so the dependence between the two stages is preserved. Holm-adjusted p-values \parencite{holm1979} are reported alongside. A result is called statistically reliable only if its Romano--Wolf p-value is below 0.05.
+
+\subsection{Long-run cross-check: NARDL}
+
+For each driver $k$, define the partial sums of rises and falls, $X^{+}_{k,t} = \sum_{j \le t} x^{+}_{k,j}$ and $X^{-}_{k,t} = \sum_{j \le t} x^{-}_{k,j}$. The NARDL model of \textcite{shin2014} in error-correction form is
+\begin{equation}
+\begin{split}
+\Delta y_t = \mu + \rho\, y_{t-1} &+ \sum_k \left(\psi^{+}_k X^{+}_{k,t-1} + \psi^{-}_k X^{-}_{k,t-1}\right) + \sum_{j=1}^{p-1} \phi_j \Delta y_{t-j} \\
+&+ \sum_k \sum_{j=0}^{q-1} \left(\omega^{+}_{k,j}\, x^{+}_{k,t-j} + \omega^{-}_{k,j}\, x^{-}_{k,t-j}\right) + u_t,
+\end{split}\label{eq:nardl}
+\end{equation}
+with seasonal indicators, lag orders $p$ and $q$ chosen by the Akaike criterion between 1 and 12, and long-run multipliers $L^{\pm}_k = -\psi^{\pm}_k / \rho$. Whether a long-run relationship exists is tested with the bounds test of \textcite{pesaran2001} (unrestricted intercept, no trend). Following the plan, long-run multipliers are interpreted only if the bounds test rejects at the I(1) bound. Unit roots are checked with the augmented Dickey--Fuller \parencite{dickey1979} and KPSS \parencite{kpss1992} tests, using statsmodels \parencite{seabold2010}.
+
+\subsection{Stability over time}
+
+Two pre-registered checks ask whether the responses are stable. The first is a sup-Wald test for one unknown break in the 12-month coefficients \parencite{andrews1993}. For a candidate break month $\tau$, let $D_t(\tau) = \mathbf{1}\{t \ge \tau\}$ and add $D_t(\tau)\,x^{+}_{k,t}$ and $D_t(\tau)\,x^{-}_{k,t}$ to \cref{eq:lp} at $h = 12$, leaving every other coefficient unchanged (a partial break). With $W(\tau)$ the Wald statistic for the added coefficients,
+\begin{equation}
+\text{sup-}W = \max_{\tau \in [0.15\,T,\; 0.85\,T]} W(\tau). \label{eq:supw}
+\end{equation}
+The plan fixed 15\% trimming. The asymptotic critical values turned out to be far too small for this design (\cref{sec:stability}), so p-values come from a fixed-design moving-block residual bootstrap under the no-break null (blocks of 24 months, 499 draws); this change was made after seeing the first results and is recorded in the deviations log. The second check re-estimates the 12-month regression in rolling 15-year windows, moved one month at a time; it is descriptive and carries no test.
+
+\subsection{Oil check after the break}
+
+After the break test, I fixed three further specifications and a reading rule in the deviations log before running them. C1 uses only outcome months up to September 2020, before the estimated break. C2 measures the outcome and every driver relative to the CPI for food at home, so that the estimate reflects soft drink prices compared with grocery prices. C3 adds 12 lags of food-at-home inflation as a control. The reading rule states that the oil result counts as pass-through only if oil rises keep $t \ge 1.96$ and a bootstrap p-value below 0.05 in both C1 and C2, and that if C1 gives an elasticity below 0.05 or a bootstrap p-value of at least 0.10, the conclusion is that there is no evidence of oil pass-through outside the 2020s price surge.
+
+\subsection{Firm layer}\label{sec:firmmethod}
+
+For unit $i$ in quarter $q$, let $\bar x_{k,q}$ be the percentage change in the quarterly average price of commodity $k$,
+\begin{equation}
+\bar x_{k,q} = 100 \left[ \ln\!\Big(\tfrac{1}{3}\textstyle\sum_{m \in q} C_{k,m}\Big) - \ln\!\Big(\tfrac{1}{3}\textstyle\sum_{m \in q-1} C_{k,m}\Big) \right]. \label{eq:xbar}
+\end{equation}
+Each unit's exposure $E_i$ is its cost-of-revenue share of sales in its first four quarters, which are then dropped; $\tilde E_i$ is $E_i$ minus the cross-unit mean, divided by 10. The model is
+\begin{equation}
+GM_{i,q} = a_{i,s(q)} + \tau_q + \sum_{k} \sum_{l=0}^{4} \lambda_{k,l}\, \tilde E_i\, \bar x_{k,q-l} + u_{i,q}, \qquad \Lambda_k = \sum_{l=0}^{4} \lambda_{k,l}, \label{eq:firm}
+\end{equation}
+where $a_{i,s(q)}$ are unit-by-quarter-of-year effects (PepsiCo's fourth quarter is longer than its other quarters), and $\tau_q$ are calendar-quarter effects that absorb everything common to all firms. Only relative effects are identified: $\Lambda_k$ is the extra change in gross margin, in percentage points, over five quarters after a 1\% rise in commodity $k$, for a unit whose cost share is 10 points higher than another's. The prediction under cost pass-through that is less than complete is $\Lambda_k < 0$. Inference uses the wild cluster restricted bootstrap by unit with Webb six-point weights and 9,999 draws \parencite{cameron2008,webb2023,mackinnon2023}, Driscoll--Kraay standard errors \parencite{driscoll1998} and a permutation test that shuffles exposure across units (4,999 draws).
+
+% ================================================================ 5
+\section{Results}\label{sec:results}
+
+\subsection{Pre-registered tests}
+
+\Cref{tab:primary} reports the eight pre-registered tests. No test has a Romano--Wolf p-value below 0.05; the smallest is \NMinRW, for oil asymmetry. \Cref{fig:irf1,fig:irf2} show the full response paths.
+
+\begin{table}[!htbp]
+\centering
+\caption{Pre-registered tests at 12 months}\label{tab:primary}
+\small
+\adjustbox{max width=\linewidth}{\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+ & Hypothesis & Estimate & (SE) & $p$ raw & $p$ bootstrap & $p$ Holm & $p$ Romano--Wolf \\
+\midrule
+\tabinput{tables/t_primary.tex}
+\bottomrule
+\end{tabular}}
+\tablenote{\textit{Note.} Estimates are $\bp_{k,12}$ (P, S1) or $\theta_{k,12}$ (A, S2) from \cref{eq:lp,eq:theta}, in percent per 1\% change in the driver. HC1 standard errors. ``$p$ bootstrap'' is the single-test moving-block bootstrap p-value; Holm and Romano--Wolf p-values control the familywise error rate across the eight tests. Stage 1: 369 months; stage 2: 560 months.
+
+\textit{Interpretation.} Taken one at a time, two estimates look notable: the oil estimate of \NOilBposHtwelve{} means that after a 10\% rise in crude oil, soft drink producer prices are about 1.1\% higher a year later, and the response to oil rises exceeds the response to oil falls by about 1.5 points per 10\% move. Once the eight tests are considered together, neither is distinguishable from what chance alone would produce (Romano--Wolf p-values of 0.17). Producer price rises are associated with shelf prices about 0.5\% higher per 1\% PPI rise, which would mean that roughly half of a producer price increase reaches consumers within a year, but the standard error is about half the estimate. Corn syrup and aluminium show nothing.}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/f3_irf_stage1.pdf}
+\caption{Response of the soft drink PPI to commodity price rises and falls, 0 to 24 months}\label{fig:irf1}
+\tablenote{\textit{Note.} Estimates of $\bp_{k,h}$ (blue) and $\bm_{k,h}$ (orange) from \cref{eq:lp}, with 95\% pointwise intervals. The orange line shows the price fall after a 1\% input fall, so symmetric transmission would make the two lines coincide. The dotted line marks the pre-registered 12-month horizon.
+
+\textit{Interpretation.} For oil, the blue line climbs to about \NOilBposHtwentyfour{} by 24 months while the orange line drifts below zero (\NOilBnegHtwentyfour), so oil falls are followed by slightly \emph{higher} producer prices rather than lower ones. That is the shape of rockets and feathers, and the asymmetry at 24 months is \NOilThetaHtwentyfour{} (SE \NOilSethetaHtwentyfour). Corn syrup and aluminium responses stay near zero with wide intervals. Pointwise intervals do not account for looking at 25 horizons and three inputs, so a band that misses zero for some months is weak evidence; \cref{sec:stability} shows that the oil pattern is not stable over time.}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.66\linewidth]{figures/f4_irf_stage2.pdf}
+\caption{Response of the carbonated drinks CPI to producer price rises and falls, 0 to 24 months}\label{fig:irf2}
+\tablenote{\textit{Note.} As in \cref{fig:irf1}, for stage 2 (driver: soft drink PPI).
+
+\textit{Interpretation.} Shelf prices rise after producer price increases, with a response of about one half at 12 months that is borderline at conventional levels taken alone. After producer price falls, shelf prices do not fall; the 12-month fall coefficient is \NStwoBneg{} (SE \NStwoSeneg). The difference between the two is large but very imprecise, so the data cannot tell whether retail prices of carbonated drinks respond asymmetrically. Shelf prices also reflect retail margins, promotions and sales taxes, none of which is modelled here.}
+\end{figure}
+
+\paragraph{Reduced form.} Estimating \cref{eq:lp} with the carbonated drinks CPI as the outcome and the three commodities as drivers gives the same oil pattern at the consumer level: rises \NRedOilBpos{} and falls \NRedOilBneg{} at 12 months. This is exploratory and consistent with the producer price result.
+
+\paragraph{Joint tests and bands.} The plan also specified joint Wald tests of symmetry over horizons 0 to 12. They reject for corn syrup, oil and the producer-to-shelf link (p-values of 0.001 or below) but not for aluminium (p = \NJwAluP). I give these tests no weight. The stacked covariance matrix behind them is badly conditioned (condition numbers between \NCondMin{} and \NCondMax), and for corn syrup the asymmetry is never two standard errors from zero at any single horizon, a sign that the joint tests are over-rejecting. The sup-$t$ critical values from \cref{eq:supt} lie between \NSuptMin{} and \NSuptMax, as expected for 25 horizons, but the joint standard errors are only \NRatioMin{} to \NRatioMax{} times the pointwise HC1 ones at 12 months, which makes the simultaneous bands narrower than they should be. The Romano--Wolf p-values in \cref{tab:primary} are the more reliable guide.
+
+\subsection{Robustness}
+
+\Cref{tab:robust} shows the oil and producer-to-shelf estimates under the pre-listed robustness checks.
+
+\begin{table}[!htbp]
+\centering
+\caption{Robustness of the oil and producer-to-shelf estimates at 12 months}\label{tab:robust}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Check & Months & Rises & (SE) & Asymmetry & (SE) \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Panel A. Crude oil to soft drink PPI}} \\
+\tabinput{tables/t_robust_oil.tex}
+\midrule
+\multicolumn{6}{@{}l}{\textit{Panel B. Soft drink PPI to carbonated drinks CPI}} \\
+\tabinput{tables/t_robust_s2.tex}
+\bottomrule
+\end{tabular}
+\tablenote{\textit{Note.} ``Rises'' is $\bp_{12}$ and ``Asymmetry'' is $\theta_{12}$ for the driver named in the panel, with HC1 standard errors. Each row changes one feature of the primary specification. P-values are not adjusted; these checks are exploratory.
+
+\textit{Interpretation.} The oil estimate keeps its sign in every check and stays between about 0.06 and 0.11, meaning that a 10\% oil rise goes with producer prices 0.6\% to 1.1\% higher a year later. It is weakest when the sample ends in December 2019 (0.058, about 1.5 standard errors), the first hint that the pattern depends on the post-2020 period. The producer-to-shelf estimate is positive throughout but rarely more than two standard errors from zero, and it is much smaller when the outcome is the broader CPI for nonalcoholic beverages, which includes coffee and tea.}
+\end{table}
+
+Other checks lead to the same conclusions. No sweetener measure shows reliable pass-through: US sugar from 1990, maize, the corn sweetener PPI and the spliced HFCS-55 series all give 12-month estimates within two standard errors of zero. The aluminium can PPI, which is closer to what bottlers pay for cans than the world aluminium price, gives a larger estimate (0.25), consistent with world aluminium being a weak proxy for can costs set in long supply contracts. Replacing core CPI with headline CPI as the inflation control barely changes the oil estimate (\cref{tab:oil}).
+
+\subsection{Long-run cross-check}
+
+\begin{table}[!htbp]
+\centering
+\caption{Bounds tests for a long-run relationship (NARDL)}\label{tab:nardl}
+\small
+\adjustbox{max width=\linewidth}{\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Link & Sample & Months & $F$ & $p$, all I(0) & $p$, all I(1) \\
+\midrule
+\tabinput{tables/t_nardl.tex}
+\bottomrule
+\end{tabular}}
+\tablenote{\textit{Note.} Bounds test of \textcite{pesaran2001}, case 3, for \cref{eq:nardl}. The stage 2 NARDL sample ends in September 2025 because it uses the longest stretch without missing months.
+
+\textit{Interpretation.} Each test rejects ``no long-run relationship'' if all variables are stationary but not if they all contain a unit root. Unit-root tests indicate that the price levels contain unit roots and their changes do not (ADF p-values for levels above 0.12, for changes below 0.003), so the I(1) bound applies and neither test rejects. The data therefore give no evidence of a stable long-run link between commodity prices and soft drink prices, and the long-run multipliers from the model are not interpreted, as the plan requires.}
+\end{table}
+
+\Cref{tab:nardl} reports the NARDL bounds tests. Neither rejects the absence of a long-run relationship at the I(1) bound, so the NARDL model, like the local projections, provides no reliable evidence of pass-through.
+
+\subsection{Stability over time}\label{sec:stability}
+
+\Cref{tab:breaks} reports the sup-Wald break tests. A first run used asymptotic critical values and rejected stability for every link with p-values below 0.001. A bootstrap check then showed that, in this design, with about 115 regressors, overlapping 12-month outcomes and a short segment on one side of each candidate date, the 5\% critical value is two to four times the asymptotic one. The bootstrap p-values are therefore the basis for conclusions.
+
+\begin{table}[!htbp]
+\centering
+\caption{Tests for one unknown break in the 12-month responses}\label{tab:breaks}
+\small
+\setlength{\tabcolsep}{4pt}
+\adjustbox{max width=\linewidth}{\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Link & Restr. & sup-$W$ & 5\% asy. & 5\% boot. & $p$ boot. & $p$ Holm & $p$ NW boot. & Break & Fewest \\
+\midrule
+\tabinput{tables/t_breaks.tex}
+\bottomrule
+\end{tabular}}
+\tablenote{\textit{Note.} Partial-break sup-Wald test of \cref{eq:supw} with HC1 variance; ``NW'' uses Newey--West variance (bandwidth 13). Critical values: asymptotic (simulated) and from the moving-block residual bootstrap. Holm correction across the five tests. ``Break'' is the date that maximises the statistic. ``Fewest'' is the smallest number of non-zero price changes in any tested regressor on either side of that date.
+
+\textit{Interpretation.} Among the links with enough price changes on both sides of the estimated date, only the oil link shows a break that survives the correction for five tests ($p = 0.020$), with the estimated date in \NBrkDate. In the regression at that date, oil rises carry an elasticity of \NBrkPreBpos{} (SE \NBrkPreBposSe) before the break and \NBrkPostBpos{} (SE \NBrkPostBposSe) after it, while the fall coefficient moves from \NBrkPreBneg{} to \NBrkPostBneg. A negative fall coefficient means that oil falls were also followed by higher producer prices. After 2020, then, large oil moves in either direction went with price increases, which is not what cost pass-through looks like. The break date lies near the edge of the searched range, where such tests are prone to locate breaks, so it should not be read literally. The corn syrup and joint tests rest on too few price changes to be informative.}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/f5_rolling.pdf}
+\caption{Rolling 15-year estimates of the 12-month response to a 1\% rise}\label{fig:rolling}
+\tablenote{\textit{Note.} Each point re-estimates \cref{eq:lp} at $h = 12$ using only the 15 years of outcome months ending at the date shown, with 95\% pointwise intervals. Left: oil as the only commodity driver (the full three-driver specification has \NRollK{} regressors for about 168 months per window). Right: stage 2. Descriptive only.
+
+\textit{Interpretation.} The oil response grows gradually, from about \NRollOilMin{} in early windows to around \NRollOilMax{} in windows ending after 2019, and is more than two standard errors from zero only in a few windows (largest $t$ = \NRollOilTmax). No single 15-year period gives clear evidence of oil pass-through. The producer-to-shelf response tells a different story: in windows ending between 1994 and 2002 its median is \NRollStwoEarlyMed, and \NRollStwoEarlyShareSig\% of those windows are more than two standard errors from zero, meaning that producer price changes were passed to shelf prices roughly one for one; in windows ending after 2016 the median is \NRollStwoLateMed{} and none is significant. The break test does not confirm a sharp change, so this is a pattern worth further study rather than a finding.}
+\end{figure}
+
+\subsection{Is the oil pattern pass-through?}
+
+\Cref{tab:oil} applies the reading rule fixed before running the three oil checks.
+
+\begin{table}[!htbp]
+\centering
+\caption{Oil to soft drink PPI at 12 months: pre-specified checks}\label{tab:oil}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}Xrrrrrrr@{}}
+\toprule
+Specification & Months & Rises & (SE) & $p$ boot. & Asym. & (SE) & $p$ boot. \\
+\midrule
+\tabinput{tables/t_oilcheck.tex}
+\bottomrule
+\end{tabularx}
+\tablenote{\textit{Note.} ``Rises'' is $\bp_{\text{oil},12}$ and ``Asym.'' is $\theta_{\text{oil},12}$, with HC1 standard errors and single-test moving-block bootstrap p-values (2,000 draws). The headline-CPI row has no bootstrap. C2 divides the outcome and every driver by the CPI for food at home (CUUR0000SAF11).
+
+\textit{Interpretation.} By the pre-set rule the verdict is decided by C1: on data before the break, a 10\% oil rise goes with producer prices about 0.4\% higher a year later, which cannot be distinguished from zero ($p = 0.40$). C2 is the most telling row. Once soft drink prices are measured relative to grocery prices, the oil estimate is $-0.007$: after oil rises, soft drink producer prices did not rise faster than food prices in general. The full-sample oil pattern is therefore shared by food prices as a whole rather than specific to soft drinks. Because energy is also a cost in food production, this does not show that oil has no effect on the industry; it shows that the data cannot separate an oil effect on soft drinks from general food inflation.}
+\end{table}
+
+The verdict under the pre-set rule is that there is no evidence of oil pass-through outside the 2020s price surge. The headline-CPI control leaves the full-sample estimate almost unchanged, so the oil pattern is not simply energy inflation that the core CPI control leaves out, and lagged food inflation (C3) weakens it only slightly, as expected for a control that cannot absorb price changes over the following 12 months.
+
+\subsection{Firm layer}\label{sec:firm}
+
+\Cref{tab:firm} reports the pre-registered firm-level test of \cref{eq:firm} and \cref{tab:firmunits} the units and their exposures, which range from \NExpMin\% to \NExpMax\% of sales.
+
+\begin{table}[!htbp]
+\centering
+\caption{Firm layer: relative margin response to commodity prices}\label{tab:firm}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Commodity & $\Lambda_k$ & (SE CR1) & (SE DK) & $p$ wild boot. & $p$ permutation & Leave-one-out range \\
+\midrule
+\tabinput{tables/t_firm.tex}
+\bottomrule
+\end{tabular}
+\tablenote{\textit{Note.} $\Lambda_k$ from \cref{eq:firm}: extra change in gross margin (percentage points) over five quarters after a 1\% commodity rise, for a unit whose pre-sample cost share is 10 points higher. CR1: clustered by unit; DK: Driscoll--Kraay. P-values from the wild cluster restricted bootstrap (Webb weights, 9,999 draws) and from permuting exposure across units (4,999 draws). \NFirmUnits{} units, \NFirmN{} unit-quarters. Leave-one-out: range of $\Lambda_k$ when each unit is dropped in turn.
+
+\textit{Interpretation.} All three estimates are close to zero and far from significance. For aluminium, a 10\% price rise is associated with a margin change of \NFirmAluTen{} points for a firm with a 10-point higher cost share relative to its peers, which is economically negligible. The 95\% interval for that 10\% rise runs from about \NFirmAluLo{} to \NFirmAluHi{} points, so the test cannot rule out moderate differences: with nine units it has little power. Dropping any single firm, removing Coca-Cola's 2015--2019 refranchising years or using first-filed rather than latest figures leaves the estimates close to zero.}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Reporting units, exposure and gross margins}\label{tab:firmunits}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Unit & Business model & Cost share (\%) & GM 2019 (\%) & GM 2022--25 (\%) & Change (pp) \\
+\midrule
+\tabinput{tables/t_firm_units.tex}
+\bottomrule
+\end{tabular}
+\tablenote{\textit{Note.} Cost share: mean cost of revenue as a share of revenue in each unit's first four reported quarters. GM: mean gross margin over calendar quarters (assigned by period mid-point). Dr Pepper Snapple ends in 2018 and Vita Coco listed in 2021, so they have no 2019 or 2022--2025 comparison. Business-model classes are an analytical choice. Source: SEC XBRL data \parencite{sec_api}.
+
+\textit{Interpretation.} Exposure varies widely, from Coca-Cola, which spends about a third of its revenue on cost of goods, to Vita Coco, which spends about three quarters. This spread is what the test in \cref{tab:firm} uses. The margin columns are discussed with \cref{fig:margins}.}
+\end{table}
+
+\paragraph{Exploratory: margins after 2020.} This comparison was not part of the pre-registered plan and is descriptive. If soft drink prices outran general inflation after 2020 because firms widened their margins, gross margins in 2022--2025 should be above their 2019 levels. \Cref{fig:margins} shows that for most firms they are not.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/f6_margins.pdf}
+\caption{Change in gross margin from 2019 to 2022--2025 (percentage points)}\label{fig:margins}
+\tablenote{\textit{Note.} Mean gross margin in calendar quarters of 2022--2025 minus the 2019 mean, by unit. Company-wide figures. Exploratory, not pre-registered. Source: SEC XBRL data \parencite{sec_api}.
+
+\textit{Interpretation.} Five of seven firms had lower gross margins in 2022--2025 than in 2019: Coca-Cola \NGmKO, PepsiCo \NGmPEP, Keurig Dr Pepper \NGmKDP, Monster \NGmMNST{} and National Beverage \NGmFIZZ{} percentage points. The exceptions are Celsius (\NGmCELH), a young firm that grew quickly over the period, and the bottler Coca-Cola Consolidated (\NGmCOKE). Since gross margin is a ratio, a flat margin while costs rise means that the price rose by more cents than the cost did: profit per unit grew in money terms while the percentage stayed the same. The figure is therefore consistent with prices that kept pace with total production costs, not with a broad widening of margins. Gross margin excludes selling and distribution costs, and company-wide figures mix soft drinks with other products, so this is suggestive only.}
+\end{figure}
+
+\FloatBarrier
+% ================================================================ 6
+\section{Discussion}\label{sec:discussion}
+
+The main result is a set of nulls, and their meaning depends on why they arise. Three readings are possible: commodity costs do not affect soft drink prices, they do but the data cannot show it, or they do so through channels the design does not capture.
+
+The first reading is the least plausible. Sweeteners, cans and energy are real costs, and the tax literature shows that soft drink prices respond to cost shifters when those are measured well \parencite{bonnet2013}. The second and third readings fit the evidence better. Commodity prices are only a share of a bottler's costs, firms buy under contracts and hedges, and part of each input's price, such as can making or freight, does not track the world commodity price; \textcite{nakamura2010} find that such local costs explain much of the incomplete pass-through of coffee bean prices. The HFCS-42 series illustrates the measurement problem directly: a price that changes about once a year cannot reveal monthly pass-through, whatever the true relationship. The larger estimate for the aluminium can PPI than for world aluminium points the same way.
+
+The oil result shows why stability checks matter. Over the full sample, oil produced the textbook rockets-and-feathers shape described by \textcite{bacon1991} and \textcite{borenstein1997}. Had the analysis stopped there, one might have concluded that soft drink producers raise prices quickly after energy costs rise and cut them slowly after they fall. The break test, the rolling windows and the comparison with grocery prices together point to a different reading: the pattern comes from the years after 2020, when soft drink producer prices rose whatever oil did, and it is shared with food prices in general. In other words, a full-sample asymmetry can be produced by one period in which prices rise for other reasons while oil moves in both directions.
+
+The post-2020 rise in soft drink prices relative to core inflation (\cref{fig:levels}) remains the most interesting pattern in the data and the least explained. The firm evidence does not suggest a broad widening of gross margins, which sits uneasily with the economy-wide evidence that markups contributed substantially to inflation in 2021 \parencite{glover2023}. Several explanations are consistent with both. Gross margin is an average-cost measure and does not equal the markup over marginal cost \parencite{deloecker2020}. Costs not included in this study, including labour, freight and packaging conversion, may have risen faster than the three commodities. And company-wide accounts mix soft drinks with other products and other countries. Separating these would require segment-level data, measures of other costs and ideally transaction prices.
+
+The weakening producer-to-shelf link in the rolling windows is a second open question. A smaller response of shelf prices to producer prices in recent windows could reflect more frequent promotions, changes in retail concentration, or a change in how the CPI for carbonated drinks is measured. The data used here cannot distinguish these, and the break test does not confirm a sharp change.
+
+% ================================================================ 7
+\section{Limitations}\label{sec:limits}
+
+\paragraph{No identification of causal effects.} Commodity prices move with global demand, the dollar and general inflation. The core CPI control, lags and month effects absorb some of this, not all. Every estimate in this report is a conditional association with observed price changes.
+
+\paragraph{Measurement.} The sweetener series is close to an annual contract price and is not the blend most used in soft drinks \parencite{mcconnell2017}. World aluminium and oil prices are proxies for what firms pay. The CPI for carbonated drinks includes retail margins and taxes.
+
+\paragraph{Power.} Stage 1 has 369 months and \NRollK{} regressors. To survive a correction for eight tests, an elasticity of 0.1 would need a standard error of about 0.03; the data deliver 0.04 to 0.07. The firm layer has nine units, which limits it to detecting large differences.
+
+\paragraph{Changes after seeing results.} Some choices were made after seeing results: the bootstrap p-values for the break tests and the three oil checks. Both are recorded in the deviations log with the reason and the order of events, and the oil checks used a reading rule fixed before they were run. Related numbers, the end-2019 check and the split at the break, had already been seen when the rule was fixed.
+
+\paragraph{Missing data and revisions.} October 2025 is missing in the BLS data \parencite{bls_shutdown_cpi}, which ends the stage 1 sample in October 2025. The latest PPI months are preliminary and may be revised.
+
+\paragraph{Firm accounts.} Margins are company-wide, include non-US sales and, for PepsiCo and Keurig Dr Pepper, products other than soft drinks. Gross margin excludes selling, general and administrative costs.
+
+% ================================================================ 8
+\section{Conclusion}\label{sec:conclusion}
+
+Using public data and a pre-registered design, this report finds no statistically reliable evidence that changes in corn syrup, aluminium or crude oil prices are passed through to US soft drink producer prices within a year, that producer prices reach shelf prices reliably, that prices rise faster than they fall, or that cost-heavy firms' margins react more to commodity prices. The apparent rockets-and-feathers response to oil is concentrated after 2020 and disappears relative to grocery prices. These are not proofs that pass-through is absent: the main inputs are measured with contracts, proxies and noise, and several tests have limited power.
+
+Two patterns deserve further work. Soft drink producer prices have risen about \NRisePPI\% since 2019 against \NRiseCore\% for core consumer prices, while most firms' gross margins did not widen; explaining that gap needs data on costs beyond the three commodities studied here and on segment-level margins. And the link from producer to shelf prices appears to have weakened since the early 2000s, which a study with retail scanner data could test directly. Both questions can build on the open pipeline, plan and deviations log behind this report \parencite{fizzonomics}.
+
+% ================================================================ references
+\clearpage
+\printbibliography[title={References}]
+
+% ================================================================ appendices
+\clearpage
+\appendix
+\section{Changes to the pre-registered plan}\label{app:deviations}
+
+The analysis plan was fixed and tagged \texttt{prereg-v1} before estimation. \Cref{tab:dev} summarises the changes recorded in the deviations log \parencite{fizzonomics}; the log gives each with its date, reason and whether results had been seen.
+
+\begin{table}[H]
+\centering
+\caption{Main changes to the analysis plan}\label{tab:dev}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.4cm}@{}}
+\toprule
+Change & Reason & Results seen? \\
+\midrule
+HFCS-42 replaces US sugar as primary sweetener; stage 1 starts in 1994 & Sweetener used in US soft drinks is HFCS; US sugar kept as a check & No \\
+Missing months never filled & October 2025 not collected by the BLS & No \\
+Wage control dropped & Series never verified & No \\
+Firm-by-quarter-of-year effects & PepsiCo's fourth quarter is 16--17 weeks & No \\
+Pinned start dates for every robustness check & Bug: checks without a start date used data from 1961 & Yes (bug fix) \\
+NARDL uses the longest stretch without gaps & Bug: October 2025 gap left no data at the end & Yes (bug fix) \\
+Joint Wald and sup-$t$ bands reported with caveats & Badly conditioned covariance & Yes \\
+Bootstrap p-values for break tests & Asymptotic critical values far too small & Yes \\
+Oil checks C1--C3 with a reading rule & Break found in October 2020 & Partly \\
+Firm-layer details (exposure, effects, inference) & Plan left them open & No firm results \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Replication}\label{app:replication}
+
+All code is in the project repository \parencite{fizzonomics}. From the \texttt{pipelines} folder, \texttt{python -m fizz.audit} downloads the raw data, \texttt{python -m fizz.build} builds the research tables, and \texttt{python -m fizz.estimate.run}, \texttt{run\_3b}, \texttt{run\_oil\_check} and \texttt{run\_firm} produce every estimate in \texttt{research/outputs}. The script \texttt{research/paper/make\_assets.py} draws every table, figure and in-text number in this report from those files. Bootstrap p-values can differ by about 0.001 across operating systems with the same seed.
+
+\end{document}

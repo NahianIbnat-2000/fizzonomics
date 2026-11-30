@@ -127,6 +127,7 @@ const HYP: [string, string, string][] = [
 
 export function Research() {
   const links: [string, string, string][] = [
+    ["Research report (PDF, December 2026)", "research/paper/main.pdf", "Full write-up: literature, data, methods, results, limitations"],
     ["Analysis plan (pre-registered, tag prereg-v1)", "docs/analysis-plan.md", "Hypotheses, models, tests, robustness checks"],
     ["Deviations log", "docs/deviations.md", "Every change to the plan, with date and reason"],
     ["Dataset registry", "data/metadata/registry.yaml", "Identifiers, units, licences, status"],

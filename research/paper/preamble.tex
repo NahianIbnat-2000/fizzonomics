@@ -1,0 +1,76 @@
+% ---------------------------------------------------------------- layout and fonts
+\usepackage[a4paper,margin=2.54cm]{geometry}
+\usepackage{fontspec}
+% Times New Roman where installed (Windows, macOS, Overleaf); otherwise Liberation Serif,
+% which has the same character widths, so line and page breaks match.
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\setmathfont{Latin Modern Math}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage[english]{babel}
+\usepackage{csquotes}
+\usepackage{microtype}
+\setlength{\emergencystretch}{3em}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{adjustbox}
+\usepackage{threeparttable}
+\usepackage{caption}
+\captionsetup{font={small,stretch=1.1},labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=false,skip=6pt}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage{xcolor}
+\definecolor{linkblue}{HTML}{1D46C2}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\itshape}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[R]{\small\thepage}
+\fancyhead[L]{\small From Sugar to Shareholders}
+
+% ---------------------------------------------------------------- references (APA 7)
+\usepackage[style=apa,backend=biber,uniquename=false]{biblatex}
+\addbibresource{references.bib}
+
+% ---------------------------------------------------------------- links
+\usepackage[colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue,
+  pdftitle={From Sugar to Shareholders: Commodity Price Transmission, Asymmetric Pricing and Corporate Performance in the US Soft Drink Industry},
+  pdfauthor={Nahian Ibnat},bookmarksnumbered=true]{hyperref}
+\usepackage[nameinlink,capitalise,noabbrev]{cleveref}
+\crefname{equation}{Equation}{Equations}
+\crefname{appendix}{Appendix}{Appendices}
+
+% The whole author-date citation is one link to its entry in the reference list (not only the year).
+\DeclareFieldFormat{citehyperref}{%
+  \DeclareFieldAlias{bibhyperref}{noformat}%
+  \bibhyperref{#1}}
+\DeclareFieldFormat{textcitehyperref}{%
+  \DeclareFieldAlias{bibhyperref}{noformat}%
+  \bibhyperref{#1}}
+\savebibmacro{cite}
+\savebibmacro{textcite}
+\renewbibmacro*{cite}{\printtext[citehyperref]{\restorebibmacro{cite}\usebibmacro{cite}}}
+\renewbibmacro*{textcite}{\printtext[textcitehyperref]{\restorebibmacro{textcite}\usebibmacro{textcite}}}
+
+% ---------------------------------------------------------------- notation
+\newcommand{\bp}{\beta^{+}}
+\newcommand{\bm}{\beta^{-}}
+\newcommand{\xp}{x^{+}}
+\newcommand{\xm}{x^{-}}
+\newcommand{\tablenote}[1]{\par\smallskip\begin{minipage}{\linewidth}\footnotesize\setstretch{1.05}#1\end{minipage}}
+% Expandable file input for table bodies (LaTeX's \input is not expandable inside tabular)
+\makeatletter
+\newcommand*{\tabinput}[1]{\@@input #1 }
+\makeatother

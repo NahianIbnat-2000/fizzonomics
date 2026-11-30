@@ -11,3 +11,16 @@ website/dist/
 # DuckDB file stores absolute paths of the machine that built it; rebuild locally instead
 data/gold/*.duckdb
 website/tsconfig.tsbuildinfo
+
+# LaTeX build files
+research/paper/*.aux
+research/paper/*.log
+research/paper/*.bbl
+research/paper/*.bcf
+research/paper/*.blg
+research/paper/*.fdb_latexmk
+research/paper/*.fls
+research/paper/*.out
+research/paper/*.toc
+research/paper/*.run.xml
+research/paper/*.xdv
