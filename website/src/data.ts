@@ -46,4 +46,4 @@ export function useSiteJson<T>(file: string): State<T> {
 }
 
 export const GITHUB = "https://github.com/NahianIbnat-2000/fizzonomics";
-export const repoFile = (path: string) => `${GITHUB}/blob/main/${path}`;
+export const repoFile = (path: string) => `${GITHUB}/blob/master/${path}`;

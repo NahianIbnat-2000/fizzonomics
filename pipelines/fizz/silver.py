@@ -164,6 +164,33 @@ def concept_facts(facts: dict, taxonomy: str, tags: list[str], filed_before: str
     return df[df["rank"] == best].reset_index(drop=True)
 
 
+def resolve_same_end(df: pd.DataFrame) -> tuple[pd.DataFrame, list[dict]]:
+    """One period per (kind, end date).
+
+    Different filings sometimes label the same quarter with slightly different
+    start dates (52/53-week fiscal calendars, restated comparatives). For each
+    end date, keep the start date reported in the most filings; on a tie, the
+    one whose length is closest to 91 days (quarter) or 364 days (year).
+    Every conflict is returned so it can be reported, with whether the values differ.
+    """
+    if df.empty:
+        return df, []
+    keep, conflicts = [], []
+    for (kind, end), g in df.groupby(["kind", "end"]):
+        starts = g.groupby("start").agg(n=("val", "size"), vals=("val", lambda v: sorted(set(v))))
+        if len(starts) == 1:
+            keep.append(g)
+            continue
+        target = 91 if kind == "Q" else 364
+        starts["dist"] = [abs(_days(s, end) - target) for s in starts.index]
+        best = starts.sort_values(["n", "dist"], ascending=[False, True]).index[0]
+        keep.append(g[g["start"] == best])
+        conflicts.append({"kind": kind, "end": end, "kept_start": best,
+                          "other_starts": [s for s in starts.index if s != best],
+                          "values_differ": len({v for vs in starts["vals"] for v in vs}) > 1})
+    return pd.concat(keep, ignore_index=True), conflicts
+
+
 def pick_vintage(df: pd.DataFrame, vintage: str) -> pd.DataFrame:
     """One value per (start, end): 'first' = earliest filing, 'latest' = most recent."""
     if df.empty:
@@ -209,16 +236,26 @@ def firm_quarters(raw: Path, registry: dict, ciks: dict[str, int]) -> tuple[pd.D
         units = u.get("units") or [{"unit_id": t}]
         for unit in units:
             fb = unit.get("filed_before")
-            rev = concept_facts(facts, "us-gaap", sec.REVENUE_TAGS, fb)
-            cost = concept_facts(facts, "us-gaap", sec.COST_TAGS, fb)
-            gp = concept_facts(facts, "us-gaap", sec.GROSS_TAGS, fb)
+            rev, c1 = resolve_same_end(concept_facts(facts, "us-gaap", sec.REVENUE_TAGS, fb))
+            cost, c2 = resolve_same_end(concept_facts(facts, "us-gaap", sec.COST_TAGS, fb))
+            gp, c3 = resolve_same_end(concept_facts(facts, "us-gaap", sec.GROSS_TAGS, fb))
+            for label, cs in (("revenue", c1), ("cost", c2), ("gross profit", c3)):
+                if cs:
+                    diff = sum(c["values_differ"] for c in cs)
+                    notes.append(f"{unit['unit_id']} {label}: {len(cs)} period end date(s) reported with more than one "
+                                 f"start date; kept the most-reported start ({diff} with differing values). "
+                                 f"Examples: {', '.join(c['end'] for c in cs[:4])}")
             for vintage in ("latest", "first"):
                 R = quarters_with_q4(pick_vintage(rev, vintage)).rename(columns={"val": "revenue", "tag": "revenue_tag", "filed": "revenue_filed", "derived": "rev_derived"})
                 C = quarters_with_q4(pick_vintage(cost, vintage)).rename(columns={"val": "cost_of_revenue", "tag": "cost_tag", "filed": "cost_filed", "derived": "cost_derived"})
                 G = quarters_with_q4(pick_vintage(gp, vintage)).rename(columns={"val": "gross_profit_reported", "tag": "gp_tag", "filed": "gp_filed", "derived": "gp_derived"})
                 if R.empty:
                     continue
-                m = R.merge(C, on=["start", "end"], how="left").merge(G, on=["start", "end"], how="left")
+                C = C.rename(columns={"start": "cost_start"})
+                G = G.rename(columns={"start": "gp_start"})
+                m = R.merge(C, on="end", how="left").merge(G, on="end", how="left")
+                m["period_mismatch"] = (m["cost_start"].notna() & (m["cost_start"] != m["start"])) | \
+                                       (m["gp_start"].notna() & (m["gp_start"] != m["start"]))
                 lo, hi = unit.get("period_end_from", "0000"), unit.get("period_end_to", "9999")
                 m = m[(m["end"] >= lo) & (m["end"] <= hi)]
                 listed = u.get("listed_on")
@@ -234,9 +271,10 @@ def firm_quarters(raw: Path, registry: dict, ciks: dict[str, int]) -> tuple[pd.D
                                  "gross_profit_reported": r.get("gross_profit_reported"),
                                  "revenue_tag": r["revenue_tag"], "cost_tag": r.get("cost_tag"),
                                  "derived_q4": bool(r["rev_derived"] or (r.get("cost_derived") is True)),
+                                 "period_mismatch": bool(r["period_mismatch"]),
                                  "revenue_filed": r["revenue_filed"], "raw_sha256": sha})
     cols = ["ticker", "unit_id", "class", "cik", "vintage", "period_start", "period_end", "revenue",
-            "cost_of_revenue", "gross_profit_reported", "revenue_tag", "cost_tag", "derived_q4",
+            "cost_of_revenue", "gross_profit_reported", "revenue_tag", "cost_tag", "derived_q4", "period_mismatch",
             "revenue_filed", "raw_sha256"]
     df = pd.DataFrame(rows, columns=cols)
     return df, notes

@@ -50,7 +50,7 @@ def built(tmp_path, monkeypatch):
            for i, p in enumerate(months)]
     _write(raw / "bls" / "bls_1993_1994_x.json", _bls({"WPU0262": ppi, "CUUR0000SEFN01": cpi}))
     # Pink Sheet workbook
-    rows = [["title"], [None], [None, "Crude oil, average", "Aluminum", "Sugar, US"], [None, "($/bbl)", "($/mt)", "($/kg)"]]
+    rows = [["title", None, None, None], [None, None, None, None], [None, "Crude oil, average", "Aluminum", "Sugar, US"], [None, "($/bbl)", "($/mt)", "($/kg)"]]
     rows += [[p.replace("-", "M"), 20 + i, 1500 + i, 0.5] for i, p in enumerate(months)]
     (raw / "pinksheet").mkdir(parents=True)
     with pd.ExcelWriter(raw / "pinksheet" / "CMO-Historical-Data-Monthly.xlsx") as w:
@@ -151,3 +151,31 @@ def test_hfcs55_splice_rule():
     s, k = gold.spliced_hfcs55(w)
     assert k == pytest.approx(1.5)
     assert s["2016-06-01"] == pytest.approx(30.0) and s["2018-06-01"] == pytest.approx(30.0)
+
+
+def test_same_end_different_start_keeps_one_quarter():
+    from fizz import silver
+    facts = {"facts": {"us-gaap": {
+        "Revenues": {"units": {"USD": [
+            _fact("2010-07-03", "2010-10-01", 100, "2010-11-01"),
+            _fact("2010-07-03", "2010-10-01", 100, "2011-11-01"),
+            _fact("2010-07-02", "2010-10-01", 100, "2012-11-01")]}},   # odd start, one filing only
+        "CostOfGoodsSold": {"units": {"USD": [
+            _fact("2010-07-02", "2010-10-01", 40, "2010-11-01")]}}}}}
+    rev, conflicts = silver.resolve_same_end(silver.concept_facts(facts, "us-gaap", ["Revenues"]))
+    assert set(rev["start"]) == {"2010-07-03"}
+    assert conflicts[0]["kept_start"] == "2010-07-03" and conflicts[0]["values_differ"] is False
+
+
+def test_firm_quarters_merge_on_end_and_flag_mismatch(tmp_path):
+    from fizz import silver
+    facts = {"facts": {"us-gaap": {
+        "Revenues": {"units": {"USD": [_fact("2010-07-03", "2010-10-01", 100, "2010-11-01")]}},
+        "CostOfGoodsSold": {"units": {"USD": [_fact("2010-07-02", "2010-10-01", 40, "2010-11-01")]}}}}}
+    raw = tmp_path / "raw"
+    _write(raw / "sec" / "companyfacts_0000021344.json", facts)
+    reg = {"companies": {"universe": [{"ticker": "KO", "class": "brand_owner"}]}}
+    df, _ = silver.firm_quarters(raw, reg, {"KO": 21344})
+    latest = df[df.vintage == "latest"]
+    assert len(latest) == 1
+    assert latest["cost_of_revenue"].iloc[0] == 40 and bool(latest["period_mismatch"].iloc[0])

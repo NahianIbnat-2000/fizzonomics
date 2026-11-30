@@ -1,0 +1,15 @@
+{
+ "built_utc": "2026-11-30T12:35:41+00:00",
+ "data_as_of": "2026-10-01",
+ "update_note": "Updated when the pipeline is re-run; not live data.",
+ "price_series": 22,
+ "price_observations": 12529,
+ "price_coverage": [
+  "1926-01",
+  "2026-10"
+ ],
+ "companies_in_panel": 8,
+ "firm_quarters": 480,
+ "countries": 1,
+ "models_estimated": 0
+}
