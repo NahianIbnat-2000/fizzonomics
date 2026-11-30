@@ -138,8 +138,10 @@ def estimate(df: pd.DataFrame, spec: LPSpec, band_bw: int = 25, sims: int = 100_
         Vnw = _nw(X.to_numpy(float), u, A, h + 1)
         idx = {c: i for i, c in enumerate(X.columns)}
         n, k = X.shape
-        # influence functions (HC0 scale) for joint inference, indexed by month t
-        psi = (X.to_numpy(float) @ A) * u[:, None]
+        # influence functions for joint inference, indexed by month t. Scaled by sqrt(n/(n-k)) so that
+        # the stacked covariance with bandwidth 0 reproduces the pointwise HC1 variances exactly
+        # (deviation of 2026-12-01: before, joint inference used HC0 scale).
+        psi = (X.to_numpy(float) @ A) * u[:, None] * np.sqrt(n / (n - k))
         for t in targets:
             infl[(t, h)] = pd.Series(psi[:, idx[t]], index=X.index)
         for c in spec.drivers:

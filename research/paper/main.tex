@@ -17,10 +17,12 @@
 {Independent Researcher, Fizzonomics project\par}
 \vspace{0.8cm}
 {December 2026\par}
+\vspace{0.15cm}
+{\small Version \NPaperVersion{} \textperiodcentered{} data snapshot \texttt{\NDataSnapshot} \textperiodcentered{} results fingerprint \texttt{\NOutputsHash}\par}
 \vspace{0.9cm}
 \begin{minipage}{0.88\linewidth}
 \setstretch{1.15}
-\noindent\textbf{Abstract.} This report asks whether changes in the prices of corn syrup, aluminium and crude oil are followed by changes in the prices US soft drink producers charge, whether producer prices then reach shelf prices, whether prices rise faster than they fall, and whether firms that spend more on inputs see their margins squeezed more. I use monthly public data from 1979 to 2026, local projections that allow price rises and price falls to have different effects, and a pre-registered testing plan that corrects for running eight tests at once. None of the eight pre-registered tests survives that correction; the smallest corrected p-value is \NMinRW. The one pattern that looked like asymmetric pass-through, from crude oil, is concentrated after \NBrkDate{} and disappears when soft drink prices are measured relative to grocery prices. A firm-level test finds no sign that cost-heavy firms' gross margins react more to commodity prices. Since 2019 the soft drink producer price index has risen \NRisePPI\% against \NRiseCore\% for core consumer prices, while most firms' gross margins stayed flat or fell. All estimates are associations with observed price changes, not causal effects.
+\noindent\textbf{Abstract.} This report asks whether changes in the prices of corn syrup, aluminium and crude oil are followed by changes in the prices US soft drink producers charge, whether producer prices then reach shelf prices, whether prices rise faster than they fall, and whether firms that spend more on inputs see their margins squeezed more. I use monthly public data from 1979 to 2026, local projections that allow price rises and price falls to have different effects, and a pre-registered testing plan that corrects for running eight tests at once. None of the eight pre-registered tests survives that correction; the smallest corrected p-value is \NMinRW. The one pattern that looked like asymmetric pass-through, from crude oil, is concentrated after \NBrkDate{} and disappears when soft drink prices are measured relative to grocery prices. A firm-level test finds no sign that cost-heavy firms' gross margins react more to commodity prices. Since 2019 the soft drink producer price index has risen \NRisePPI\% against \NRiseCore\% for core consumer prices, while most firms' gross margins stayed flat or fell. All estimates are associations with observed price changes, not causal effects. Shareholder returns are outside the scope of this version because no licensed equity price data are available.
 
 \medskip
 \noindent\textbf{Keywords:} pass-through; asymmetric price transmission; local projections; soft drinks; commodity prices; gross margins
@@ -248,7 +250,7 @@ where $a_{i,s(q)}$ are unit-by-quarter-of-year effects (PepsiCo's fourth quarter
 
 \paragraph{Reduced form.} Estimating \cref{eq:lp} with the carbonated drinks CPI as the outcome and the three commodities as drivers gives the same oil pattern at the consumer level: rises \NRedOilBpos{} and falls \NRedOilBneg{} at 12 months. This is exploratory and consistent with the producer price result.
 
-\paragraph{Joint tests and bands.} The plan also specified joint Wald tests of symmetry over horizons 0 to 12. They reject for corn syrup, oil and the producer-to-shelf link (p-values of 0.001 or below) but not for aluminium (p = \NJwAluP). I give these tests no weight. The stacked covariance matrix behind them is badly conditioned (condition numbers between \NCondMin{} and \NCondMax), and for corn syrup the asymmetry is never two standard errors from zero at any single horizon, a sign that the joint tests are over-rejecting. The sup-$t$ critical values from \cref{eq:supt} lie between \NSuptMin{} and \NSuptMax, as expected for 25 horizons, but the joint standard errors are only \NRatioMin{} to \NRatioMax{} times the pointwise HC1 ones at 12 months, which makes the simultaneous bands narrower than they should be. The Romano--Wolf p-values in \cref{tab:primary} are the more reliable guide.
+\paragraph{Joint tests and bands.} The plan also specified joint Wald tests of symmetry over horizons 0 to 12. An audit in December 2026 found that the joint covariance behind these tests and the simultaneous bands omitted the small-sample factor $n/(n-k)$ = \NDofFactor{} that the pointwise HC1 errors include (about \NDofSe\% in standard-error terms); the values below use the corrected scaling, and the change is recorded in the deviations log. The joint tests reject for corn syrup, oil and the producer-to-shelf link (p-values of \NJwMaxRej{} or below) but not for aluminium (p = \NJwAluP). I give them little weight: the stacked covariance is full rank and positive definite but poorly conditioned (condition numbers between \NCondMin{} and \NCondMax), and for corn syrup the asymmetry is never two standard errors from zero at any single horizon, a sign that the joint tests respond to small differences between neighbouring horizons. The sup-$t$ critical values from \cref{eq:supt} lie between \NSuptMin{} and \NSuptMax, as expected for 25 horizons, and the corrected joint standard errors are \NRatioMin{} to \NRatioMax{} times the pointwise ones at 12 months. The Romano--Wolf p-values in \cref{tab:primary} remain the reference.
 
 \subsection{Robustness}
 
@@ -417,13 +419,15 @@ The weakening producer-to-shelf link in the rolling windows is a second open que
 
 \paragraph{Measurement.} The sweetener series is close to an annual contract price and is not the blend most used in soft drinks \parencite{mcconnell2017}. World aluminium and oil prices are proxies for what firms pay. The CPI for carbonated drinks includes retail margins and taxes.
 
-\paragraph{Power.} Stage 1 has 369 months and \NRollK{} regressors. To survive a correction for eight tests, an elasticity of 0.1 would need a standard error of about 0.03; the data deliver 0.04 to 0.07. The firm layer has nine units, which limits it to detecting large differences.
+\paragraph{Timing.} The BLS collects most producer prices for the Tuesday of the week containing the 13th of the month \parencite{bls_ppi_overview}, while the commodity series are monthly averages, so responses within the first month mix in some timing differences. This matters little at the 12-month horizon used for the tests.
+
+\paragraph{Power and model size.} Stage 1 has 369 months and \NRollK{} regressors. A simulation in \cref{app:audit} suggests that the 95\% intervals of this model cover the true value slightly less often than intended (\NCovTwelve\%), and a 3-lag model gives nearly the same oil estimate. To survive a correction for eight tests, an elasticity of 0.1 would need a standard error of about 0.03; the data deliver 0.04 to 0.07. The firm layer has nine units, which limits it to detecting large differences.
 
 \paragraph{Changes after seeing results.} Some choices were made after seeing results: the bootstrap p-values for the break tests and the three oil checks. Both are recorded in the deviations log with the reason and the order of events, and the oil checks used a reading rule fixed before they were run. Related numbers, the end-2019 check and the split at the break, had already been seen when the rule was fixed.
 
 \paragraph{Missing data and revisions.} October 2025 is missing in the BLS data \parencite{bls_shutdown_cpi}, which ends the stage 1 sample in October 2025. The latest PPI months are preliminary and may be revised.
 
-\paragraph{Firm accounts.} Margins are company-wide, include non-US sales and, for PepsiCo and Keurig Dr Pepper, products other than soft drinks. Gross margin excludes selling, general and administrative costs.
+\paragraph{Firm accounts.} Margins are company-wide, include non-US sales and, for PepsiCo and Keurig Dr Pepper, products other than soft drinks. Gross margin excludes selling, general and administrative costs. The panel contains only companies listed today; bottlers that merged into other firms during the sample period are absent, so the relative margin test does not cover firms that exited.
 
 % ================================================================ 8
 \section{Conclusion}\label{sec:conclusion}
@@ -461,6 +465,8 @@ Joint Wald and sup-$t$ bands reported with caveats & Badly conditioned covarianc
 Bootstrap p-values for break tests & Asymptotic critical values far too small & Yes \\
 Oil checks C1--C3 with a reading rule & Break found in October 2020 & Partly \\
 Firm-layer details (exposure, effects, inference) & Plan left them open & No firm results \\
+Joint covariance scaled like HC1 & Audit found the small-sample factor missing & Yes (fix) \\
+Audit checks: coverage simulation, fewer lags & Concern about model size & Yes (exploratory) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -468,5 +474,28 @@ Firm-layer details (exposure, effects, inference) & Plan left them open & No fir
 \section{Replication}\label{app:replication}
 
 All code is in the project repository \parencite{fizzonomics}. From the \texttt{pipelines} folder, \texttt{python -m fizz.audit} downloads the raw data, \texttt{python -m fizz.build} builds the research tables, and \texttt{python -m fizz.estimate.run}, \texttt{run\_3b}, \texttt{run\_oil\_check} and \texttt{run\_firm} produce every estimate in \texttt{research/outputs}. The script \texttt{research/paper/make\_assets.py} draws every table, figure and in-text number in this report from those files. Bootstrap p-values can differ by about 0.001 across operating systems with the same seed.
+
+\section{Audit checks, December 2026}\label{app:audit}
+
+This appendix reports two checks added after an audit of the project in December 2026. They are labelled as in the deviations log and are not used to choose results.
+
+\paragraph{Simulated validation (not empirical evidence).} Holding the real stage 1 regressors fixed, I simulated outcomes in which a 1\% oil rise or fall moves the soft drink PPI by 0.10\% after 12 months and the regression errors overlap across 13 months, as 12-month changes do. Over \NCovReps{} replications the HC1 95\% interval for the oil rise coefficient covered the true value \NCovTwelve\% of the time with the primary 12-lag model and \NCovThree\% with a 3-lag model (asymmetry: \NCovThetaTwelve\% and \NCovThetaThree\%). The estimates were centred on the true value (mean \NCovMeanTwelve), with the same spread for both models (standard deviations \NCovSdTwelve{} and \NCovSdThree). The intervals are therefore a little too narrow in this design whichever lag length is used, which is one more reason to rely on the bootstrap p-values in \cref{tab:primary}.
+
+\paragraph{Fewer lags (post-estimation robustness investigation).} \Cref{tab:parsimonious} re-estimates the 12-month responses with fewer lags.
+
+\begin{table}[H]
+\centering
+\caption{Oil and producer-to-shelf estimates with fewer lags, 12 months}\label{tab:parsimonious}
+\adjustbox{max width=\linewidth}{\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Specification & Driver & Regressors & Rises & (SE) & Asymmetry & (SE) \\
+\midrule
+\tabinput{tables/t_parsimonious.tex}
+\bottomrule
+\end{tabular}}
+\tablenote{\textit{Note.} \Cref{eq:lp} with $L$ lags, HC1 standard errors, primary samples. Exploratory: p-values are not adjusted and these specifications were run after the primary results were known.
+
+\textit{Interpretation.} The oil estimate hardly depends on the lag length: a 10\% oil rise goes with producer prices about 1\% higher a year later in every row, so the large primary model is not what produces the oil pattern, nor what weakens it. The producer-to-shelf estimate is larger with 3 lags (0.7, about 2.7 standard errors), meaning that roughly two thirds of a producer price rise would reach shelf prices within a year. Because this specification was examined after the pre-registered result was known, it does not change the conclusion that the producer-to-shelf link is not established; it shows that the estimate is sensitive to the lag length.}
+\end{table}
 
 \end{document}

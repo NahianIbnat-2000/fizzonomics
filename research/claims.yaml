@@ -1,0 +1,216 @@
+# Claims shown in the Research Evidence Explorer and the home page summary.
+# Text here is wording only. Every number is pulled from research/outputs/ by `python -m fizz.export_site`;
+# nothing statistical is typed in this file or in the website.
+#
+# label values: prespecified | preestimation_amendment | exploratory | post_estimation | descriptive | simulation
+# kinds: primary_test, robustness, headline, oil_check, parsimonious, firm_primary, firm_robustness, break_test,
+#        nardl, levels_since_2019, margin_change, zero_change
+
+claims:
+  - id: P3
+    expect: not_supported
+    hypothesis: P3
+    question: Are rises in crude oil prices followed by higher soft drink producer prices a year later?
+    claim: No reliable evidence. The full-sample estimate is positive but does not survive the correction for eight tests, and it is concentrated after October 2020.
+    label: prespecified
+    home: true
+    paper: [{ref: "Table 2", dest: "table.2"}, {ref: "Table 6", dest: "table.6"}, {ref: "Figure 3", dest: "figure.3"}]
+    code: pipelines/fizz/estimate/run.py
+    caveats:
+      - Observed oil price changes, not exogenous shocks; oil also tracks general inflation.
+      - Robustness p-values are not adjusted for multiple testing.
+    specs:
+      - {name: "12 lags, core CPI control (primary)", kind: primary_test, test: P3_c_oil, label: prespecified}
+      - {name: "6 lags", kind: robustness, spec: S1_L6, driver: c_oil, q: b_pos, label: prespecified}
+      - {name: "18 lags", kind: robustness, spec: S1_L18, driver: c_oil, q: b_pos, label: prespecified}
+      - {name: "Oil as the only input", kind: robustness, spec: S1_only_oil, driver: c_oil, q: b_pos, label: prespecified}
+      - {name: "Prices relative to core CPI", kind: robustness, spec: S1_relative_prices, driver: c_oil, q: b_pos, label: prespecified}
+      - {name: "Drop March 2020 to June 2021", kind: robustness, spec: S1_drop_covid, driver: c_oil, q: b_pos, label: prespecified}
+      - {name: "Sample ends December 2019", kind: robustness, spec: S1_end_2019, driver: c_oil, q: b_pos, label: prespecified}
+      - {name: "Sample starts January 2000", kind: robustness, spec: S1_start_2000, driver: c_oil, q: b_pos, label: prespecified}
+      - {name: "Headline CPI as control", kind: headline, spec: S1_headline_cpi, driver: c_oil, q: b_pos, label: prespecified}
+      - {name: "C1: before the 2020 break", kind: oil_check, spec: C1_S1_pre_break, test: P_c_oil, label: post_estimation}
+      - {name: "C2: relative to grocery prices", kind: oil_check, spec: C2_S1_relative_to_food, test: P_c_oil, label: post_estimation}
+      - {name: "C3: lagged grocery inflation control", kind: oil_check, spec: C3_S1_food_lags, test: P_c_oil, label: post_estimation}
+      - {name: "3 lags", kind: parsimonious, spec: S1_L3, driver: c_oil, q: b_pos, label: post_estimation}
+      - {name: "1 lag", kind: parsimonious, spec: S1_L1, driver: c_oil, q: b_pos, label: post_estimation}
+
+  - id: A3
+    expect: not_supported
+    hypothesis: A3
+    question: Do soft drink producer prices respond more to oil price rises than to oil price falls?
+    claim: Not after correcting for multiple tests. The full-sample asymmetry reflects the post-2020 period, when producer prices rose after oil moves in either direction.
+    label: prespecified
+    home: true
+    paper: [{ref: "Table 2", dest: "table.2"}, {ref: "Table 5", dest: "table.5"}, {ref: "Table 6", dest: "table.6"}]
+    code: pipelines/fizz/estimate/run.py
+    caveats:
+      - A rockets-and-feathers shape over the full sample can come from one inflationary episode.
+    specs:
+      - {name: "12 lags (primary)", kind: primary_test, test: A3_c_oil, label: prespecified}
+      - {name: "6 lags", kind: robustness, spec: S1_L6, driver: c_oil, q: theta, label: prespecified}
+      - {name: "18 lags", kind: robustness, spec: S1_L18, driver: c_oil, q: theta, label: prespecified}
+      - {name: "Sample ends December 2019", kind: robustness, spec: S1_end_2019, driver: c_oil, q: theta, label: prespecified}
+      - {name: "Headline CPI as control", kind: headline, spec: S1_headline_cpi, driver: c_oil, q: theta, label: prespecified}
+      - {name: "C1: before the 2020 break", kind: oil_check, spec: C1_S1_pre_break, test: A_c_oil, label: post_estimation}
+      - {name: "C2: relative to grocery prices", kind: oil_check, spec: C2_S1_relative_to_food, test: A_c_oil, label: post_estimation}
+      - {name: "3 lags", kind: parsimonious, spec: S1_L3, driver: c_oil, q: theta, label: post_estimation}
+
+  - id: P1
+    expect: not_supported
+    hypothesis: P1
+    question: Are rises in corn syrup prices followed by higher soft drink producer prices?
+    claim: No evidence, but the monthly corn syrup series changes in only about one month in six, so this test has little to learn from.
+    label: prespecified
+    home: true
+    paper: [{ref: "Table 1", dest: "table.1"}, {ref: "Table 2", dest: "table.2"}]
+    code: pipelines/fizz/estimate/run.py
+    caveats:
+      - HFCS-42 is a benchmark list price, not what any company pays; HFCS-55 is the blend used mainly in soft drinks.
+      - Much HFCS trade is under annual contracts.
+    specs:
+      - {name: "HFCS-42, 12 lags (primary)", kind: primary_test, test: P1_c_hfcs42, label: prespecified}
+      - {name: "US sugar, from 1990", kind: robustness, spec: S1_sweet_sugar_us_from1990, driver: c_sugar_us, q: b_pos, label: prespecified}
+      - {name: "Maize", kind: robustness, spec: S1_sweet_maize, driver: c_maize, q: b_pos, label: prespecified}
+      - {name: "Corn sweetener PPI", kind: robustness, spec: S1_sweet_corn_ppi_from1990, driver: c_corn_sweet_ppi, q: b_pos, label: prespecified}
+      - {name: "HFCS-55, spliced", kind: robustness, spec: S1_sweet_hfcs55_spliced, driver: c_hfcs55_spliced, q: b_pos, label: prespecified}
+      - {name: "C2: relative to grocery prices", kind: oil_check, spec: C2_S1_relative_to_food, test: P_c_hfcs42, label: post_estimation}
+      - {name: "3 lags", kind: parsimonious, spec: S1_L3, driver: c_hfcs42, q: b_pos, label: post_estimation}
+    extra: {kind: zero_change}
+
+  - id: P2
+    expect: not_supported
+    hypothesis: P2
+    question: Are rises in aluminium prices followed by higher soft drink producer prices?
+    claim: No reliable evidence. The aluminium can price index, closer to what bottlers pay, gives a larger but still unadjusted estimate.
+    label: prespecified
+    home: false
+    paper: [{ref: "Table 2", dest: "table.2"}]
+    code: pipelines/fizz/estimate/run.py
+    caveats:
+      - World aluminium prices are a proxy; can prices are set in supply contracts.
+    specs:
+      - {name: "World aluminium, 12 lags (primary)", kind: primary_test, test: P2_c_aluminium, label: prespecified}
+      - {name: "Aluminium can PPI", kind: robustness, spec: S1_pack_cans_ppi, driver: c_cans_ppi, q: b_pos, label: prespecified}
+      - {name: "Headline CPI as control", kind: headline, spec: S1_headline_cpi, driver: c_aluminium, q: b_pos, label: prespecified}
+      - {name: "3 lags", kind: parsimonious, spec: S1_L3, driver: c_aluminium, q: b_pos, label: post_estimation}
+
+  - id: S1
+    expect: not_supported
+    hypothesis: S1
+    question: Do producer price rises reach shelf prices?
+    claim: The estimate is positive (about half of a rise within a year) but imprecise and not supported after correction. Rolling windows suggest the link was stronger before the 2000s.
+    label: prespecified
+    home: true
+    paper: [{ref: "Table 2", dest: "table.2"}, {ref: "Table 3", dest: "table.3"}, {ref: "Figure 5", dest: "figure.5"}]
+    code: pipelines/fizz/estimate/run.py
+    caveats:
+      - Shelf prices also reflect retail margins, promotions and sales taxes.
+      - The 3-lag estimate is larger; choosing it after seeing it would be specification search.
+    specs:
+      - {name: "12 lags (primary)", kind: primary_test, test: S1_ppi_to_cpi, label: prespecified}
+      - {name: "6 lags", kind: robustness, spec: S2_L6, driver: y_ppi, q: b_pos, label: prespecified}
+      - {name: "18 lags", kind: robustness, spec: S2_L18, driver: y_ppi, q: b_pos, label: prespecified}
+      - {name: "Prices relative to core CPI", kind: robustness, spec: S2_relative_prices, driver: y_ppi, q: b_pos, label: prespecified}
+      - {name: "Sample ends December 2019", kind: robustness, spec: S2_end_2019, driver: y_ppi, q: b_pos, label: prespecified}
+      - {name: "CPI, nonalcoholic beverages", kind: robustness, spec: S2_out_cpi_nonalc_bev, driver: y_ppi, q: b_pos, label: prespecified}
+      - {name: "Headline CPI as control", kind: headline, spec: S2_headline_cpi, driver: y_ppi, q: b_pos, label: prespecified}
+      - {name: "3 lags", kind: parsimonious, spec: S2_L3, driver: y_ppi, q: b_pos, label: post_estimation}
+
+  - id: S2
+    expect: not_supported
+    hypothesis: S2
+    question: Do shelf prices respond more to producer price rises than to falls?
+    claim: The point estimate is large but far too imprecise to tell.
+    label: prespecified
+    home: false
+    paper: [{ref: "Table 2", dest: "table.2"}, {ref: "Figure 4", dest: "figure.4"}]
+    code: pipelines/fizz/estimate/run.py
+    caveats: []
+    specs:
+      - {name: "12 lags (primary)", kind: primary_test, test: S2_ppi_to_cpi_asym, label: prespecified}
+      - {name: "6 lags", kind: robustness, spec: S2_L6, driver: y_ppi, q: theta, label: prespecified}
+      - {name: "Headline CPI as control", kind: headline, spec: S2_headline_cpi, driver: y_ppi, q: theta, label: prespecified}
+      - {name: "3 lags", kind: parsimonious, spec: S2_L3, driver: y_ppi, q: theta, label: post_estimation}
+
+  - id: B1
+    expect: break_found
+    hypothesis: "Plan 7(v)"
+    question: Is the oil response stable over time?
+    claim: No. A break test finds a shift around October 2020 that survives correction for five tests, using bootstrap p-values adopted after the first run.
+    label: prespecified
+    home: false
+    paper: [{ref: "Table 5", dest: "table.5"}, {ref: "Figure 5", dest: "figure.5"}]
+    code: pipelines/fizz/estimate/run_3b.py
+    caveats:
+      - Asymptotic critical values were far too small; bootstrap p-values were adopted after seeing the first results.
+      - The estimated date lies near the edge of the search range.
+    specs:
+      - {name: "Oil", kind: break_test, test: "S1_primary:c_oil", label: prespecified}
+      - {name: "Aluminium", kind: break_test, test: "S1_primary:c_aluminium", label: prespecified}
+      - {name: "Corn syrup", kind: break_test, test: "S1_primary:c_hfcs42", label: prespecified}
+      - {name: "Producer to shelf", kind: break_test, test: "S2_primary:y_ppi", label: prespecified}
+
+  - id: N1
+    expect: no_levels_relation
+    hypothesis: "Plan 5 (NARDL)"
+    question: Is there a stable long-run relationship between commodity and soft drink prices?
+    claim: No evidence. The bounds tests do not reject at the I(1) bound, so long-run multipliers are not interpreted.
+    label: prespecified
+    home: false
+    paper: [{ref: "Table 4", dest: "table.4"}]
+    code: pipelines/fizz/estimate/nardl.py
+    caveats: []
+    specs:
+      - {name: "Inputs to PPI", kind: nardl, test: S1, label: prespecified}
+      - {name: "PPI to CPI", kind: nardl, test: S2, label: prespecified}
+
+  - id: F1
+    expect: not_supported
+    hypothesis: "Plan 9 (firm layer)"
+    question: Do firms that spend more on inputs see their gross margins react more to commodity prices?
+    claim: No evidence for any of the three commodities. With nine reporting units the test can only detect large differences.
+    label: prespecified
+    home: true
+    paper: [{ref: "Table 7", dest: "table.7"}, {ref: "Table 8", dest: "table.8"}]
+    code: pipelines/fizz/estimate/run_firm.py
+    caveats:
+      - Cost shares are pre-sample proxies from company-wide accounts, not commodity cost shares.
+      - Only companies listed today are included (survivorship).
+    specs:
+      - {name: "Aluminium (primary)", kind: firm_primary, driver: c_aluminium, label: prespecified}
+      - {name: "Crude oil (primary)", kind: firm_primary, driver: c_oil, label: prespecified}
+      - {name: "Corn syrup (primary)", kind: firm_primary, driver: c_hfcs42, label: prespecified}
+      - {name: "Aluminium, drop Coca-Cola", kind: firm_robustness, spec: F_drop_KO, driver: c_aluminium, label: prespecified}
+      - {name: "Aluminium, drop Coca-Cola Consolidated", kind: firm_robustness, spec: F_drop_COKE, driver: c_aluminium, label: prespecified}
+      - {name: "Aluminium, drop Celsius", kind: firm_robustness, spec: F_drop_CELH, driver: c_aluminium, label: prespecified}
+      - {name: "Aluminium, Coca-Cola without 2015-2019", kind: firm_robustness, spec: F_KO_without_2015_19, driver: c_aluminium, label: prespecified}
+      - {name: "Aluminium, first-filed figures", kind: firm_robustness, spec: F_first_filed, driver: c_aluminium, label: prespecified}
+
+  - id: D1
+    expect: ppi_above_core
+    hypothesis: "Descriptive"
+    question: How much have soft drink prices risen since 2019 compared with general prices?
+    claim: Soft drink producer and shelf prices rose much more than core consumer prices.
+    label: descriptive
+    home: true
+    paper: [{ref: "Figure 1", dest: "figure.1"}]
+    code: research/paper/make_assets.py
+    caveats:
+      - A comparison of indexes, not an explanation of the gap.
+    specs:
+      - {name: "Price levels versus the 2019 average", kind: levels_since_2019, label: descriptive}
+
+  - id: D2
+    expect: most_lower
+    hypothesis: "Exploratory"
+    question: Did firms widen their gross margins after 2020?
+    claim: Mostly not. Five of seven firms had lower gross margins in 2022 to 2025 than in 2019.
+    label: descriptive
+    home: true
+    paper: [{ref: "Figure 6", dest: "figure.6"}]
+    code: pipelines/fizz/estimate/run_firm.py
+    caveats:
+      - Company-wide margins include other products and non-US sales; gross margin excludes selling costs.
+    specs:
+      - {name: "Change in gross margin, 2019 to 2022-2025", kind: margin_change, label: descriptive}

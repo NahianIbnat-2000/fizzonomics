@@ -9,7 +9,7 @@ import { fmt } from "../components/Charts";
 type Part = { key: "sweet" | "can" | "energy" | "other"; label: string; color: string; ink: string };
 const PARTS: Part[] = [
   { key: "sweet", label: "Sweetener", color: "#2457E6", ink: "#fff" },
-  { key: "can", label: "Can", color: "#D9620F", ink: "#fff" },
+  { key: "can", label: "Can", color: "#D9620F", ink: "#211A18" },
   { key: "energy", label: "Energy and freight", color: "#1A9C8C", ink: "#fff" },
   { key: "other", label: "Everything else", color: "#8B5CC9", ink: "#fff" },
 ];

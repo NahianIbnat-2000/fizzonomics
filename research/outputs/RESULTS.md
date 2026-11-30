@@ -104,3 +104,4 @@ Run 2026-11-30T13:01:32+00:00 on Gold data sha256 `28e72f5ea0b0c192…`. Generat
 - Share of months with no price change since 1994: c_hfcs42 0.83, c_hfcs55_spliced 0.85, c_sugar_us 0.31, c_corn_sweet_ppi 0.09, c_maize 0.01, c_aluminium 0.01, c_oil 0.01.
 
 Robustness estimates at h = 12 are in `robustness_h12.csv` and every horizon in `lp_irf.csv`. They are exploratory: p-values there are not adjusted.
+> **Note (2026-12-01).** The diagnostics and joint-inference values above were superseded by `python -m fizz.estimate.rerun_joint` after the joint-covariance scaling fix; current values are in `diagnostics.json`, `lp_bands.json` and `joint_wald_asymmetry.csv`. Pointwise results and the eight pre-registered tests are unchanged.

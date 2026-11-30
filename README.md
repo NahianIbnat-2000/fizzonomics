@@ -2,90 +2,146 @@
 
 **Measuring the Markets Behind the Bubbles.**
 
-Research platform for *From Sugar to Shareholders: Commodity Price Transmission,
-Asymmetric Pricing and Corporate Performance in the US Soft Drink Industry*.
+Research platform for *From Sugar to Shareholders: Commodity Price Transmission, Asymmetric Pricing and Corporate
+Performance in the US Soft Drink Industry* (Nahian Ibnat, report version 1.1.0, December 2026).
 
-Status: **Phase 2 (data pipeline and website foundation).** Phase 1 verification passed on 2026-11-30. No empirical results exist yet.
+- Website: https://nahianibnat-2000.github.io/fizzonomics/
+- Report (PDF): https://nahianibnat-2000.github.io/fizzonomics/papers/Ibnat_From_Sugar_to_Shareholders_report.pdf
+- Evidence for every claim: https://nahianibnat-2000.github.io/fizzonomics/#/evidence
+- What was planned, what changed: https://nahianibnat-2000.github.io/fizzonomics/#/transparency
 
-## Run the Phase 1 data audit
+## Status (v1.1.0, 2026-12-01)
 
-The audit downloads every registered dataset from its official source and writes
-real observation counts, gaps, hashes and company eligibility to
-`data/metadata/audit/`. It never estimates or fills data it could not get.
+| Milestone | State |
+|---|---|
+| Source registry, data audit, analysis plan (tag `prereg-v1`, commit `3a77b82`) | Done |
+| Bronze, Silver and Gold datasets | Done |
+| Pre-registered price-chain tests (local projections, Romano–Wolf) | Done |
+| Break tests, rolling windows, oil check | Done |
+| Firm layer (gross margins, wild cluster bootstrap) | Done; panel holds surviving firms only |
+| Research report (LaTeX) | v1.1.0 |
+| Post-implementation audit: covariance fix, coverage simulation, parsimonious models | Done (see `CHANGELOG.md`) |
+| Evidence Explorer, Transparency page, consistency gate | Done |
+| Shareholder returns | Out of scope: no licensed stock price data |
+| Fizz Journal, Economic Receipt, sweetener comparison, corporate timeline | Planned |
 
-```bash
-pip install -r requirements.txt
-python -m pytest -q tests                      # offline parser tests
-export FIZZ_CONTACT_EMAIL=you@example.org      # required by SEC fair-access rules
-export BLS_API_KEY=...                         # optional, free: https://data.bls.gov/registrationEngine/
-cd pipelines && python -m fizz.audit
-```
+**What the results say, briefly.** After correcting for eight tests, none of the pre-registered price-chain links is
+supported at the 5% level. Responses to rises and falls do not differ reliably. Most of the apparent oil pass-through
+sits after late 2020. Gross margins do not move reliably with commodity costs. These are associations, not causal effects.
+The full verdicts, with estimates and caveats, are generated from `research/claims.yaml` and the outputs.
 
-Or run the **Phase 1 data audit** workflow from the GitHub Actions tab
-(set the `FIZZ_CONTACT_EMAIL` repository variable first).
-
-## Build the research datasets (Phase 2)
-
-Runs offline on the files the audit downloaded:
-
-```bash
-cd pipelines
-python -m fizz.build
-```
-
-Writes `data/silver/`, `data/gold/` (Parquet, plus a local DuckDB file) and
-`website/public/data/` (counts and coverage for the website, no results).
-The build stops if any validation check fails.
-
-## Estimate and publish results (Phases 3 to 4)
-
-```bash
-cd pipelines
-python -m fizz.estimate.run            # pre-registered tests          -> research/outputs/
-python -m fizz.estimate.run_3b         # break tests, rolling windows  -> research/outputs/phase3b/
-python -m fizz.estimate.run_oil_check  # oil check after the break     -> research/outputs/oil_check/
-python -m fizz.estimate.run_firm       # firm layer (margins)          -> research/outputs/firm/
-python -m fizz.export_site             # copies results to website/public/data/results/
-```
-
-The website reads only the JSON that `fizz.export_site` writes; it never recomputes or types in a result.
-
-After recompiling the report, copy it to the site: `cp research/paper/main.pdf website/public/papers/Ibnat_From_Sugar_to_Shareholders_report.pdf`.
-
-## Website
-
-React + TypeScript + Vite in `website/`. Deployed to GitHub Pages by
-`.github/workflows/deploy-site.yml` on every push to `main` that touches `website/`.
-
-```bash
-cd website
-npm install
-npm run dev        # local preview
-```
-
-## Layout
+## Repository layout
 
 | Path | Contents |
 |---|---|
 | `data/metadata/registry.yaml` | Every dataset: identifier, units, licence, status |
-| `pipelines/fizz/` | Audit (Bronze), build (Silver, Gold), validation schemas |
-| `tests/` | Offline tests with small synthetic fixtures (not data) |
 | `data/silver/`, `data/gold/` | Cleaned and research-ready tables; `BUILD_REPORT.md`, `data_dictionary.json` |
-| `docs/analysis-plan.md` | Pre-specified analysis plan; tag `prereg-v1` before estimating |
-| `docs/deviations.md` | Public log of any change to the plan |
-| `website/public/brand/` | Wordmarks, mark, favicon, crimp divider, can, `tokens.css`, brand board |
-| `website/public/fonts/` | Self-hosted fonts (SIL Open Font License 1.1) |
-| `scripts/` | Scripts that generate the logo and brand assets |
+| `docs/analysis-plan.md` | Pre-specified analysis plan (original preserved at tag `prereg-v1`) |
+| `docs/preregistration.yaml` | Tag, commit and date of the pre-registration |
+| `docs/deviations.md` | Every change to the plan, with the reason and what results had been seen |
+| `pipelines/fizz/` | Audit, build, validation, estimation (`estimate/`), website export, evidence, manifest |
+| `research/claims.yaml` | Each public claim: hypothesis, wording, label, paper references, code, caveats |
+| `research/outputs/` | Estimation outputs (CSV and JSON); `audit/` holds the December 2026 audit checks |
+| `research/paper/` | Report source (`main.tex`), generated tables and figures, `VERSION`, `BUILD.json` |
+| `research/manifest.json` | SHA-256 hashes linking data, plan, outputs, website data and paper |
+| `research/versions.yaml` | Release history (source of `CHANGELOG.md` and the website's version list) |
+| `website/` | React, TypeScript and Vite site; reads only exported JSON |
+| `tests/` | Estimator tests on synthetic data, pipeline tests, cross-platform consistency tests |
+| `scripts/` | Logo and brand asset generators |
 
-## Data rules
+## Replication
 
-- BLS data come from BLS directly, never through FRED (FRED's terms prohibit storing
-  or redistributing its content).
+Commands are for Git Bash on Windows; they also work in any Unix shell. Python 3.12 and Node 20.
+
+```bash
+pip install -r requirements.txt
+python -m pytest -q tests                        # all tests, about one minute
+
+# 1. Data (needs internet). SEC asks for a contact e-mail.
+export FIZZ_CONTACT_EMAIL=you@example.org
+export BLS_API_KEY=...                           # optional, free
+cd pipelines
+python -m fizz.audit                             # Bronze: downloads, hashes, counts
+python -m fizz.build                             # Silver and Gold; stops if validation fails
+
+# 2. Estimation (offline)
+python -m fizz.estimate.run                      # pre-registered tests     -> research/outputs/
+python -m fizz.estimate.run_3b                   # breaks, rolling windows  -> research/outputs/phase3b/
+python -m fizz.estimate.run_oil_check            # oil check                -> research/outputs/oil_check/
+python -m fizz.estimate.run_firm                 # firm layer               -> research/outputs/firm/
+python -m fizz.estimate.rerun_joint              # joint bands and tests with the corrected covariance
+python -m fizz.estimate.run_audit                # coverage simulation, parsimonious models -> research/outputs/audit/
+
+# 3. Publish: website JSON, paper tables and figures, manifest, then consistency checks
+python -m fizz.publish
+```
+
+If `fizz.publish` reports that paper tables changed, recompile the report and stamp it:
+
+```bash
+cd ../research/paper
+latexmk -xelatex main.tex                        # or compile on Overleaf and copy main.pdf back
+python stamp.py                                  # records the sources hash, copies the PDF to the website
+cd ../../pipelines && python -m fizz.publish
+```
+
+Bootstrap and simulation steps use fixed seeds (20261130 in the estimators, 20261201 in the audit), so reruns reproduce the outputs on the same data and library versions.
+
+## The consistency gate
+
+`tests/test_consistency.py` fails when any of these disagree:
+
+- the website JSON and what `fizz.export_site` would produce from `research/outputs/`;
+- the paper's generated tables and numbers and what `make_assets.py` would produce;
+- the paper sources and the stamped PDF, and the stamped PDF and the PDF the website serves;
+- the committed `research/manifest.json` and a fresh one;
+- each claim's wording (`expect` in `claims.yaml`) and the verdict computed from outputs;
+- sample sizes across output files.
+
+The deploy workflow runs all tests first and builds the site only if they pass.
+
+## Website and deployment
+
+```bash
+cd website
+npm install
+npm run dev                                      # local preview
+```
+
+`.github/workflows/deploy-site.yml` runs on every push to `master` or `main`: tests, then build, then GitHub Pages.
+The site is served from the `master` branch. One-time setting: *Settings > Pages > Source: GitHub Actions*.
+
+## Releases
+
+```bash
+git tag -a v1.1.0 -m "Fizzonomics 1.1.0: post-implementation audit"
+git push origin v1.1.0
+```
+
+Then on GitHub: *Releases > Draft a new release*, choose the tag, paste the section from `CHANGELOG.md` and attach the PDF.
+For a new version: update `research/paper/VERSION` and `research/versions.yaml`, regenerate `CHANGELOG.md`, recompile and stamp.
+
+## Data availability
+
+| Source | Used for | Terms |
+|---|---|---|
+| BLS (PPI, CPI, average prices) | Price chain | Public domain (US government work) |
+| USDA ERS sugar and sweetener tables | Corn syrup prices | Public domain |
+| World Bank Pink Sheet | Aluminium, oil | CC BY 4.0 |
+| SEC EDGAR XBRL | Company accounts | Public; fair-access rules |
+
+- BLS data come from BLS directly, not through FRED (FRED's terms restrict storing and redistributing its content).
 - No Yahoo Finance data: its terms prohibit automated collection.
-- Raw downloads are not committed (`data/raw/` is ignored); hashes and URLs are.
+- Raw downloads are not committed (`data/raw/` is ignored); their URLs and hashes are.
 
 ## Licences
 
-Code: choose before the first public release (MIT suggested).
-Fonts: Bricolage Grotesque, DM Sans, IBM Plex Mono, SIL OFL 1.1 (via @fontsource).
-Data: see `registry.yaml` for each source's terms.
+- Code: MIT (`LICENSE`).
+- Fonts: Bricolage Grotesque, DM Sans, IBM Plex Mono, SIL Open Font License 1.1.
+- Data: each source's own terms, listed in `data/metadata/registry.yaml`.
+
+## Citation
+
+See `CITATION.cff`, or cite: Ibnat, N. (2026). *From Sugar to Shareholders: Commodity price transmission, asymmetric
+pricing and corporate performance in the US soft drink industry* (Version 1.1.0) [Research report]. Fizzonomics.
+https://nahianibnat-2000.github.io/fizzonomics/

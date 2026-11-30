@@ -1,13 +1,13 @@
-name: Deploy website
+name: Verify and deploy website
 
-# Builds website/ and publishes it to GitHub Pages on every push to main that
-# touches the website. One-time setup: repository Settings > Pages >
-# Build and deployment > Source: "GitHub Actions".
+# On every push to the default branch: run all Python tests, including the cross-platform consistency
+# checks (research outputs = website JSON = paper tables = served PDF = manifest). The site is built and
+# published only if they pass, so an inconsistent set of results and paper cannot go live.
+# One-time setup: repository Settings > Pages > Build and deployment > Source: "GitHub Actions".
 
 on:
   push:
     branches: [main, master]
-    paths: ["website/**", ".github/workflows/deploy-site.yml"]
   workflow_dispatch:
 
 permissions:
@@ -20,7 +20,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Tests (estimators, pipeline, consistency)
+        run: python -m pytest -q tests
   build:
+    needs: verify
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -34,6 +46,8 @@ jobs:
           cache-dependency-path: website/package-lock.json
       - run: npm ci
       - run: npm run build
+      - name: Record the build reference
+        run: echo "{\"commit\":\"${GITHUB_SHA}\",\"run\":\"${GITHUB_RUN_ID}\"}" > dist/build.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: website/dist

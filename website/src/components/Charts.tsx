@@ -201,7 +201,7 @@ export function DivergingBars({ rows, unit, caption, tableHeaders }: {
   return (
     <figure className="chart" ref={wrapRef}>
       <div className="chart-area">
-        <svg width={W} height={H} role="img" aria-label={caption}>
+        <svg width={W} height={H} role="group" aria-label={caption}>
           {ticks.map((t) => (
             <g key={t}>
               <line x1={X(t)} x2={X(t)} y1={M.t} y2={H - M.b} stroke={t === 0 ? INK2 : GRID} strokeWidth={1} />

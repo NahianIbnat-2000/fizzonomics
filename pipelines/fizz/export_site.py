@@ -11,6 +11,9 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
+import yaml
+
+from . import evidence
 from .net import ROOT
 
 OUT = ROOT / "research" / "outputs"
@@ -147,8 +150,47 @@ def firm_json() -> dict:
     }
 
 
-def main() -> None:
-    RES.mkdir(parents=True, exist_ok=True)
+def audit_json() -> dict:
+    d = OUT / "audit"
+    if not d.exists():
+        return {}
+    meta = json.loads((d / "run_meta.json").read_text())
+    diag = json.loads((OUT / "diagnostics.json").read_text())
+    return {"labels": meta["labels"],
+            "coverage": pd.read_csv(d / "coverage_simulation.csv").round(4).to_dict("records"),
+            "parsimonious": pd.read_csv(d / "parsimonious_h12.csv").round(4).to_dict("records"),
+            "joint_cov": diag.get("joint_cov_audit", [])}
+
+
+def deviations_json() -> list[dict]:
+    """Rows of docs/deviations.md with a label derived from the 'Outcome data seen?' column (text kept verbatim)."""
+    import re
+    rows = []
+    for line in (ROOT / "docs" / "deviations.md").read_text(encoding="utf-8").splitlines():
+        if not re.match(r"^\| 20\d\d-\d\d-\d\d \|", line):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 4:
+            continue
+        date, change, reason, seen = cells[0], cells[1], cells[2], " | ".join(cells[3:])
+        s = seen.lower()
+        note = None
+        if s.startswith("not applicable"):
+            label = "Housekeeping"
+        elif s.startswith("coverage counts") or s.startswith("no"):
+            label = "Pre-estimation amendment"
+        elif "not yet run" in s or "no firm-level estimate run" in s:
+            label = "Pre-estimation amendment"
+            note = "Made before the affected analysis was run, after other results had been seen."
+        else:
+            label = "Post-estimation amendment"
+        kind = "Bug fix" if "bug" in (change + reason + seen).lower() else None
+        rows.append({"date": date, "change": change, "reason": reason, "results_seen": seen, "label": label, "kind": kind, "note": note})
+    return rows
+
+
+def build_files() -> dict:
+    """Every results JSON file the website reads, as Python objects (meta.json carries a timestamp)."""
     runs = {}
     for name, f in [("phase3", OUT / "run_meta.json"), ("phase3b", OUT / "phase3b" / "run_meta.json"),
                     ("oil_check", OUT / "oil_check" / "run_meta.json")]:
@@ -157,11 +199,26 @@ def main() -> None:
     files = {"irf.json": irf_json(), "primary_tests.json": tests_json(), "rolling.json": rolling_json(),
              "breaks.json": breaks_json(), "oil_check.json": oil_check_json(),
              "firm.json": firm_json(),
+             "evidence.json": evidence.build(),
+             "deviations.json": deviations_json(),
+             "preregistration.json": yaml.safe_load((ROOT / "docs" / "preregistration.yaml").read_text()),
+             "audit.json": audit_json(),
+             "versions.json": yaml.safe_load((ROOT / "research" / "versions.yaml").read_text()),
              "diagnostics.json": json.loads((OUT / "diagnostics.json").read_text()) if (OUT / "diagnostics.json").exists() else {},
              "meta.json": {"exported_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "runs": runs}}
     files["meta.json"]["files"] = sorted(files)
+    return files
+
+
+def serialise(obj) -> str:
+    return json.dumps(obj, separators=(",", ":"))
+
+
+def main() -> None:
+    RES.mkdir(parents=True, exist_ok=True)
+    files = build_files()
     for name, obj in files.items():
-        (RES / name).write_text(json.dumps(obj, separators=(",", ":")))
+        (RES / name).write_text(serialise(obj))
     stats_f = SITE / "site-stats.json"
     if stats_f.exists():
         s = json.loads(stats_f.read_text())

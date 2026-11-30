@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { PAPER, SiteStats, useSiteJson } from "../data";
+import { Label } from "../components/Label";
+import type { EvidenceJson } from "./Evidence";
 
 const base = import.meta.env.BASE_URL;
 
@@ -109,6 +111,8 @@ export default function Home() {
         </div>
       </section>
 
+      <Inside />
+
       <section className="wrap section">
         <h2>Research highlights</h2>
         <ul className="cards">
@@ -128,5 +132,29 @@ export default function Home() {
         <Stats />
       </section>
     </>
+  );
+}
+
+/* "What's Inside the Research?": the claims flagged home: true in research/claims.yaml, with verdicts computed from outputs. */
+function Inside() {
+  const ev = useSiteJson<EvidenceJson>("results/evidence.json");
+  if (ev.status !== "ready") return null;
+  const claims = ev.data.claims.filter((c) => c.home);
+  return (
+    <section className="wrap section" aria-labelledby="inside-h">
+      <h2 id="inside-h">What's Inside the Research?</h2>
+      <p className="muted">The main questions, what the data say, and how sure we can be. Each result links to its full evidence.</p>
+      <ul className="inside">
+        {claims.map((c) => (
+          <li key={c.id}>
+            <Label k={c.label_key} />
+            <h3>{c.question}</h3>
+            <p className={`verdict verdict-${c.verdict.key}`}>{c.verdict.text}</p>
+            <Link to={`/evidence#claim-${c.id}`}>See the evidence</Link>
+          </li>
+        ))}
+      </ul>
+      <p className="small"><Link to="/transparency">What was planned in advance, and what changed</Link></p>
+    </section>
   );
 }

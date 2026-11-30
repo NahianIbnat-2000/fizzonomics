@@ -1,0 +1,8 @@
+# Keep LF line endings in every checkout (including Windows), so hashes in research/manifest.json
+# and research/paper/BUILD.json match between local machines and the GitHub workflow.
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.parquet binary
+*.woff2 binary
+*.duckdb binary

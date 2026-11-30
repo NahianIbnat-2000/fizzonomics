@@ -112,6 +112,8 @@ export function MarketTerminal() {
       </table>
       <p className="small">Coca-Cola Europacific Partners and Coca-Cola HBC report annually under IFRS and join as an annual layer later.
         Keurig Dr Pepper counts as separate units before and after its 2018 merger; the post-2026 JDE Peet's unit is too new to estimate.</p>
+      <p className="small"><strong>Survivorship:</strong> the panel holds only companies that still file with the SEC today. Bottlers and brands that were
+        acquired, merged or delisted earlier are missing, so the margins describe survivors and may not represent the whole industry.</p>
     </div>
   );
 }

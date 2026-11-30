@@ -7,7 +7,9 @@ const NAV = [
   ["/market-terminal", "Market Terminal"],
   ["/fizz-factory", "Fizz Factory"],
   ["/research", "Research"],
-  ["/data", "Data Explorer"],
+  ["/evidence", "Evidence"],
+  ["/transparency", "Transparency"],
+  ["/data", "Data"],
   ["/about", "About"],
   ["/labs", "Labs"],
 ] as const;

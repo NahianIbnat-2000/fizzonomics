@@ -113,3 +113,26 @@ def test_nardl_keeps_longest_gap_free_stretch():
 def test_every_robustness_spec_has_an_explicit_start():
     from fizz.estimate.run import robustness_specs
     assert all(s.start for s in robustness_specs())
+
+
+def test_joint_covariance_matches_hc1_at_zero_bandwidth(fitted):
+    """With bandwidth 0 the stacked covariance must reproduce the pointwise HC1 variance (same small-sample scaling)."""
+    df, spec, out = fitted
+    t = out["table"]
+    for h in (0, 3, 6):
+        Om, hs = lp.stacked_cov(out["influence"], "theta_c", [h], 0)
+        se_hc1 = t[(t.driver == "c") & (t.h == h)].se_theta.iloc[0]
+        assert abs(np.sqrt(Om[0, 0]) - se_hc1) < 1e-10
+
+
+def test_joint_covariance_is_symmetric_psd_and_full_rank(fitted):
+    """Synthetic data: the multi-horizon covariance used for sup-t bands must be symmetric, positive semi-definite
+    (Bartlett weights guarantee this) and full rank, for several bandwidths."""
+    df, spec, out = fitted
+    hs_all = sorted(out["table"][out["table"].driver == "c"].h.unique())
+    for bw in (0, 4, 12):
+        Om, hs = lp.stacked_cov(out["influence"], "theta_c", hs_all, bw)
+        assert np.allclose(Om, Om.T)
+        ev = np.linalg.eigvalsh(Om)
+        assert ev.min() > -1e-12 * ev.max()
+        assert np.linalg.matrix_rank(Om) == len(hs)

@@ -1,0 +1,9 @@
+{
+ "run_utc": "2026-11-30T18:07:52+00:00",
+ "seed": 20261201,
+ "reps": 2000,
+ "labels": {
+  "coverage_simulation.csv": "Simulated validation (not empirical evidence)",
+  "parsimonious_h12.csv": "Post-estimation robustness investigation (exploratory)"
+ }
+}

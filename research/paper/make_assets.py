@@ -20,7 +20,8 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "research" / "outputs"
 GOLD = ROOT / "data" / "gold" / "price_chain_monthly.parquet"
 FIG = Path(__file__).parent / "figures"
-TAB = Path(__file__).parent / "tables"
+import os
+TAB = Path(os.environ.get("FIZZ_PAPER_TABLES", Path(__file__).parent / "tables"))
 FIG.mkdir(exist_ok=True)
 TAB.mkdir(exist_ok=True)
 
@@ -246,6 +247,16 @@ def tab_nardl():
     write("t_nardl.tex", "\n".join(rows))
 
 
+def tab_parsimonious():
+    p = pd.read_csv(OUT / "audit" / "parsimonious_h12.csv")
+    lab = {"S1_L12_primary": "Inputs to PPI, 12 lags (primary)", "S1_L3": "Inputs to PPI, 3 lags", "S1_L1": "Inputs to PPI, 1 lag",
+           "S1_oil_only_L3": "Oil only, 3 lags", "S2_L12_primary": "PPI to CPI, 12 lags (primary)", "S2_L3": "PPI to CPI, 3 lags"}
+    rows = []
+    for r in p[p.driver.isin(["c_oil", "y_ppi"])].itertuples():
+        rows.append(f"{lab[r.spec]} & {LAB[r.driver]} & {r.k} & {f(r.b_pos)} & ({f(r.se_pos)}) & {f(r.theta)} & ({f(r.se_theta)}) \\\\")
+    write("t_parsimonious.tex", "\n".join(rows))
+
+
 def tab_firm():
     p = pd.read_csv(OUT / "firm" / "primary.csv")
     rb = pd.read_csv(OUT / "firm" / "robustness.csv")
@@ -267,7 +278,7 @@ def tab_firm():
 
 if __name__ == "__main__":
     fig_levels(); fig_commodities(); fig_irf(); fig_rolling(); fig_margins()
-    tab_descriptive(); tab_primary(); tab_robust(); tab_breaks(); tab_oilcheck(); tab_nardl(); tab_firm()
+    tab_descriptive(); tab_primary(); tab_robust(); tab_breaks(); tab_oilcheck(); tab_nardl(); tab_firm(); tab_parsimonious()
     print("figures:", sorted(p.name for p in FIG.glob("*.pdf")))
     print("tables:", sorted(p.name for p in TAB.glob("*.tex")))
 
@@ -360,6 +371,17 @@ def numbers():
     N["FirmMinP"] = f"{fp.p_wcr.min():.2f}"
     p = pd.read_csv(OUT / "primary_tests.csv")
     N["MinRW"] = f"{p.p_romano_wolf.min():.2f}"
+    N["JwMaxRej"] = f"{jw.drop(index='c_aluminium').p.max():.3f}"
+    from fizz.manifest import combined, tree, sha
+    N["PaperVersion"] = (Path(__file__).parent / "VERSION").read_text().strip()
+    N["DataSnapshot"] = sha(GOLD)[:12]
+    N["OutputsHash"] = combined(tree(OUT))[:12]
+    cov = pd.read_csv(OUT / "audit" / "coverage_simulation.csv").set_index("lags")
+    N["CovTwelve"] = f"{100 * cov.loc[12, 'coverage_hc1_b_pos']:.1f}"; N["CovThree"] = f"{100 * cov.loc[3, 'coverage_hc1_b_pos']:.1f}"
+    N["CovThetaTwelve"] = f"{100 * cov.loc[12, 'coverage_hc1_theta']:.1f}"; N["CovThetaThree"] = f"{100 * cov.loc[3, 'coverage_hc1_theta']:.1f}"
+    N["CovReps"] = f"{int(cov.reps.iloc[0]):,}"; N["CovMeanTwelve"] = f(cov.loc[12, "mean_b_pos"], 3); N["CovSdTwelve"] = f(cov.loc[12, "sd_b_pos"], 3)
+    N["CovSdThree"] = f(cov.loc[3, "sd_b_pos"], 3)
+    r12 = irf[(irf.spec == "S1_primary") & (irf.h == 12)].iloc[0]; N["DofFactor"] = f"{r12.n / (r12.n - r12.k):.2f}"; N["DofSe"] = f"{100 * (np.sqrt(r12.n / (r12.n - r12.k)) - 1):.0f}"
     N["Spec"] = None
     lines = [f"\\newcommand{{\\N{k}}}{{{v}}}" for k, v in N.items() if v is not None]
     write("numbers.tex", "\n".join(lines) + "\n")
