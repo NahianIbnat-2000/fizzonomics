@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { SiteStats, useSiteJson } from "../data";
+import { PAPER, SiteStats, useSiteJson } from "../data";
 
 const base = import.meta.env.BASE_URL;
 
@@ -80,6 +80,7 @@ export default function Home() {
             <div className="btns">
               <Link className="btn primary" to="/data">Crack Open the Data</Link>
               <Link className="btn secondary" to="/research">What's Inside the Research</Link>
+              <a className="btn secondary" href={PAPER} target="_blank" rel="noopener">Read the Report (PDF)</a>
             </div>
           </div>
           <div className="hero-art" aria-hidden="true">

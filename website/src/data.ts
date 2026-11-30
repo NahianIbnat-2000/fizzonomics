@@ -47,3 +47,6 @@ export function useSiteJson<T>(file: string): State<T> {
 
 export const GITHUB = "https://github.com/NahianIbnat-2000/fizzonomics";
 export const repoFile = (path: string) => `${GITHUB}/blob/master/${path}`;
+
+/** The research report, served by the site itself (website/public/papers/). */
+export const PAPER = `${import.meta.env.BASE_URL}papers/Ibnat_From_Sugar_to_Shareholders_report.pdf`;

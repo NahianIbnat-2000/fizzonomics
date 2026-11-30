@@ -50,6 +50,8 @@ python -m fizz.export_site             # copies results to website/public/data/r
 
 The website reads only the JSON that `fizz.export_site` writes; it never recomputes or types in a result.
 
+After recompiling the report, copy it to the site: `cp research/paper/main.pdf website/public/papers/Ibnat_From_Sugar_to_Shareholders_report.pdf`.
+
 ## Website
 
 React + TypeScript + Vite in `website/`. Deployed to GitHub Pages by

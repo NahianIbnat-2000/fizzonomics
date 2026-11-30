@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { BandChart, C_FALL, C_RISE, fmt } from "../components/Charts";
-import { repoFile, useSiteJson } from "../data";
+import { PAPER, repoFile, useSiteJson } from "../data";
 
 /* Every number on this page is read from website/public/data/results/*.json, written by
    `python -m fizz.export_site` from the estimation outputs. Nothing is typed in. */
@@ -232,6 +232,7 @@ export default function CommodityLab() {
         <div>
           First estimates from the pre-registered plan, plus the checks that followed. Working paper, not peer-reviewed.
           Every result is an association with observed price changes, not the effect of a controlled experiment.
+          {" "}<a href={PAPER} target="_blank" rel="noopener">Read the full report (PDF)</a>.
         </div>
       </aside>
 
