@@ -116,20 +116,6 @@ export function MarketTerminal() {
   );
 }
 
-export function FizzFactory() {
-  return (
-    <div className="wrap page">
-      <p className="eyebrow">Interactive simulator</p>
-      <h1>The Fizz Factory</h1>
-      <p className="lede">What happens to a drink's cost, price and margin when ingredients get expensive?</p>
-      <StatusNote>
-        Being built. You will set corn syrup, aluminium, energy and packaging costs, pass-through and demand
-        assumptions, and see every formula. All outputs will be labelled as hypothetical, separate from estimated results.
-      </StatusNote>
-    </div>
-  );
-}
-
 const HYP: [string, string, string][] = [
   ["Corn syrup, aluminium and energy price rises are followed by higher soft drink producer prices.", "Not supported",
    "Oil showed a pattern in the full sample, but it comes from the 2020s price surge."],

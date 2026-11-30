@@ -4,7 +4,8 @@ import { HashRouter, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
 import CommodityLab from "./pages/CommodityLab";
-import { About, DataExplorer, FizzFactory, Labs, MarketTerminal, NotFound, Research } from "./pages/Other";
+import FizzFactory from "./pages/FizzFactory";
+import { About, DataExplorer, Labs, MarketTerminal, NotFound, Research } from "./pages/Other";
 import "./styles.css";
 
 // HashRouter: GitHub Pages serves static files only, so URLs look like /fizzonomics/#/data.
