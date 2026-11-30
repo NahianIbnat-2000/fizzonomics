@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fizzonomics brand board v1</title>
+<link rel="icon" href="fizzonomics-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  body { margin: 0; background: var(--fz-cream); color: var(--fz-text); font-family: var(--fz-body); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 40px 32px 56px; }
+  h1, h2 { font-family: var(--fz-display); margin: 0; }
+  h2 { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--fz-blue-text); margin: 40px 0 14px; }
+  .hero { display: grid; grid-template-columns: 1fr 200px; gap: 32px; align-items: center; }
+  .eyebrow { font-family: var(--fz-mono); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+  .tag { font-family: var(--fz-display); font-weight: 600; font-size: 30px; margin: 14px 0 8px; }
+  .lede { font-size: 18px; line-height: 1.6; max-width: 560px; }
+  .btns { display: flex; gap: 14px; margin-top: 22px; }
+  .btn { font-family: var(--fz-body); font-weight: 600; font-size: 16px; padding: 13px 20px; border-radius: 999px; border: 2.5px solid var(--fz-black); }
+  .btn.primary { background: var(--fz-blue); color: #fff; border-color: var(--fz-blue); }
+  .btn.secondary { background: var(--fz-lemon); color: var(--fz-black); }
+  .crimp { display: block; width: 100%; height: 22px; margin: 34px 0 0; }
+  .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .sw { border: 2px solid var(--fz-black); border-radius: 14px; overflow: hidden; background: #fff; }
+  .sw .chip { height: 70px; }
+  .sw .meta { padding: 8px 10px; font-family: var(--fz-mono); font-size: 12px; line-height: 1.5; }
+  .types { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 20px; }
+  .type { background: #fff; border: 2px solid var(--fz-black); border-radius: 14px; padding: 16px; }
+  .type .s1 { font-family: var(--fz-display); font-weight: 800; font-size: 44px; line-height: 1; }
+  .type .s2 { font-family: var(--fz-body); font-size: 17px; line-height: 1.6; }
+  .type .s3 { font-family: var(--fz-mono); font-size: 16px; font-variant-numeric: tabular-nums; }
+  .small { font-family: var(--fz-mono); font-size: 12px; color: #5a4f49; margin-top: 8px; }
+  .logos { display: grid; grid-template-columns: 2fr 2fr 1fr; gap: 16px; align-items: center; }
+  .logos .box { background: #fff; border: 2px solid var(--fz-black); border-radius: 14px; padding: 18px; display: grid; place-items: center; min-height: 110px; }
+  .logos .box.dark { background: var(--fz-blue); }
+  #fontcheck { font-family: var(--fz-mono); font-size: 13px; background: #fff; border: 2px dashed var(--fz-black); border-radius: 10px; padding: 10px 14px; white-space: pre; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">The beverage economics lab</div>
+      <img src="fizzonomics-wordmark.svg" alt="Fizzonomics" style="width:100%;max-width:640px;margin-top:10px">
+      <div class="tag">Measuring the Markets Behind the Bubbles.</div>
+      <p class="lede">From sugar prices and supermarket shelves to corporate earnings and Wall Street: the economic forces behind the soft drink industry.</p>
+      <div class="btns"><span class="btn primary">Crack Open the Data</span><span class="btn secondary">What's Inside the Research</span></div>
+    </div>
+    <img src="can-classic.svg" alt="Original Fizzonomics can illustration" width="200">
+  </div>
+  <img class="crimp" src="divider-crimp.svg" alt="">
+
+  <h2>Logo</h2>
+  <div class="logos">
+    <div class="box"><img src="fizzonomics-wordmark-mono.svg" alt="Monochrome wordmark" style="width:100%"></div>
+    <div class="box dark"><img src="fizzonomics-wordmark-reverse.svg" alt="Reverse wordmark" style="width:100%"></div>
+    <div class="box"><img src="fizzonomics-mark.svg" alt="Bottle-cap mark" width="72"></div>
+  </div>
+
+  <h2>Colour, with contrast measured in this page</h2>
+  <div class="swatches" id="swatches"></div>
+  <div class="small">Ratios are computed in the browser from the hex values using the WCAG 2.x relative-luminance formula. AA needs 4.5 for normal text, 3.0 for large text.</div>
+
+  <h2>Type</h2>
+  <div class="types">
+    <div class="type"><div class="s1">Bricolage Grotesque 800</div><div class="small">Display, 56 to 120 px</div></div>
+    <div class="type"><div class="s2">DM Sans 400 for body text, set at 17 to 18 px with a 1.6 line height.</div><div class="small">Body</div></div>
+    <div class="type"><div class="s3">0123456789<br>PPI 312.925<br>&#946;&#8314; h=12#946;PPI 312.925<br>&#946;&#8314; h=12#8314; PPI 312.925<br>&#946;&#8314; h=12#952; h=12</div><div class="small">IBM Plex Mono, figures</div></div>
+  </div>
+
+  <h2>Font loading check</h2>
+  <div id="fontcheck">checking...</div>
+</div>
+<script>
+const C = {cream:"#FFF5DF", blue:"#2457E6", orange:"#FF8733", lemon:"#FFD84D", red:"#E63946", black:"#211A18"};
+const textSafe = {blue:"#1D46C2", orange:"#B54708", red:"#B3202B", black:"#211A18"};
+function lum(h){ const c=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)); return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2]; }
+function cr(a,b){ const x=lum(a), y=lum(b); return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05); }
+const names = {cream:"Vanilla Cream", blue:"Electric Blue", orange:"Orange Fizz", lemon:"Lemon Pop", red:"Cherry Cola Red", black:"Cola Black"};
+const results = {};
+const box = document.getElementById("swatches");
+for (const [k,v] of Object.entries(C)) {
+  const onCream = cr(v, C.cream), white = cr("#FFFFFF", v), black = cr(C.black, v);
+  results[k] = {hex:v, on_cream:+onCream.toFixed(2), white_text_on:+white.toFixed(2), black_text_on:+black.toFixed(2)};
+  let line = k==="cream" ? `black text ${black.toFixed(1)}` : `on cream ${onCream.toFixed(1)}`;
+  let safe = textSafe[k] && textSafe[k]!==v ? `<br>text ${textSafe[k]}: ${cr(textSafe[k],C.cream).toFixed(1)}` : "";
+  if (textSafe[k]) results[k].text_variant = {hex:textSafe[k], on_cream:+cr(textSafe[k],C.cream).toFixed(2)};
+  box.insertAdjacentHTML("beforeend", `<div class="sw"><div class="chip" style="background:${v}"></div><div class="meta"><b>${names[k]}</b><br>${v}<br>${line}${safe}</div></div>`);
+}
+const fonts = [["800","Bricolage Grotesque"],["600","Bricolage Grotesque"],["400","DM Sans"],["600","DM Sans"],["400","IBM Plex Mono"],["600","IBM Plex Mono"]];
+Promise.all(fonts.map(([w,f]) => document.fonts.load(`${w} 20px "${f}"`).then(list => [w,f,list.length>0 && document.fonts.check(`${w} 20px "${f}"`)]).catch(() => [w,f,false])))
+ .then(r => {
+   const lines = r.map(([w,f,ok]) => `${ok?"LOADED ":"MISSING"}  ${f} ${w}`);
+   document.getElementById("fontcheck").textContent = lines.join("\n");
+   window.__fontResults = r.map(([w,f,ok]) => ({family:f, weight:w, loaded:ok}));
+   window.__contrast = results;
+   window.__done = true;
+ });
+</script>
+</body>
+</html>

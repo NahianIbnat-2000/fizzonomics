@@ -1,0 +1,66 @@
+{
+ "run_utc": "2026-11-30T13:01:32+00:00",
+ "gold_sha256": "28e72f5ea0b0c192428827ed904caf02d8679bfddda97fa2a9e1ee2ca10be49b",
+ "h_test": 12,
+ "units": "Coefficients per 1 log point (about 1%) change in the driver; outcome in 100 x log points.",
+ "primary_specs": {
+  "S1": {
+   "name": "S1_primary",
+   "y": "y_ppi",
+   "drivers": [
+    "c_hfcs42",
+    "c_aluminium",
+    "c_oil"
+   ],
+   "controls": [
+    "z_core_cpi"
+   ],
+   "H": 24,
+   "L": 12,
+   "start": null,
+   "end": null,
+   "drop": null,
+   "interact": null,
+   "deflate_by": null,
+   "month_dummies": true
+  },
+  "S2": {
+   "name": "S2_primary",
+   "y": "y_cpi",
+   "drivers": [
+    "y_ppi"
+   ],
+   "controls": [
+    "z_core_cpi"
+   ],
+   "H": 24,
+   "L": 12,
+   "start": null,
+   "end": null,
+   "drop": null,
+   "interact": null,
+   "deflate_by": null,
+   "month_dummies": true
+  },
+  "S1b": {
+   "name": "S1b_primary",
+   "y": "y_cpi",
+   "drivers": [
+    "c_hfcs42",
+    "c_aluminium",
+    "c_oil"
+   ],
+   "controls": [
+    "z_core_cpi"
+   ],
+   "H": 24,
+   "L": 12,
+   "start": null,
+   "end": null,
+   "drop": null,
+   "interact": null,
+   "deflate_by": null,
+   "month_dummies": true
+  }
+ }
+}

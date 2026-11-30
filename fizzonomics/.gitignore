@@ -1,0 +1,13 @@
+# Raw downloads stay local; they are reproducible from the registry and hashes.
+data/raw/
+# Never commit credentials
+.env
+*.key
+__pycache__/
+.pytest_cache/
+node_modules/
+website/node_modules/
+website/dist/
+# DuckDB file stores absolute paths of the machine that built it; rebuild locally instead
+data/gold/*.duckdb
+website/tsconfig.tsbuildinfo

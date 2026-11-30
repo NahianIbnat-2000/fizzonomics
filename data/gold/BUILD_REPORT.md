@@ -1,6 +1,6 @@
 # Fizzonomics build report
 
-Built 2026-11-30T12:35:41+00:00 by `python -m fizz.build` from files in data/raw/. No model was estimated.
+Built 2026-11-30T13:08:57+00:00 by `python -m fizz.build` from files in data/raw/. No model was estimated.
 
 ## Notes
 
@@ -34,7 +34,7 @@ Built 2026-11-30T12:35:41+00:00 by `python -m fizz.build` from files in data/raw
 | COKE | 65 | 2010-07-04 | 2026-10-02 | 15 | 0 |
 | FIZZ | 67 | 2010-07-31 | 2026-08-01 | 16 | 67 |
 | KDP | 31 | 2018-09-30 | 2026-03-31 | 5 | 0 |
-| KDP_DPS | 37 | 2009-03-31 | 2018-03-31 | 9 | 0 |
+| KDP_DPS | 39 | 2009-03-31 | 2018-06-30 | 7 | 0 |
 | KDP_JDE | 2 | 2026-06-30 | 2026-09-30 | 0 | 0 |
 | KO | 73 | 2008-06-27 | 2026-10-02 | 17 | 0 |
 | MNST | 69 | 2009-06-30 | 2026-09-30 | 16 | 0 |
@@ -44,7 +44,7 @@ Built 2026-11-30T12:35:41+00:00 by `python -m fizz.build` from files in data/raw
 
 ```json
 {
- "built_utc": "2026-11-30T12:35:41+00:00",
+ "built_utc": "2026-11-30T13:08:57+00:00",
  "data_as_of": "2026-10-01",
  "update_note": "Updated when the pipeline is re-run; not live data.",
  "price_series": 22,
@@ -54,7 +54,7 @@ Built 2026-11-30T12:35:41+00:00 by `python -m fizz.build` from files in data/raw
   "2026-10"
  ],
  "companies_in_panel": 8,
- "firm_quarters": 480,
+ "firm_quarters": 482,
  "countries": 1,
  "models_estimated": 0
 }

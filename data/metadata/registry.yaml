@@ -113,6 +113,19 @@ price_series:
     redistribute_raw: true
     status: to_confirm
 
+  - id: CUUR0000SA0
+    source: bls
+    role: control_headline_cpi
+    title: "CPI-U: All items, U.S. city average"
+    units: "Index 1982-84=100"
+    frequency: monthly
+    seasonal: NSA
+    official_url: https://www.bls.gov/cpi/
+    licence: "US government work, public domain; cite BLS"
+    redistribute_raw: true
+    status: to_confirm
+    note: "Added 2026-11-30 for the headline-CPI robustness check (deferred to Phase 3b)."
+
   - id: APU0000FN1101
     source: bls
     role: retail_price_level
@@ -204,7 +217,7 @@ companies:
       # predecessor, so later-filed figures for earlier periods describe Keurig, not
       # Dr Pepper Snapple. The DPS unit therefore uses only facts filed before the merger.
       units:
-        - {unit_id: KDP_DPS, period_end_to: "2018-07-08", filed_before: "2018-07-09"}
+        - {unit_id: KDP_DPS, period_end_to: "2018-07-08", filed_before: "2018-10-01"}   # see deviations 2026-11-30
         - {unit_id: KDP, period_end_from: "2018-07-09", period_end_to: "2026-03-31", partial_first_quarter: true}
         - {unit_id: KDP_JDE, period_end_from: "2026-04-01", partial_first_quarter: false}
     - {ticker: COKE, expected_cik: 317540,  class: bottler}
