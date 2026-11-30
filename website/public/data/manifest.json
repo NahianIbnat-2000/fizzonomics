@@ -82,14 +82,14 @@
  "outputs_combined_sha256": "6952cfd9618ec9c37f54fe92c70423c7b8588d56e82b6e8a699815c6d7b10e24",
  "paper": {
   "build": {
-   "inputs_sha256": "75f827e6c1653bec3523c125db8608846ce48905f45979fa99ac5a91e8b1ae8d",
-   "pdf_sha256": "79144f030a4e067813be9dcdaacf1180036b0a6e6cff4c388117a7e1c4fa7939",
-   "stamped_utc": "2026-11-30T18:21:31+00:00",
+   "inputs_sha256": "224e8872c163523d67364342c86c15d0dd7a36810acc2e6daa80f16f55b293a1",
+   "pdf_sha256": "951a1791732e80d1235387ab7ec8c8d69ddefc1552fee8c9f5cac6aacab01ccd",
+   "stamped_utc": "2026-11-30T18:39:21+00:00",
    "version": "1.1.0"
   },
-  "inputs_sha256": "75f827e6c1653bec3523c125db8608846ce48905f45979fa99ac5a91e8b1ae8d",
-  "pdf_sha256": "79144f030a4e067813be9dcdaacf1180036b0a6e6cff4c388117a7e1c4fa7939",
-  "site_pdf_sha256": "79144f030a4e067813be9dcdaacf1180036b0a6e6cff4c388117a7e1c4fa7939",
+  "inputs_sha256": "224e8872c163523d67364342c86c15d0dd7a36810acc2e6daa80f16f55b293a1",
+  "pdf_sha256": "951a1791732e80d1235387ab7ec8c8d69ddefc1552fee8c9f5cac6aacab01ccd",
+  "site_pdf_sha256": "951a1791732e80d1235387ab7ec8c8d69ddefc1552fee8c9f5cac6aacab01ccd",
   "version": "1.1.0"
  },
  "plan": {
