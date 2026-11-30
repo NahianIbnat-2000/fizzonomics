@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { DivergingBars, fmt } from "../components/Charts";
 import { Dataset, repoFile, useSiteJson } from "../data";
 
 function StatusNote({ children }: { children: React.ReactNode }) {
@@ -22,22 +23,95 @@ const FIRMS = [
   ["Vita Coco", "COCO", "Other non-alcoholic (from its 2021 listing)"],
 ];
 
+type FirmJson = {
+  primary: { driver: string; label: string; Lambda: number; se_cr1: number; se_dk: number; p_wcr: number; p_perm: number; n: number; units: number; loo_min: number; loo_max: number }[];
+  margin_change: { unit: string; class: string; gm_2019: number; gm_2022_25: number; change_pp: number }[];
+  exposure: { unit: string; cost_share: number; class: string }[];
+};
+const UNIT_NAME: Record<string, string> = {
+  KO: "Coca-Cola", PEP: "PepsiCo", KDP: "Keurig Dr Pepper", KDP_DPS: "Dr Pepper Snapple", MNST: "Monster",
+  CELH: "Celsius", COKE: "Coca-Cola Consolidated", FIZZ: "National Beverage", COCO: "Vita Coco",
+};
+
+function FirmResults() {
+  const s = useSiteJson<FirmJson>("results/firm.json");
+  if (s.status !== "ready" || !s.data.primary) return null;
+  const d = s.data;
+  const maxP = Math.min(...d.primary.map((r) => r.p_wcr));
+  const rows = [...d.margin_change].sort((a, b) => b.change_pp - a.change_pp).map((r) => ({
+    key: r.unit, label: UNIT_NAME[r.unit] ?? r.unit, sub: r.class, value: r.change_pp,
+    detail: `${r.gm_2019.toFixed(1)}% in 2019, ${r.gm_2022_25.toFixed(1)}% in 2022 to 2025`,
+  }));
+  return (
+    <>
+      <h2>Results</h2>
+      <ul className="findings">
+        <li>
+          <span className="tag">Null result</span>
+          <h3>Margins of cost-heavy firms don't react more to commodity prices</h3>
+          <p>Firms that spend more of their revenue on ingredients and packaging should see their margins squeezed more when
+            commodities get expensive. We find no sign of it: the smallest p-value is <span className="mono">{maxP.toFixed(2)}</span>.</p>
+        </li>
+        <li>
+          <span className="tag">Exploratory</span>
+          <h3>No broad margin boom after 2020</h3>
+          <p>Soft drink prices rose faster than general inflation after 2020, but most companies' gross margins were flat or lower
+            in 2022 to 2025 than in 2019. Prices seem to have kept pace with costs rather than widened margins.</p>
+        </li>
+      </ul>
+
+      <h3>Gross margin change, 2019 to 2022–2025</h3>
+      <p className="small">Percentage points. Company-wide figures, including non-soda products and sales outside the US. Exploratory: not part of the pre-registered plan.</p>
+      <DivergingBars rows={rows} unit="percentage points" caption="Change in gross margin from 2019 to 2022 to 2025, by company"
+                     tableHeaders={["Company", "Change (pp)", "Margins"]} />
+
+      <h3>Pre-registered test</h3>
+      <p className="small">
+        Extra change in gross margin (percentage points) after a 1% commodity price rise, summed over five quarters, for a firm whose
+        cost share was 10 points higher before the sample. Only relative effects: anything that hits all firms alike is removed.
+      </p>
+      <div className="table-scroll">
+        <table className="data-table">
+          <thead><tr><th>Commodity</th><th>Estimate (SE)</th><th>p-value (wild bootstrap)</th><th>p-value (permutation)</th><th>Range leaving one firm out</th></tr></thead>
+          <tbody>
+            {d.primary.map((r) => (
+              <tr key={r.driver}>
+                <td>{r.label}</td>
+                <td className="mono num">{fmt(r.Lambda, 3)} ({r.se_cr1.toFixed(3)})</td>
+                <td className="mono num">{r.p_wcr.toFixed(3)}</td>
+                <td className="mono num">{r.p_perm.toFixed(3)}</td>
+                <td className="mono num">{fmt(r.loo_min, 2)} to {fmt(r.loo_max, 2)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="small">
+        {d.primary[0].units} reporting units, {d.primary[0].n} firm-quarters. With this few firms, standard errors are unreliable, so the
+        p-values come from a wild cluster bootstrap and from shuffling the cost shares across firms. Details in
+        the <a href={repoFile("docs/deviations.md")}>deviations log</a> and the <a href={repoFile("research/outputs/firm/RESULTS_FIRM.md")}>full results</a>.
+      </p>
+    </>
+  );
+}
+
 export function MarketTerminal() {
   return (
     <div className="wrap page analytical">
       <p className="eyebrow">Company fundamentals</p>
       <h1>Market Terminal</h1>
-      <p className="lede">Revenue, gross margin and operating margin from SEC filings, by company and business model.</p>
+      <p className="lede">Gross margins from SEC filings, by company and business model, and how they respond to commodity prices.</p>
       <StatusNote>
-        Charts arrive with the first data release. Stock prices, returns and valuation multiples are left out until we
-        have a data source whose licence allows it.
+        Stock prices, returns and valuation multiples are left out until we have a data source whose licence allows it.
       </StatusNote>
+      <FirmResults />
       <h2>Companies in the panel</h2>
       <table className="data-table">
         <thead><tr><th>Company</th><th>Ticker</th><th>Classification (an analytical choice)</th></tr></thead>
         <tbody>{FIRMS.map(([n, t, c]) => <tr key={t}><td>{n}</td><td className="mono">{t}</td><td>{c}</td></tr>)}</tbody>
       </table>
-      <p className="small">Coca-Cola Europacific Partners and Coca-Cola HBC report annually under IFRS and join as an annual layer later.</p>
+      <p className="small">Coca-Cola Europacific Partners and Coca-Cola HBC report annually under IFRS and join as an annual layer later.
+        Keurig Dr Pepper counts as separate units before and after its 2018 merger; the post-2026 JDE Peet's unit is too new to estimate.</p>
     </div>
   );
 }
@@ -61,7 +135,8 @@ const HYP: [string, string, string][] = [
    "Oil showed a pattern in the full sample, but it comes from the 2020s price surge."],
   ["Prices respond differently to cost rises than to cost falls.", "Not supported", "Same oil caveat."],
   ["Producer price changes pass through to consumer prices.", "Not supported", "Positive but imprecise; may have weakened over time."],
-  ["Companies with different business models show different margin responses (relative effects only).", "Untested", "Firm layer is next."],
+  ["Companies with different business models show different margin responses (relative effects only).", "Not supported",
+   "Tested with pre-sample cost shares; no difference detected."],
 ];
 
 export function Research() {
@@ -95,7 +170,7 @@ export function Research() {
       </ol>
       <p className="small">
         "Not supported" means the pre-registered test did not survive the correction for multiple tests. The estimates and
-        charts are in the <Link to="/commodity-lab">Commodity Lab</Link>.
+        charts are in the <Link to="/commodity-lab">Commodity Lab</Link> and the <Link to="/market-terminal">Market Terminal</Link>.
       </p>
     </div>
   );

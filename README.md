@@ -44,6 +44,7 @@ cd pipelines
 python -m fizz.estimate.run            # pre-registered tests          -> research/outputs/
 python -m fizz.estimate.run_3b         # break tests, rolling windows  -> research/outputs/phase3b/
 python -m fizz.estimate.run_oil_check  # oil check after the break     -> research/outputs/oil_check/
+python -m fizz.estimate.run_firm       # firm layer (margins)          -> research/outputs/firm/
 python -m fizz.export_site             # copies results to website/public/data/results/
 ```
 

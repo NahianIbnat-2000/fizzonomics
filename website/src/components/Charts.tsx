@@ -173,3 +173,75 @@ export function BandChart({ series, xLabel, xTicks, xTickLabel, yTitle, height =
     </figure>
   );
 }
+
+/** Horizontal bars around zero (polarity: blue above zero, orange below), value at each bar tip,
+    per-bar hover/focus tooltip and a table view. */
+export function DivergingBars({ rows, unit, caption, tableHeaders }: {
+  rows: { key: string; label: string; sub?: string; value: number; detail?: string }[];
+  unit: string; caption: string; tableHeaders: [string, string, string];
+}) {
+  const [wrapRef, W] = useWidth<HTMLDivElement>();
+  const [hover, setHover] = useState<string | null>(null);
+  const narrow = W < 520;                                   // phones: names sit above the bars
+  const bar = 22, gap = 14, lab = narrow ? 18 : 0, labelW = narrow ? 0 : 190, M = { t: 8, b: 26, r: 52 };
+  const row = bar + gap + lab;
+  const H = M.t + rows.length * row + M.b;
+  const maxAbs = Math.max(...rows.map((r) => Math.abs(r.value)), 1e-6) * 1.2;   // room for value labels
+  const ticks = niceTicks(-maxAbs, maxAbs, 4);
+  const lo = Math.min(-maxAbs, ticks[0]), hi = Math.max(maxAbs, ticks[ticks.length - 1]);
+  const x0 = narrow ? 34 : labelW + 24, x1 = W - M.r;
+  const X = (v: number) => x0 + ((v - lo) / (hi - lo)) * (x1 - x0);
+  const bp = (y: number, v: number) => {                      // square at zero, 4px rounded data end
+    const a = X(0), b = X(v), r = Math.min(4, Math.abs(b - a));
+    if (v >= 0) return `M${a},${y}H${b - r}Q${b},${y} ${b},${y + r}V${y + bar - r}Q${b},${y + bar} ${b - r},${y + bar}H${a}Z`;
+    return `M${a},${y}H${b + r}Q${b},${y} ${b},${y + r}V${y + bar - r}Q${b},${y + bar} ${b + r},${y + bar}H${a}Z`;
+  };
+  const h = rows.find((r) => r.key === hover);
+  const hy = h ? M.t + rows.indexOf(h) * row + lab : 0;
+  return (
+    <figure className="chart" ref={wrapRef}>
+      <div className="chart-area">
+        <svg width={W} height={H} role="img" aria-label={caption}>
+          {ticks.map((t) => (
+            <g key={t}>
+              <line x1={X(t)} x2={X(t)} y1={M.t} y2={H - M.b} stroke={t === 0 ? INK2 : GRID} strokeWidth={1} />
+              <text x={X(t)} y={H - 8} textAnchor="middle" className="tick">{fmt(t, 0)}</text>
+            </g>
+          ))}
+          {rows.map((r, i) => {
+            const y = M.t + i * row + lab;
+            const pos = r.value >= 0;
+            return (
+              <g key={r.key} tabIndex={0} role="button" aria-label={`${r.label}: ${fmt(r.value, 1)} ${unit}`}
+                 onPointerEnter={() => setHover(r.key)} onPointerLeave={() => setHover(null)}
+                 onFocus={() => setHover(r.key)} onBlur={() => setHover(null)}>
+                <rect x={0} y={y - gap / 2 - lab} width={W} height={row} fill="transparent" />
+                {narrow
+                  ? <text x={4} y={y - 6} className="bar-label">{r.label}</text>
+                  : <text x={labelW} y={y + bar / 2} dy="0.32em" textAnchor="end" className="bar-label">{r.label}</text>}
+                <path d={bp(y, r.value)} fill={pos ? C_RISE : C_FALL} opacity={hover && hover !== r.key ? 0.55 : 1} />
+                <text x={X(r.value) + (pos ? 6 : -6)} y={y + bar / 2} dy="0.32em" textAnchor={pos ? "start" : "end"} className="bar-value">
+                  {(r.value > 0 ? "+" : "") + fmt(r.value, 1)}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+        {h && (
+          <div className="tip" style={{ left: Math.min(X(h.value) + 10, W - 230), top: hy + bar + 4 }} role="status">
+            <div className="tip-x">{h.label}{h.sub ? ` · ${h.sub}` : ""}</div>
+            <div><strong className="mono">{(h.value > 0 ? "+" : "") + fmt(h.value, 2)}</strong> {unit}</div>
+            {h.detail && <div className="muted">{h.detail}</div>}
+          </div>
+        )}
+      </div>
+      <details className="table-view">
+        <summary>Show the numbers as a table</summary>
+        <table className="data-table">
+          <thead><tr>{tableHeaders.map((t) => <th key={t}>{t}</th>)}</tr></thead>
+          <tbody>{rows.map((r) => <tr key={r.key}><td>{r.label}{r.sub ? ` (${r.sub})` : ""}</td><td className="mono num">{fmt(r.value, 2)}</td><td className="small">{r.detail}</td></tr>)}</tbody>
+        </table>
+      </details>
+    </figure>
+  );
+}

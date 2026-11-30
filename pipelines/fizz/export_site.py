@@ -48,6 +48,11 @@ def count_specifications() -> int:
     for f in (OUT / "lp_irf.csv", OUT / "phase3b" / "headline_cpi_irf.csv", OUT / "oil_check" / "irf.csv"):
         if f.exists():
             names |= set(pd.read_csv(f, usecols=["spec"]).spec)
+    for f in (OUT / "firm" / "primary.csv", OUT / "firm" / "robustness.csv"):
+        if f.exists():
+            names |= set(pd.read_csv(f, usecols=["spec"]).spec)
+    if (OUT / "firm" / "class_proxy.csv").exists():
+        names.add("F_class_proxy")
     nardl = OUT / "nardl.json"
     return len(names) + (len(json.loads(nardl.read_text())) if nardl.exists() else 0)
 
@@ -115,6 +120,33 @@ def oil_check_json() -> dict:
                       "p_boot": _r(r.p_boot_single, 3), "n": int(r.n)} for r in d.itertuples()]}
 
 
+FIRM_LABEL = {"c_hfcs42": "Corn syrup", "c_aluminium": "Aluminium", "c_oil": "Crude oil"}
+
+
+def firm_json() -> dict:
+    d = OUT / "firm"
+    if not (d / "primary.csv").exists():
+        return {}
+    p = pd.read_csv(d / "primary.csv")
+    rob = pd.read_csv(d / "robustness.csv")
+    loo = rob[rob.spec.str.startswith("F_drop_")]
+    mc = pd.read_csv(d / "margins_2019_vs_2022_25.csv")
+    ex = pd.read_csv(d / "exposure.csv")
+    return {
+        "primary": [{"driver": r.driver, "label": FIRM_LABEL.get(r.driver, r.driver), "Lambda": _r(r.Lambda),
+                     "se_cr1": _r(r.se_cr1), "se_dk": _r(r.se_dk), "p_wcr": _r(r.p_wcr, 3), "p_perm": _r(r.p_perm, 3),
+                     "n": int(r.n), "units": int(r.units),
+                     "loo_min": _r(loo[loo.driver == r.driver].Lambda.min()), "loo_max": _r(loo[loo.driver == r.driver].Lambda.max())}
+                    for r in p.itertuples()],
+        "margin_change": [{"unit": r["unit_id"], "class": r["class"], "gm_2019": _r(r["mean_2019"], 2),
+                           "gm_2022_25": _r(r["mean_2022_25"], 2), "change_pp": _r(r["change_pp"], 2)}
+                          for r in mc.to_dict("records")],
+        "exposure": [{"unit": r["unit_id"], "cost_share": _r(r["cost_share_pct"], 2), "class": r["class_"]}
+                     for r in ex.to_dict("records")],
+        "meta": json.loads((d / "run_meta.json").read_text()),
+    }
+
+
 def main() -> None:
     RES.mkdir(parents=True, exist_ok=True)
     runs = {}
@@ -124,6 +156,7 @@ def main() -> None:
             runs[name] = json.loads(f.read_text()).get("run_utc")
     files = {"irf.json": irf_json(), "primary_tests.json": tests_json(), "rolling.json": rolling_json(),
              "breaks.json": breaks_json(), "oil_check.json": oil_check_json(),
+             "firm.json": firm_json(),
              "diagnostics.json": json.loads((OUT / "diagnostics.json").read_text()) if (OUT / "diagnostics.json").exists() else {},
              "meta.json": {"exported_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "runs": runs}}
     files["meta.json"]["files"] = sorted(files)

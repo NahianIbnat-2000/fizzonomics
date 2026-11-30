@@ -132,3 +132,7 @@ h3 { font-weight: 600; font-size: 1.25rem; }
 .table-view summary { cursor: pointer; font-size: .9rem; color: var(--fz-blue-text); margin-top: 6px; }
 .table-view .data-table { font-size: .85rem; margin-top: 8px; }
 .hyp li { margin: 10px 0; }
+.chart .bar-label { font: 600 13px var(--fz-body); fill: var(--fz-text); }
+.chart .bar-value { font: 12px var(--fz-mono); fill: var(--fz-text); }
+.chart g[role="button"]:focus-visible { outline: none; }
+.chart g[role="button"]:focus-visible path { stroke: var(--fz-black); stroke-width: 2; }

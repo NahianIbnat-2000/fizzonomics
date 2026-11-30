@@ -25,7 +25,7 @@ const CARDS = [
   { title: "The Price of a Bubble", to: "/commodity-lab", status: "Results in" },
   { title: "When Sugar Gets Expensive", to: "/fizz-factory", status: "Freshly Bottled" },
   { title: "The Economics of the Cola Wars", to: "/labs", status: "Freshly Bottled" },
-  { title: "From Factory to Shareholder", to: "/market-terminal", status: "In progress" },
+  { title: "From Factory to Shareholder", to: "/market-terminal", status: "Results in" },
   { title: "Are Soft Drinks Recession-Proof?", to: "/labs", status: "Freshly Bottled" },
   { title: "What Happens When Governments Tax Sugar?", to: "/labs", status: "Freshly Bottled" },
 ];
