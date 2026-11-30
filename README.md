@@ -5,7 +5,7 @@
 Research platform for *From Sugar to Shareholders: Commodity Price Transmission,
 Asymmetric Pricing and Corporate Performance in the US Soft Drink Industry*.
 
-Status: **Phase 1 (verification) open.** No empirical results exist yet.
+Status: **Phase 2 (data pipeline and website foundation).** Phase 1 verification passed on 2026-11-30. No empirical results exist yet.
 
 ## Run the Phase 1 data audit
 
@@ -24,13 +24,38 @@ cd pipelines && python -m fizz.audit
 Or run the **Phase 1 data audit** workflow from the GitHub Actions tab
 (set the `FIZZ_CONTACT_EMAIL` repository variable first).
 
+## Build the research datasets (Phase 2)
+
+Runs offline on the files the audit downloaded:
+
+```bash
+cd pipelines
+python -m fizz.build
+```
+
+Writes `data/silver/`, `data/gold/` (Parquet, plus a local DuckDB file) and
+`website/public/data/` (counts and coverage for the website, no results).
+The build stops if any validation check fails.
+
+## Website
+
+React + TypeScript + Vite in `website/`. Deployed to GitHub Pages by
+`.github/workflows/deploy-site.yml` on every push to `main` that touches `website/`.
+
+```bash
+cd website
+npm install
+npm run dev        # local preview
+```
+
 ## Layout
 
 | Path | Contents |
 |---|---|
 | `data/metadata/registry.yaml` | Every dataset: identifier, units, licence, status |
-| `pipelines/fizz/` | Audit and ingestion code (Bronze layer) |
-| `tests/` | Offline tests with small format fixtures (not data) |
+| `pipelines/fizz/` | Audit (Bronze), build (Silver, Gold), validation schemas |
+| `tests/` | Offline tests with small synthetic fixtures (not data) |
+| `data/silver/`, `data/gold/` | Cleaned and research-ready tables; `BUILD_REPORT.md`, `data_dictionary.json` |
 | `docs/analysis-plan.md` | Pre-specified analysis plan; tag `prereg-v1` before estimating |
 | `docs/deviations.md` | Public log of any change to the plan |
 | `website/public/brand/` | Wordmarks, mark, favicon, crimp divider, can, `tokens.css`, brand board |

@@ -197,11 +197,20 @@ companies:
     - {ticker: KO,   expected_cik: 21344,   class: brand_owner}
     - {ticker: PEP,  expected_cik: 77476,   class: diversified_food_beverage}
     - {ticker: MNST, expected_cik: 865752,  class: energy_specialist}
-    - {ticker: KDP,  expected_cik: 1418135, class: diversified_beverage, periods: ["to 2018-07-08: Dr Pepper Snapple", "2018-07-09 to 2026-03-31: KDP", "from 2026-04-01: KDP incl. JDE Peet's"]}
+    - ticker: KDP
+      expected_cik: 1418135
+      class: diversified_beverage
+      # After the 9 Jul 2018 reverse merger, KDP's filings present Maple (Keurig) as the
+      # predecessor, so later-filed figures for earlier periods describe Keurig, not
+      # Dr Pepper Snapple. The DPS unit therefore uses only facts filed before the merger.
+      units:
+        - {unit_id: KDP_DPS, period_end_to: "2018-07-08", filed_before: "2018-07-09"}
+        - {unit_id: KDP, period_end_from: "2018-07-09", period_end_to: "2026-03-31", partial_first_quarter: true}
+        - {unit_id: KDP_JDE, period_end_from: "2026-04-01", partial_first_quarter: false}
     - {ticker: COKE, expected_cik: 317540,  class: bottler}
     - {ticker: FIZZ, expected_cik: 69891,   class: other_nonalcoholic}
     - {ticker: CELH, expected_cik: 1341766, class: energy_specialist}
-    - {ticker: COCO, expected_cik: 1482981, class: other_nonalcoholic}
+    - {ticker: COCO, expected_cik: 1482981, class: other_nonalcoholic, listed_on: "2021-10-21"}   # first Nasdaq trading day (10-Q FY2022)
     - {ticker: CCEP, expected_cik: 1650107, class: bottler, filer: "20-F, IFRS"}
   excluded:
     - {name: "Coca-Cola HBC", reason: "Not an SEC filer; annual reports only (manual layer)"}
